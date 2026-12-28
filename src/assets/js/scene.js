@@ -336,10 +336,10 @@ const ENTITIES = [
   { id: 'acct', type: 'Account', text: 'Harbourline', pos: [0.12, 2.3, -0.6] },
   { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.01, 1.55, 0] },
   { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.21, -0.35, 0.2] },
-  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.17, -0.2, 0.25] },
+  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.17, 0.05, 0.25] },
   { id: 'content', type: 'Content', text: 'Renewal deck', pos: [-1.60, -2.15, -0.2] },
-  { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [1.05, -2.15, 0.4], kind: 'rule' },
-  { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.5, -1.8, 0], initials: 'RD', kind: 'appr' },
+  { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [0.95, -2.25, 0.4], kind: 'rule' },
+  { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.55, -1.5, 0], initials: 'RD', kind: 'appr' },
 ];
 const RELATIONS = [['ana', 'acct'], ['acct', 'deal'], ['ana', 'deal'], ['email', 'deal'], ['call', 'deal'], ['promise', 'deal'],
   ['content', 'deal'], ['email', 'ana'], ['deal', 'rule'], ['rule', 'appr']];
@@ -353,52 +353,63 @@ function textPlane(draw, w, h) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
   m.renderOrder = 4; return m;
 }
-/** A round entity: a glossy orb (initials or a core dot inside) with its type and value set underneath. */
+/** A round entity in Liquid Glass: a clear glass shell over a tinted body with a glowing core (or initials),
+    and a frosted label pill underneath with the type and value. */
 function orbNode({ type, text, r = 0.36, initials = '', kind = '' }) {
   const g = new THREE.Group();
-  const look = {
-    core: { color: 0x5A14D6, emissive: 0x4A12B8, ei: 0.7, flat: true },
-    rule: { color: 0x14121F, emissive: 0x000000, ei: 0, flat: true },
-    appr: { color: 0xEBE0FD, emissive: 0x7629F7, ei: 0.06 },
-    person: { color: 0xF6F1FF, emissive: 0x000000, ei: 0 },
-  }[kind] || { color: 0xFBF9FF, emissive: 0x000000, ei: 0 };
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshPhysicalMaterial({
-    color: look.color, emissive: look.emissive, emissiveIntensity: look.ei, roughness: 0.22, metalness: 0,
-    clearcoat: 1, clearcoatRoughness: 0.06, iridescence: look.flat ? 0 : 0.45, sheen: look.flat ? 0 : 0.5, sheenColor: new THREE.Color(C.lilac), envMapIntensity: look.flat ? 0.45 : 1.1 }));
-  g.add(orb);
-  // Thin violet ring so pale orbs keep an edge against the light background
-  if (kind !== 'core' && kind !== 'rule') {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.09, 64), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: kind === 'appr' ? 0.9 : 0.35, depthWrite: false, toneMapped: false }));
-    ring.renderOrder = 3; g.add(ring); g.userData.ring = ring;
+  const tint = { core: 0x7629F7, rule: 0x14121F, appr: 0xD7C8FF }[kind] || 0xEBE0FD;
+  const bodyOpacity = { core: 0.92, rule: 1, appr: 0.7 }[kind] || 0.5;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(r * 0.9, 48, 32), new THREE.MeshPhysicalMaterial({
+    color: tint, roughness: 0.35, metalness: 0, transparent: true, opacity: bodyOpacity, depthWrite: false,
+    emissive: kind === 'core' ? 0x4A12B8 : 0x000000, emissiveIntensity: kind === 'core' ? 0.6 : 0, envMapIntensity: 0.6 }));
+  body.renderOrder = 1; g.add(body);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 40), new THREE.MeshPhysicalMaterial({
+    color: 0xFFFFFF, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
+    iridescence: 0.7, iridescenceIOR: 1.3, transparent: true, opacity: kind === 'rule' ? 0.2 : 0.34, depthWrite: false, envMapIntensity: 1.8 }));
+  shell.renderOrder = 2; g.add(shell);
+  if (!initials) { // glowing core light inside the orb
+    const core = new THREE.Mesh(new THREE.SphereGeometry(r * (kind === 'core' ? 0.3 : 0.26), 32, 20),
+      new THREE.MeshBasicMaterial({ color: kind === 'core' ? 0xFFFFFF : kind === 'rule' ? C.violetLight : C.violet, toneMapped: false, transparent: true, depthWrite: false }));
+    core.position.z = r * 0.62; core.renderOrder = 1.5; g.add(core);
+    const cg = glow(kind === 'core' ? 0xFFFFFF : C.violetLight, r * (kind === 'core' ? 1.6 : 1.3), kind === 'core' ? 0.55 : 0.6);
+    cg.position.z = r * 0.66; cg.renderOrder = 1.6; g.add(cg);
   }
-  const face = textPlane((ctx, c, px) => {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (kind === 'core') {
-      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, r * 0.2 * px, 0, Math.PI * 2); ctx.fill();
-    } else if (initials) {
+  // Light edge so the glass reads against the pale background
+  const rim = new THREE.Mesh(new THREE.RingGeometry(r * 0.985, r * 1.045, 72), new THREE.MeshBasicMaterial({
+    color: kind === 'appr' ? C.violet : 0xFFFFFF, transparent: true, opacity: kind === 'appr' ? 0.9 : 0.95, depthWrite: false, toneMapped: false }));
+  rim.renderOrder = 3; g.add(rim);
+  const outer = new THREE.Mesh(new THREE.RingGeometry(r * 1.045, r * 1.075, 72), new THREE.MeshBasicMaterial({
+    color: C.violet, transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false }));
+  outer.renderOrder = 3; g.add(outer);
+  if (initials) {
+    const face = textPlane((ctx, c, px) => {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `600 ${Math.round(0.2 * px)}px "Geist", sans-serif`; ctx.fillStyle = '#6A1FE0';
       ctx.fillText(initials, c.width / 2, c.height * 0.53);
-    } else {
-      ctx.fillStyle = kind === 'rule' ? '#A97BFF' : '#7629F7';
-      ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, r * 0.26 * px, 0, Math.PI * 2); ctx.fill();
-    }
-  }, r * 2, r * 2);
-  face.position.z = r + 0.01; g.add(face);
-  {
-    const lw = 2.5, lh = 0.56;
-    const label = textPlane((ctx, c, px) => {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-      ctx.font = `500 ${Math.round(0.11 * px)}px "Geist Mono", monospace`;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(0.012 * px)}px`;
-      ctx.lineWidth = 0.05 * px; ctx.strokeStyle = 'rgba(251,251,251,.85)';
-      ctx.strokeText(type.toUpperCase(), c.width / 2, c.height * 0.36); ctx.fillStyle = '#6A1FE0'; ctx.fillText(type.toUpperCase(), c.width / 2, c.height * 0.36);
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-      ctx.font = `600 ${Math.round(0.17 * px)}px "Geist", sans-serif`;
-      ctx.strokeText(text, c.width / 2, c.height * 0.8); ctx.fillStyle = '#14121F'; ctx.fillText(text, c.width / 2, c.height * 0.8);
-    }, lw, lh);
-    label.position.set(0, -r - lh / 2 - 0.04, r * 0.5); g.add(label);
+    }, r * 2, r * 2);
+    face.position.z = r + 0.01; g.add(face);
   }
-  g.userData.r = r; g.userData.orb = orb;
+  const lw = 2.3, lh = 0.62;
+  const label = textPlane((ctx, c, px) => {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 ${Math.round(0.165 * px)}px "Geist", sans-serif`;
+    const tw = Math.max(ctx.measureText(text).width, 0.9 * px);
+    const bw = Math.min(tw + 0.32 * px, c.width - 4), bh = c.height - 6, bx = (c.width - bw) / 2, by = 3, br = bh / 2.6;
+    // frosted pill: white fill, bright top edge, faint violet outline
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, br);
+    const grd = ctx.createLinearGradient(0, by, 0, by + bh); grd.addColorStop(0, 'rgba(255,255,255,.9)'); grd.addColorStop(1, 'rgba(255,255,255,.72)');
+    ctx.fillStyle = grd; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(118,41,247,.16)'; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(bx + 2, by + 1.5, bw - 4, bh - 3, br); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = `500 ${Math.round(0.1 * px)}px "Geist Mono", monospace`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(0.012 * px)}px`;
+    ctx.fillStyle = '#6A1FE0'; ctx.fillText(type.toUpperCase(), c.width / 2, c.height * 0.4);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.font = `600 ${Math.round(0.165 * px)}px "Geist", sans-serif`;
+    ctx.fillStyle = '#14121F'; ctx.fillText(text, c.width / 2, c.height * 0.78);
+  }, lw, lh);
+  label.position.set(0, -r - lh / 2 - 0.06, r * 0.5); g.add(label);
+  g.userData.r = r;
   return g;
 }
 

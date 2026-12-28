@@ -309,7 +309,8 @@ def _kg_node(id_, typ, text, x, y, cls="", initials="", r=22):
     inner = (f'<text class="kgn-i" y="4.5" text-anchor="middle">{initials}</text>' if initials
              else f'<circle class="kgn-dot" r="{r * 0.26:.1f}"/>')
     return (f'<g class="kgn {cls}" data-node="{id_}" transform="translate({x} {y})">'
-            f'<circle class="kgn-halo" r="{r + 7}"/><circle class="kgn-orb" r="{r}"/>{inner}'
+            f'<circle class="kgn-halo" r="{r + 6}"/><circle class="kgn-orb" r="{r}"/>'
+            f'<ellipse class="kgn-spec" cx="{-r * 0.22:.1f}" cy="{-r * 0.5:.1f}" rx="{r * 0.58:.1f}" ry="{r * 0.3:.1f}"/>{inner}'
             f'<text class="kgn-t" y="{r + 17}" text-anchor="middle">{typ}</text>'
             f'<text class="kgn-v" y="{r + 33}" text-anchor="middle">{text}</text></g>')
 
@@ -338,7 +339,7 @@ def kg_story(items, link):
         lx = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2
         ly = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2
         return (f'<g class="kge {cls}"><path class="kge-p" d="{d}" pathLength="1"/><path class="kge-pulse" d="{d}" pathLength="1"/>'
-                f'<g class="kge-l" transform="translate({lx:.0f} {ly:.0f})"><rect x="{-len(label) * 3.1 - 9:.0f}" y="-10" width="{len(label) * 6.2 + 18:.0f}" height="20" rx="10"/>'
+                f'<g class="kge-l" transform="translate({lx:.0f} {ly:.0f})"><rect x="{-len(label) * 3.3 - 10:.0f}" y="-11" width="{len(label) * 6.6 + 20:.0f}" height="22" rx="11"/>'
                 f'<text text-anchor="middle" y="3.5">{label}</text></g></g>')
 
     edges = "".join([
@@ -357,12 +358,12 @@ def kg_story(items, link):
     dx, dy = P["deal"]
     core_bg = (f'<g class="kgn-core-bg" transform="translate({dx} {dy})"><circle class="kgn-glow" r="130"/>'
                f'<circle class="kgn-ring" r="64"/><circle class="kgn-ring kgn-ring--2" r="82"/></g>')
-    core = (f'<g class="kgn-core" transform="translate({dx} {dy})"><circle class="kgn-ball" r="48"/>'
+    core = (f'<g class="kgn-core" transform="translate({dx} {dy})"><circle class="kgn-ball" r="48"/><ellipse class="kgn-spec kgn-spec--core" cx="-8" cy="-30" rx="24" ry="9"/>'
             f'<text class="kgn-t" y="-6" text-anchor="middle">DEAL</text><text class="kgn-cv" y="13" text-anchor="middle">Renewal</text></g>')
-    ask = ('<g class="kgq kgq--ask" transform="translate(186 12)"><rect width="168" height="34" rx="17"/>'
-           '<text x="84" y="22" text-anchor="middle">Can I offer 12% off?</text></g>')
-    answer = ('<g class="kgq kgq--answer" transform="translate(137 560)"><rect width="266" height="34" rx="17"/>'
-              '<text x="133" y="22" text-anchor="middle">Needs director approval · request ready</text></g>')
+    ask = ('<g class="kgq kgq--ask" transform="translate(178 10)"><rect width="184" height="36" rx="18"/>'
+           '<text x="92" y="23" text-anchor="middle">Can I offer 12% off?</text></g>')
+    answer = ('<g class="kgq kgq--answer" transform="translate(122 560)"><rect width="296" height="36" rx="18"/>'
+              '<text x="148" y="23" text-anchor="middle">Needs director approval · request ready</text></g>')
     wall = ('<g class="kgw"><rect class="kgw-r" x="2" y="2" width="536" height="600" rx="30" pathLength="1"/>'
             '<g class="kgw-tag" transform="translate(172 560)"><rect width="196" height="30" rx="15"/><text x="98" y="20" text-anchor="middle">Your cloud · owned by you</text></g></g>')
     svg = f'<svg viewBox="-6 -6 552 616" aria-hidden="true">{defs}{wall}{core_bg}{edges}{core}{"".join(out_nodes)}{ask}{answer}</svg>'
@@ -403,7 +404,8 @@ def layers(items):
     def box(k, inner=""):
         scope, chips = LAYER_CONTENT[k]
         cs = "".join(f'<span>{c}</span>' for c in chips)
-        return (f'<div class="nest__box nest__box--{k}" data-pane="{k}"><div class="nest__head"><span class="nest__n">{k + 1:02d}</span>'
+        glass = " lg" if k == 2 else ""
+        return (f'<div class="nest__box nest__box--{k}{glass}" data-pane="{k}"><div class="nest__head"><span class="nest__n">{k + 1:02d}</span>'
                 f'<b>{items[k][0]}</b><span class="nest__scope">{scope}</span></div><div class="nest__chips">{cs}</div>{inner}</div>')
     viz = box(2, box(1, box(0)))
     foot = '<p class="nest__foot"><i></i>Every suggestion Scout makes respects all three</p>'
