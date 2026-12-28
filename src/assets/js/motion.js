@@ -18,7 +18,9 @@
 
   /* ---------- Lenis smooth scroll, driven by the GSAP ticker so ScrollTrigger stays in sync ---------- */
   if (window.Lenis) {
-    var lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: { offset: -96 }, autoRaf: false });
+    var lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: { offset: -96 }, autoRaf: false,
+      // The demo steps can claim a wheel gesture (one gesture = one step). Returning false stops Lenis from scrolling for it.
+      virtualScroll: function (d) { return !(window.__demoGate && window.__demoGate(d.deltaY, d.event)); } });
     window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });

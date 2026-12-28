@@ -219,11 +219,40 @@ function initDemo() {
     const p = (NAV - runway.getBoundingClientRect().top) / span();
     return Math.max(0, Math.min(tabs.length - 1, Math.floor(p * tabs.length)));
   };
+  // busy: a step glide is running, or the gesture that started it is still sending wheel events (trackpad inertia)
+  let busy = false, quietTimer = 0, glideDone = true;
+  const settle = () => { clearTimeout(quietTimer); quietTimer = setTimeout(() => { if (glideDone) busy = false; }, 260); };
   const scrollToStep = (i) => {
     const y = scrollY + runway.getBoundingClientRect().top - NAV + ((i + 0.5) / tabs.length) * span();
-    if (window.__lenis && !calm()) window.__lenis.scrollTo(y, { duration: 0.9 });
-    else scrollTo({ top: y, behavior: calm() ? 'auto' : 'smooth' });
+    busy = true; glideDone = false;
+    const end = () => { glideDone = true; settle(); };
+    if (window.__lenis && !calm()) window.__lenis.scrollTo(y, { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 3), lock: true, force: true, onComplete: end });
+    else { scrollTo({ top: y, behavior: calm() ? 'auto' : 'smooth' }); setTimeout(end, calm() ? 0 : 700); }
   };
+  const inZone = () => {
+    const r = runway.getBoundingClientRect();
+    return r.top <= NAV + 2 && r.bottom >= NAV + cardH - 2;
+  };
+  /* One gesture = one step. While the card is pinned, a wheel gesture moves exactly one step and the rest of that
+     gesture (momentum) is ignored. At step 1 going up, or step 6 going down, the page scrolls on as normal. */
+  let wasIn = false, lastY = scrollY;
+  // Arriving at the pinned card: from above it opens on step 1, from below on step 6, however fast the scroll was
+  const enter = (d) => { wasIn = true; const t = d > 0 ? 0 : tabs.length - 1; select(t, false, false); scrollToStep(t); };
+  const gate = (dy) => {
+    if (!on || !dy || !inZone()) return false;
+    const d = dy > 0 ? 1 : -1;
+    if (!wasIn) { enter(d); return true; }
+    if (busy) { settle(); return true; }
+    const j = current + d;
+    if (j < 0 || j > tabs.length - 1) return false;
+    select(j, false, false);
+    scrollToStep(j);
+    return true;
+  };
+  window.__demoGate = gate;
+  // Without Lenis (reduced motion), gate the native wheel event the same way
+  addEventListener('wheel', (e) => { if (window.__lenis || e.ctrlKey) return; if (gate(e.deltaY)) e.preventDefault(); }, { passive: false });
+
   // Choose a step by hand: update at once, then bring the scroll position to that step's stretch
   const choose = (i, focus) => {
     select(i, focus, !on);
@@ -241,6 +270,11 @@ function initDemo() {
       if (!on || raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
+        const dir = scrollY >= lastY ? 1 : -1; lastY = scrollY;
+        const zone = inZone();
+        if (zone && !wasIn && !busy && lock === null) enter(dir);
+        if (!zone && !busy) wasIn = false;
+        if (busy) return;   // during a glide the selected step is already the target
         const i = stepAt();
         if (lock !== null) { if (i === lock) lock = null; return; }
         if (i !== current) select(i, false, false);
