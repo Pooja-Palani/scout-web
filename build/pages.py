@@ -16,19 +16,23 @@ LAYERS = [("Your work", "Private: your deals, emails, meetings and commitments."
 
 ALT_BRIEF = ("Illustration of the Scout Daily Brief. A summary shows 2 things that need the seller today, "
              "with tiles for need action, new since last time, carried over and parked. The top item asks the seller "
-             "to reply to Harbourline Logistics about renewal pricing. Below it are things worth knowing, such as Northwind Freight asking "
+             "to reply to Meridian Logistics about renewal pricing. Below it are things worth knowing, such as Northwind Freight asking "
              "for a second pilot site, a risk that Altamira Foods has not replied in 14 days, and today's three meetings.")
-ALT_PREP = ("Illustration of Scout Meeting Prep for a Harbourline renewal check-in: a coach brief with a short summary, "
+ALT_PREP = ("Illustration of Scout Meeting Prep for a Meridian renewal check-in: a coach brief with a short summary, "
             "the meeting goals, a watch-out about two open ServiceNow cases, the three attendees, the open deal (proposal stage, closing April 30, "
             "12% discount asked), recent activity and suggested content. A meeting list for the week and a prep status of 3 of 5 ready sit alongside.")
 ALT_CLOUD = ("Illustration with example data: inside your cloud on AWS, Google Cloud or Azure, Scout agents read CRM, email, calls and content "
              "with the user's permissions and call Claude through your model service. Maya Chen approves a close date update, "
              "and each step is written to an audit log.")
 ALT_PIPELINE = ("Illustration with example data: a team pipeline for 12 sellers. A bar shows most seller time going to customers, then prep, then admin. "
-                "Deals that need attention are handled one by one: a waiting customer gets a reply, a quiet deal gets a follow-up and a close date change is approved. "
+                "Deals that need attention are handled one by one: a waiting customer gets a reply, a quiet deal gets a follow-up and a pilot request updates the scope. "
                 "Below, 18 CRM updates approved with evidence and 3 quiet deals reopened.")
+ALT_ENABLE = ("Illustration with example data: the enablement team's renewal playbook, version 3, has three numbered rules: ask about budget timing, "
+              "discounts over 10% need the regional director, and share the SLA report when P1 cases are open. Each rule appears, with its number, "
+              "in Maya Chen's Meeting Prep for the Meridian check-in as a question to ask, a watch-out and suggested content. "
+              "Below, 40 sellers see version 3 in Meeting Prep and Inbox.")
 ALT_INBOX = ("Illustration of the Scout Inbox Assistant with example data. On the left, an inbox grouped by day. On the right, the seller opens "
-             "a client email about renewal pricing. Scout shows the email, drafts a reply that follows the playbook discount limit and an earlier promise, "
+             "Ana Ruiz's email from Meridian Logistics about renewal pricing. Scout shows the email, drafts a reply that stays within the playbook discount limit and keeps an earlier promise, "
              "and lists the deal context: close date, last call and open service cases. The draft waits for the seller to review and send.")
 
 
@@ -41,14 +45,14 @@ def home():
     h = hero("AI sales assistant and chief of staff for enterprise revenue teams",
              "Less time gathering information. More time moving deals forward.",
              "Powered by an Enterprise Knowledge Graph of how your company sells, Scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step.",
-             [BOOK, DAY], visual=mascot_stage("Daily Brief · 8:02 AM", "Reply to Harbourline Logistics first. They asked about renewal pricing yesterday."), home=True)
+             [BOOK, DAY], visual=mascot_stage("Daily Brief · 8:02 AM", "Reply to Meridian Logistics first. They asked about renewal pricing yesterday."), home=True)
 
-    frags = [("Outlook", "mail", "Ana Ruiz: Could you share renewal options before Tuesday?"),
-             ("Calendar", "calendar", "Tue 10:00 · Harbourline renewal check-in"),
+    frags = [("Outlook", "mail", "Ana Ruiz: Could you share the renewal options before tomorrow?"),
+             ("Calendar", "calendar", "Tue 10:00 · Meridian renewal check-in"),
              ("Salesforce", "database", "Renewal · Stage: Proposal · Due in 45 days"),
              ("Gong", "phone", "Call note: budget review moved to April"),
-             ("ServiceNow", "lifebuoy", "2 open P1 cases on the Harbourline account"),
-             ("Playbook", "book", "Multi-year renewals: up to 8% off")]
+             ("ServiceNow", "lifebuoy", "2 open P1 cases on the Meridian account"),
+             ("Playbook", "book", "Discounts over 10% need director approval")]
     show = assemble(mocks.daily_brief(), "Scout screenshot: Daily Brief. " + ALT_BRIEF, frags,
                     "Email, calendar, CRM, calls, service and playbook, gathered into one Daily Brief.")
 
@@ -130,14 +134,14 @@ def product():
         ("Prepare: walk in ready", [
             ("Daily Brief", "Start on what matters", "Priorities from email, calendar and CRM.", mocks.daily_brief(False), ALT_BRIEF, "sun"),
             ("Meeting Scheduling", "Less back and forth", "Set up meetings and spot conflicts.", mocks.scheduling(),
-             "A time finder for a Harbourline meeting shows busy slots, a conflict and a suggested Wednesday 10:00 slot.", "calendar"),
+             "A time finder for the Meridian pricing follow-up shows busy slots, a conflict and a suggested Thursday 2:00 slot.", "calendar"),
             ("Meeting Prep", "Better customer conversations", "Account history, call insights, open deals and content.", mocks.meeting_prep(False), ALT_PREP, "briefcase")]),
         ("Engage: respond and follow through", [
             ("Inbox Assistant", "Faster replies", "Drafts with deal context, reviewed and sent by you.", mocks.inbox(False), ALT_INBOX, "inbox"),
             ("Chat and Account Briefing", "Answers without hunting", "Before a call or reply, ask about accounts, deals, email and meetings.", mocks.chat(),
-             "The seller asks which deals have gone quiet. Scout names two deals with no reply in two weeks and offers follow-up drafts.", "chat"),
+             "The seller asks which deals have gone quiet. Scout names Altamira Foods and Kite Retail, with no reply in two weeks, and offers follow-up drafts.", "chat"),
             ("Post-Meeting Assistant", "Commitments kept", "Follow-ups and next steps drafted for approval.", mocks.post_meeting(),
-             "A meeting recap lists three next steps with owners and dates, ready to approve and send.", "list-check")]),
+             "A recap of the Meridian check-in lists two next steps with owners and dates and a booked Thursday follow-up, ready to approve and send.", "list-check")]),
         ("Close: keep deals moving", [
             ("Opportunity Assist", "Cleaner pipeline data", "Evidence-backed CRM updates you approve.", mocks.opportunity(),
              "A suggested CRM update moves the close date from March 31 to April 30, with a quote from the client as evidence and an approve button.", "trend"),
@@ -211,8 +215,8 @@ def how_it_works():
 # ====================================================================== Demo
 STEPS = [
     ("Morning", "Daily Brief", "The Daily Brief flags a customer waiting on a reply.", "What should I focus on today?",
-     "Reply to Harbourline Logistics first. They asked about renewal pricing yesterday.", "sun"),
-    ("Before the call", "Meeting Prep", "Meeting Prep shows history, people, open deals and questions to ask.", "Prepare me for my 10:00 with Harbourline.",
+     "Reply to Meridian Logistics first. They asked about renewal pricing yesterday.", "sun"),
+    ("Before the call", "Meeting Prep", "Meeting Prep shows history, people, open deals and questions to ask.", "Prepare me for my 10:00 with Meridian.",
      "One open renewal, two contacts attending. Ask about their expansion timing.", "calendar"),
     ("After the call", "Post-Meeting Assistant", "Scout drafts the recap, records next steps and books the follow-up. Maya approves.",
      "Draft the recap and book a follow-up.", "Recap drafted and two next steps noted. Approve to send.", "list-check"),
@@ -221,7 +225,7 @@ STEPS = [
     ("Ask anything", "Chat", "Chat finds the deals that need a nudge.", "Which of my deals have gone quiet?",
      "Two deals have had no reply in two weeks. Here are suggested follow-ups.", "chat"),
     ("Next morning", "Daily Brief", "The brief reflects what changed.", "What changed since yesterday?",
-     "The discount was approved. Send Harbourline the updated terms.", "sun"),
+     "The discount was approved. Send Meridian the updated terms.", "sun"),
 ]
 
 
@@ -247,7 +251,7 @@ def demo_tabs():
 
 def demo():
     h = hero("See it in action", "A day with an AI sales assistant",
-             "Follow Maya Chen, a fictional seller, and her account Harbourline Logistics, also fictional. Pick a step.")
+             "Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also fictional. Pick a step.")
     six = section(section_head("Six steps") + demo_tabs())
     video = section(section_head("Watch the walkthrough")
                     + f'<div class="video-ph lg" data-reveal="scale"><div>{icon("play", "icon icon--24")}<p class="t-title-3">90-second captioned video [TO RECORD]</p></div></div>')
@@ -333,7 +337,8 @@ def ai_it_leaders():
 def enablement():
     crumbs = [("Home", "/"), ("Revenue enablement", "/solutions/revenue-enablement/")]
     h = hero("For revenue enablement", "AI for revenue enablement, inside the seller's day",
-             "Put your playbook and content where sellers already work.", [("See a rollout plan", "/book-a-demo/"), DAY], crumbs=crumbs)
+             "Put your playbook and content where sellers already work.", [("See a rollout plan", "/book-a-demo/"), DAY], crumbs=crumbs,
+             visual=figure(mocks.enablement(), ALT_ENABLE))
     ch = section(section_head("What changes") + cards([
         ("Playbook in the flow of work", "Rules and thresholds shape what sellers see."),
         ("Content at the right moment", "Meeting Prep surfaces relevant material from your content system."),
@@ -375,8 +380,7 @@ def case_study():
     crumbs = [("Home", "/"), ("Case study", "/customers/financial-technology/")]
     h = hero("Case study · Global financial technology company", "AI in sales: less searching, more selling",
              "A Claude-powered sales intelligence agent built around the seller's day, for about 2,000 sales reps.",
-             [BOOK], crumbs=crumbs,
-             note="Draft: confirm these early results, their measurement period and client approval before publishing.")
+             [BOOK], crumbs=crumbs)
     st = section(metrics(CASE_CAPTION, CASE_STATS), "section section--tight")
     chal = section(section_head("The challenge") + cards([
         ("Information in many places", "Email, calendar, CRM, call insights and content sat in separate tools."),
@@ -549,6 +553,7 @@ def book():
 <div class="field"><label class="check" for="consent"><input type="checkbox" id="consent" name="consent" required aria-describedby="consent-err"><span>I agree to be contacted, under the <a href="#privacy">privacy policy</a>. <span class="req">(required)</span></span></label>
 <p class="error" id="consent-err" hidden>{icon("alert")}<span></span></p></div>
 <div><button class="btn btn--primary btn--lg" type="submit">Request a demo{icon("arrow", "icon icon--arrow")}</button></div>
+<p class="t-caption muted">Prototype: this form does not send anything.</p>
 <p class="t-caption muted" role="status" id="form-status"></p>
 </form>
 <div class="confirm" id="form-confirm" hidden><h2 tabindex="-1">{icon("check-circle", "icon icon--24")} Thanks, your request is in</h2><p>We reply within one business day.</p></div></div>'''

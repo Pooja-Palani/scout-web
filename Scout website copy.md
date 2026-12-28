@@ -415,7 +415,7 @@ See it in action
 
 ## A day with an AI sales assistant
 
-Follow Maya Chen, a fictional seller, and her account Harbourline Logistics, also fictional. Pick a step.
+Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also fictional. Pick a step.
 
 ### Six steps
 
@@ -431,10 +431,10 @@ Follow Maya Chen, a fictional seller, and her account Harbourline Logistics, als
 
 **Morning** (Daily Brief): The Daily Brief flags a customer waiting on a reply.
 - Maya asks: What should I focus on today?
-- Scout answers (illustrative): Reply to Harbourline Logistics first. They asked about renewal pricing yesterday.
+- Scout answers (illustrative): Reply to Meridian Logistics first. They asked about renewal pricing yesterday.
 
 **Before the call** (Meeting Prep): Meeting Prep shows history, people, open deals and questions to ask.
-- Maya asks: Prepare me for my 10:00 with Harbourline.
+- Maya asks: Prepare me for my 10:00 with Meridian.
 - Scout answers (illustrative): One open renewal, two contacts attending. Ask about their expansion timing.
 
 **After the call** (Post-Meeting Assistant): Scout drafts the recap, records next steps and books the follow-up. Maya approves.
@@ -451,7 +451,7 @@ Follow Maya Chen, a fictional seller, and her account Harbourline Logistics, als
 
 **Next morning** (Daily Brief): The brief reflects what changed.
 - Maya asks: What changed since yesterday?
-- Scout answers (illustrative): The discount was approved. Send Harbourline the updated terms.
+- Scout answers (illustrative): The discount was approved. Send Meridian the updated terms.
 
 ---
 
@@ -738,7 +738,6 @@ Case study · Global financial technology company
 
 A Claude-powered sales intelligence agent built around the seller's day, for about 2,000 sales reps.
 
-Draft: confirm these early results, their measurement period and client approval before publishing.
 
 Early results from one deployment at a global financial technology company
 

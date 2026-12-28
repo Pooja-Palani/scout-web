@@ -41,6 +41,7 @@ All tokens are CSS custom properties on `:root`. Dark-surface tokens apply insid
 | `--ink` | `#14121F` | Primary text, dark buttons |
 | `--ink-2` | `#4B4960` | Secondary text |
 | `--ink-3` | `#5F5D73` | Tertiary text, captions. Lowest allowed text color |
+| `--ink-3-glass` | `#56546B` | Tertiary text inside glass. Glass classes remap `--ink-3` to this automatically |
 | `--line` | `#DDDBE4` | Decorative dividers only (never the only boundary of a control) |
 | `--line-strong` | `#85829A` | Control boundaries (inputs, outlined buttons) |
 | `--accent` | `#7629F7` | Violet. Primary fills, selected indicators, progress, borders that must be seen. Carries white text |
@@ -129,9 +130,11 @@ Rules:
 | `--warn-text` on `--warn-bg` | 6.3 | 4.5 |
 | `--crit-text` on `--crit-bg` | 6.0 | 4.5 |
 | `--info-text` on `--info-bg` | 7.1 | 4.5 |
-| `--ink-3` on standard glass over `--aura-1` (worst case) | 4.9 | 4.5 |
-| `--ink-2` on standard glass over `--aura-1` (worst case) | 6.7 | 4.5 |
-| `--accent-text` on standard glass over `--aura-1` (worst case) | 5.6 | 4.5 |
+| `--ink-3-glass` on `.lg` (36% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
+| `--ink-2` on `.lg` (36% white) over `--aura-1` (worst case) | 5.8 | 4.5 |
+| `--accent-text` on `.lg` (36% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
+| `--ink-2` on `.lg-clear` (24% white) over `--aura-1` (worst case) | 5.4 | 4.5 |
+| `--ink-3` on `.lg-thick` (70% white) over `--aura-1` (worst case) | 5.3 | 4.5 |
 | Focus ring `--ink` on `--canvas` | 16.6 | 3 (non-text) |
 | Focus ring `--on-dark` on `--dark` | 18.8 | 3 (non-text) |
 
@@ -162,15 +165,16 @@ Liquid Glass is the surface for every box on the site: nav, cards, tables, panel
 
 | Class | Fill | Blur | Use |
 | --- | --- | --- | --- |
-| `.lg-clear` | white 46% to 28% | 14px | Small chips and badges over visuals |
-| `.lg` | white 70% to 54% | 22px, saturate 185% | Default: cards, tables, panels, nav, footer, FAQ, flows |
-| `.lg-thick` | white 90% to 80% | 32px | Menus, the mobile sheet and the form card |
+| `.lg-clear` | white 38% to 24% | 14px | Small chips and badges over visuals. Text `--ink` or `--ink-2` only |
+| `.lg` | white 52% to 36% | 24px, saturate 180% | Default: cards, tables, panels, nav, footer, FAQ, flows |
+| `.lg-thick` | white 82% to 70% | 36px | Menus, the mobile sheet and the form card |
 
 Every glass box has: a 1px white edge, an inner top highlight (`--lg-rim`), a specular rim gradient (`::before`) and a soft violet shadow. Interactive cards add `data-sheen`, which makes a light follow the pointer (`::after`, fine pointers only).
 
 ### 4.2 Rules
 
-- Text on glass uses `--ink`, `--ink-2`, `--ink-3` or `--accent-text` only. Their worst-case contrast is measured in 2.3 with `--aura-1` behind `.lg`.
+- Glass is kept light and see-through (Apple style). The edge comes from the rim: a bright top highlight, a soft inner top glow, a faint violet inner bottom glow and a 0.5px dark hairline (`--lg-rim`). Do not make glass more opaque to fix legibility; use a darker text token instead.
+- Text on glass uses `--ink`, `--ink-2`, `--ink-3` (remapped to `--ink-3-glass`) or `--accent-text` only. Their worst-case contrast is measured in 2.3 with `--aura-1` behind each level.
 - Never place anything darker than `--aura-1` behind glass that holds text. Product illustrations and dark fills are opaque and are not glass.
 - Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels.
 - Inputs inside glass stay solid `--surface` with a `--line-strong` border.
@@ -315,7 +319,7 @@ Rules:
 ### 8.1 Hero
 
 - Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
-- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" illustration (`mocks.cloud`): a dashed, violet-tinted boundary (not glass) holding four source cards, lines into the violet Scout agents node, a two-way link to the model service, an approval row and an audit log. Revenue leaders: the team pipeline illustration (`mocks.pipeline`): seller time bar, deals that need attention with status pills that change as sellers act, and CRM update counts. Both are `.m--card` illustrations in a `figure`, so they follow 10.2.
+- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" illustration (`mocks.cloud`): a dashed, violet-tinted boundary (not glass) holding four source cards, lines into the violet Scout agents node, a two-way link to the model service, an approval row and an audit log. Revenue leaders: the team pipeline illustration (`mocks.pipeline`): seller time bar, deals that need attention with status pills that change as sellers act, and CRM update counts. Revenue enablement: the playbook illustration (`mocks.enablement`): three numbered playbook rules on the left light up one by one and appear, with the same number, as a question, a watch-out and suggested content in Maya's Meeting Prep for the Meridian check-in. All three are `.m--card` illustrations in a `figure`, so they follow 10.2.
 - No notch, no dark panel, no dot grid.
 
 ### 8.2 Section head
@@ -332,7 +336,7 @@ Every claim that can be drawn is drawn. Current patterns:
 - **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
 - **Flow**: numbered glass steps on a track that fills as it enters.
 - **Layers**: three nested boxes seen head-on, never tilted or stacked in 3D. Company guardrails is the one `.lg` Liquid Glass panel. Inside it, the team playbook is a near-opaque white layer and your work a violet layer, both with the glass rim light and a top highlight, so glass is never stacked on glass. Each box shows its number, name, a scope tag (Everyone, Your team, Only you) and readable chips. A line below says every suggestion respects all three. Boxes open from the outside in, then light from your work outward. Hovering a row lights its box.
-- Case-study numbers keep the "early results" label and the handoff's confirmation gate.
+- Case-study numbers keep the "early results" label. The owner removed the visible "Draft: confirm these early results…" note from the case study page; confirming the results with the client before launch is still a handoff task, not page copy.
 
 ### 8.4 Closing call to action
 
@@ -413,7 +417,14 @@ Follows `motion-guide.md`, filtered through these rules.
 ### 10.2 Product illustrations
 
 - Product UI on marketing pages is HTML in `build/mocks.py`, styled by `src/assets/css/mock.css`, using the same tokens as the site.
-- Use fictional data only (Maya Chen, Harbourline Logistics, Northwind Freight). Never real names, emails or customer data.
+- Use fictional data only. Never real names, emails or customer data.
+- Every illustration, 2D or 3D, tells the same story, so a visitor can follow it from page to page. The canon lives in the `build/mocks.py` docstring; change it there first:
+  - Tuesday morning. Maya Chen (seller) owns the Meridian Logistics renewal: Proposal stage, two-year term, close date moved from Mar 31 to Apr 30.
+  - On last week's call Ana Ruiz (VP Operations, Meridian) said the budget review moved to April. Maya promised renewal options by Monday. Ana emailed yesterday at 4:18 PM asking for them, so the Daily Brief puts that reply first.
+  - Tom Becker (Procurement, Meridian) joins today's 10:00 check-in. The pricing follow-up is booked for Thursday at 2:00.
+  - Ana asked for 12%. The playbook rule is "over 10% needs the regional director", then finance. Meridian has 2 open P1 cases in ServiceNow.
+  - Other accounts: Northwind Freight (pilot, wants a second site), Altamira Foods and Kite Retail (no reply in two weeks), Cobalt Health (new, Priya Shah via Lena Kraus). Maya's manager is Sam Patel. Other sellers: Jonas Weber, Aisha Khan.
+- The owner renamed the source's "Harbourline Logistics" to "Meridian Logistics". `tools/htmlcheck.py` maps the old name when it compares against `Scout website.html`.
 - Illustrations have no visible caption (the owner removed "Illustrative example with fictional data"). Their `aria-label` still describes them as examples. Invented numbers (discounts, SLA, dates) stay inside illustrations and are never stated as results in page copy.
 - Supporting text around the written copy (hero buttons, pills, labels, step counters, form messages) may be added. The written copy in `Scout website copy.md` is never reworded, and `python3 tools/copycheck.py` must report 0 missing lines.
 - Each illustration sits in a `figure` with a `role="img"` wrapper and an `aria-label` that describes what it shows. Text inside is decorative and may be smaller than 12px at small widths. The minimum text size rule (2.2) applies to everything outside illustrations.
@@ -465,7 +476,8 @@ The signature is the light itself: violet aura behind Liquid Glass, with the spe
 - [ ] Reduced-transparency, increased-contrast and reduced-motion modes checked.
 - [ ] No copy, logos, certifications or figures that the handoff marks unconfirmed.
 - [ ] `ui.md` updated if a new token, component or rule was added.
-- [ ] `python3 tools/copycheck.py` reports 0 missing copy lines.
+- [ ] `python3 tools/copycheck.py` and `python3 tools/htmlcheck.py` report 0 missing lines.
+- [ ] Illustration examples follow the story canon in 10.2 (names, days, numbers agree across pages).
 - [ ] `python3 tools/checks.py` and `python3 tools/cdp.py axe <url>` pass for changed pages.
 - [ ] Anything not verified is stated in the report.
 

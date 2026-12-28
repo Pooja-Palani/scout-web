@@ -371,6 +371,19 @@
           .fromTo(f, { scale: 0.75 }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)' }, at);
       });
     }
+    if (type === 'enable') {
+      // Each playbook rule lights up, then lands in Maya's Meeting Prep with its number
+      var rules = A('rule'), items = A('item');
+      tl.call(function () { rules.forEach(function (r) { r.classList.remove('is-on'); }); }, null, 0);
+      tl.from(rules, { opacity: 0, x: -10, duration: 0.4, stagger: 0.12 }, 0.3);
+      items.forEach(function (it, i) {
+        var at = 1.0 + i * 0.9, r = rules[i];
+        if (r) tl.call(function () { rules.forEach(function (x) { x.classList.toggle('is-on', x === r); }); }, null, at);
+        tl.from(it, { opacity: 0, y: 10, scale: 0.97, duration: 0.45, ease: 'back.out(1.6)' }, at + 0.25);
+      });
+      tl.call(function () { rules.forEach(function (r) { r.classList.remove('is-on'); }); }, null, 4.0)
+        .from(A('pub'), { opacity: 0, scale: 0.8, duration: 0.4, ease: 'back.out(2.5)' }, 3.9);
+    }
     if (type === 'service') {
       tl.from(A('pill'), { opacity: 0, y: 8, scale: 0.9, duration: 0.45, stagger: 0.2, ease: 'back.out(2)' }, 1.4);
     }

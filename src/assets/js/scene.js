@@ -331,9 +331,9 @@ function chevronBadge() {
 
 /* ------------------------------------------------------------------ Knowledge graph: round entities joined by light */
 const ENTITIES = [
-  { id: 'deal', type: 'Deal', text: 'Harbourline renewal', pos: [0.00, 0.1, 0.3], r: 0.62, kind: 'core' },
+  { id: 'deal', type: 'Deal', text: 'Meridian renewal', pos: [0.00, 0.1, 0.3], r: 0.62, kind: 'core' },
   { id: 'ana', type: 'Person', text: 'Ana Ruiz', pos: [-1.93, 1.75, -0.3], initials: 'AR', kind: 'person' },
-  { id: 'acct', type: 'Account', text: 'Harbourline', pos: [0.12, 2.3, -0.6] },
+  { id: 'acct', type: 'Account', text: 'Meridian', pos: [0.12, 2.3, -0.6] },
   { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.01, 1.55, 0] },
   { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.21, -0.35, 0.2] },
   { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.17, 0.05, 0.25] },

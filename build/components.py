@@ -180,7 +180,7 @@ def mascot_stage(say_meta, say_text):
 
 def graph_stage(labels=None):
     return f'''<div class="stage stage--hero" data-graph>
-<div class="stage__art" role="img" aria-label="A 3D Enterprise Knowledge Graph: a Harbourline renewal deal at the centre, linked to a person, an account, an email, a call, a commitment and content. A question travels from the deal to the playbook rule and on to the approver.">
+<div class="stage__art" role="img" aria-label="A 3D Enterprise Knowledge Graph: a Meridian renewal deal at the centre, linked to a person, an account, an email, a call, a commitment and content. A question travels from the deal to the playbook rule and on to the approver.">
 {graph_poster()}</div>
 </div>'''
 
@@ -325,7 +325,7 @@ def kg_story(items, link):
     out_nodes = [
         _kg_node("maya", "PERSON · YOU", "Maya Chen", *P["maya"], "kgn--s1 kgn--person", "MC", 24),
         _kg_node("ana", "PERSON", "Ana Ruiz", *P["ana"], "kgn--s1 kgn--person", "AR", 24),
-        _kg_node("acct", "ACCOUNT", "Harbourline", *P["acct"], "kgn--s1"),
+        _kg_node("acct", "ACCOUNT", "Meridian", *P["acct"], "kgn--s1"),
         _kg_node("promise", "COMMITMENT", "Options by Monday", *P["promise"], "kgn--s1"),
         _kg_node("email", "EMAIL", "Renewal pricing?", *P["email"], "kgn--s1"),
         _kg_node("call", "CALL", "Budget moves to April", *P["call"], "kgn--s1"),
@@ -374,7 +374,7 @@ def kg_story(items, link):
         f'<li class="kg__item" data-kg-step="{k + 1}"><span class="label">{k + 1:02d}</span><h3>{h}</h3><p>{t}</p></li>'
         for k, (h, t) in enumerate(items))
     alt = ("Illustrative example of the Enterprise Knowledge Graph: a renewal deal connected to its owner Maya Chen, the contact Ana Ruiz, "
-           "the account Harbourline, an email, a call and a commitment. Asked whether 12% off is allowed, the graph follows the playbook rule "
+           "the account Meridian, an email, a call and a commitment. Asked whether 12% off is allowed, the graph follows the playbook rule "
            "to the regional director and prepares the request. Everything sits inside your cloud.")
     return f'''<div class="kg"><div><ol class="kg__list" role="list">{lis}</ol>
 <div class="kg__link">{link_arrow(*link)}</div></div>
@@ -396,7 +396,7 @@ def statement(h2, text, steps=None, side=""):
 
 
 LAYER_CONTENT = [
-    ("Only you", ["Harbourline renewal", "Email from Ana", "Options by Monday"]),
+    ("Only you", ["Meridian renewal", "Email from Ana", "Options by Monday"]),
     ("Your team", ["Discounts over 10% need a director", "Multi-year renewals up to 8%"]),
     ("Everyone", ["No sends without approval", "Runs in your cloud"]),
 ]
