@@ -164,6 +164,7 @@ function initGlass() {
 function initDemo() {
   const root = $('[data-demo]'); if (!root) return;
   const tabs = $$('[role="tab"]', root);
+  const runway = $('[data-demo-runway]');
   let current = 0;
   const select = (i, focus = true, scroll = false) => {
     const dir = i - current; current = i;
@@ -173,7 +174,7 @@ function initDemo() {
       t.tabIndex = on ? 0 : -1;
       $('#' + t.getAttribute('aria-controls')).hidden = !on;
     });
-    if (focus) tabs[i].focus({ preventScroll: scroll });
+    if (focus) tabs[i].focus({ preventScroll: true });
     const panel = $('#' + tabs[i].getAttribute('aria-controls'));
     document.dispatchEvent(new CustomEvent('scout:tab', { detail: { panel, dir } }));
     // Next: glide to the new card if it is not fully in view (Lenis when present, native smooth otherwise)
@@ -186,18 +187,64 @@ function initDemo() {
       }
     }
   };
+  /* Scroll-driven steps: on wide, tall screens the card sticks and each stretch of scroll shows the next step.
+     Normal scrolling is never intercepted. Clicks, arrow keys and Next scroll to the step's stretch, so scroll and selection stay in sync. */
+  const NAV = 84;               // sticky top offset: nav height + gap (matches the CSS)
+  const PER = 0.5;              // viewport heights of scrolling per step
+  let on = false, cardH = 0, runH = 0, lock = null, lockTimer = 0;
+  const wideQ = matchMedia('(min-width: 980px) and (min-height: 700px)');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const measure = () => {
+    if (!runway) return;
+    on = wideQ.matches;
+    runway.classList.toggle('is-on', on);
+    if (!on) { runway.style.height = ''; return; }
+    runway.style.height = '';
+    cardH = Math.max(...$$('.demo__panel', root).map((p) => { const h = p.hidden; p.hidden = false; const v = p.offsetHeight; p.hidden = h; return v; }), $('.steps', root).offsetHeight);
+    runH = Math.round(cardH + tabs.length * PER * innerHeight);
+    runway.style.height = runH + 'px';
+  };
+  const span = () => runH - cardH;
+  const stepAt = () => {
+    const p = (NAV - runway.getBoundingClientRect().top) / span();
+    return Math.max(0, Math.min(tabs.length - 1, Math.floor(p * tabs.length)));
+  };
+  const scrollToStep = (i) => {
+    const y = scrollY + runway.getBoundingClientRect().top - NAV + ((i + 0.5) / tabs.length) * span();
+    if (window.__lenis && !calm()) window.__lenis.scrollTo(y, { duration: 0.9 });
+    else scrollTo({ top: y, behavior: calm() ? 'auto' : 'smooth' });
+  };
+  // Choose a step by hand: update at once, then bring the scroll position to that step's stretch
+  const choose = (i, focus) => {
+    select(i, focus, !on);
+    if (!on) return;
+    lock = i; clearTimeout(lockTimer); lockTimer = setTimeout(() => { lock = null; }, 1600);
+    scrollToStep(i);
+  };
+  if (runway) {
+    measure();
+    wideQ.addEventListener('change', measure);
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    addEventListener('scroll', () => {
+      if (!on) return;
+      const i = stepAt();
+      if (lock !== null) { if (i === lock) lock = null; return; }
+      if (i !== current) select(i, false, false);
+    }, { passive: true });
+  }
   tabs.forEach((t, k) => {
-    t.addEventListener('click', () => select(k, false));
+    t.addEventListener('click', () => choose(k, false));
     t.addEventListener('keydown', (e) => {
       const n = tabs.length; let j = null;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') j = (k + 1) % n;
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') j = (k - 1 + n) % n;
       if (e.key === 'Home') j = 0;
       if (e.key === 'End') j = n - 1;
-      if (j !== null) { e.preventDefault(); select(j); }
+      if (j !== null) { e.preventDefault(); choose(j, true); }
     });
   });
-  $$('[data-next]', root).forEach((b, k) => b.addEventListener('click', () => select((k + 1) % tabs.length, true, true)));
+  $$('[data-next]', root).forEach((b, k) => b.addEventListener('click', () => choose((k + 1) % tabs.length, true)));
 }
 
 /* ---------------- Demo request form ---------------- */

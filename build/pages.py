@@ -245,8 +245,9 @@ def demo_tabs():
 <div class="chat"><div class="bubble bubble--user" data-demo-bubble><span class="bubble__who">Maya asks</span>{ask}</div>
 <div class="bubble bubble--scout" data-demo-bubble><span class="bubble__who">{logo(18)}Scout answers</span>{ans}</div></div>
 <div class="demo__foot"><button type="button" class="btn btn--primary" data-next aria-describedby="next-hint-{k+1}">Next{icon("arrow", "icon icon--arrow")}</button><span class="sr-only" id="next-hint-{k+1}">Goes to {nxt}</span></div></div>'''
-    return f'''<div class="demo" data-demo><div class="steps lg" role="tablist" aria-label="Six steps" aria-orientation="vertical">{tabs}</div>
-<div class="demo__panels">{panels}</div></div>'''
+    # The runway gives the sticky card room to scroll through; main.js sizes it and switches the step as you scroll
+    return f'''<div class="demo-runway" data-demo-runway><div class="demo" data-demo><div class="steps lg" role="tablist" aria-label="Six steps" aria-orientation="vertical">{tabs}</div>
+<div class="demo__panels">{panels}</div></div></div>'''
 
 
 def demo():
