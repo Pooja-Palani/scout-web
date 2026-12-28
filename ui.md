@@ -4,7 +4,7 @@ Single source of truth for every UI change on the Scout website and product UI.
 If a rule here conflicts with a reference image, this file wins. If a change needs a new rule, add it here in the same change.
 
 Sources: Apple Human Interface Guidelines, Apple's Liquid Glass material (WWDC25), apple.com layout habits, WCAG 2.2 AA, `motion-guide.md`.
-Reference images (`ui-reference/`) and the Dribbble shot are for spacing, rhythm and motion only. Never copy their brand, copy, logos, badges, aircraft art or exact layouts.
+Reference images (`ui-reference/`) and the Dribbble shot are inspiration for motion and polish only. Never copy their brand, copy, logos, badges, art, color scheme, dark hero, notch, card rhythm or section layouts.
 
 ## 0. How the agent works with this file
 
@@ -59,6 +59,7 @@ All tokens are CSS custom properties on `:root`. Dark-surface tokens apply insid
 | `--warn-bg` / `--warn-text` | `#FFF3D1` / `#7A5200` | Warnings, watch-outs |
 | `--crit-bg` / `--crit-text` | `#FDE6E3` / `#A8231B` | Critical, errors |
 | `--info-bg` / `--info-text` | `#E4EEFA` / `#1F4E8C` | Informational |
+| `--aura-1` / `--aura-2` / `--aura-3` | `#C9B2FF` / `#D7C8FF` / `#BFD0FF` | Soft light behind glass (page aura and local pools). `--aura-1` is the darkest color allowed behind glass |
 
 Rules:
 - Violet is the only brand color. Use it for the primary action, the selected state and key data. Do not scatter it. No orange, teal or other brand hues anywhere.
@@ -70,26 +71,30 @@ Rules:
 
 ### 2.2 Typography
 
-- Font stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, sans-serif`. Do not self-host SF (license). Inter is the fallback for non-Apple devices.
+- Fonts (self-hosted from `src/assets/fonts`, SIL Open Font License):
+  - Display (`--font-display`): **Bricolage Grotesque**, weight 600, tight tracking. H1, H2, big numbers, feature taglines.
+  - Text and UI (`--font`): **Geist**, weights 400 to 600. Body, buttons, nav, tables, forms.
+  - Labels and data (`--font-mono`): **Geist Mono**, weight 500, uppercase with 0.06em tracking. Eyebrows, table headers, metadata, step numbers.
+- Never use the system font or Inter as the visible face. Never add a fourth family.
 - Sizes in `rem`, never `px`, so text follows browser settings. Base `1rem = 16px`.
 - No body text under `0.875rem` (14px). No text under `0.75rem` (12px) anywhere, and 12px only for uppercase labels.
 
 | Token | Size / line height | Weight | Letter spacing | Use |
 | --- | --- | --- | --- | --- |
-| `--t-display` | `clamp(2.5rem, 6vw, 4.5rem)` / 1.05 | 600 | -0.025em | Hero H1 |
-| `--t-title-1` | `clamp(2rem, 4vw, 3rem)` / 1.1 | 600 | -0.02em | Section H2 |
+| `--t-display` | `clamp(2.6rem, 5.2vw, 4.75rem)` / 1 | 600 | -0.035em | Hero H1 (display font) |
+| `--t-title-1` | `clamp(2rem, 3.8vw, 3.2rem)` / 1.04 | 600 | -0.03em | Section H2 (display font) |
 | `--t-title-2` | `1.5rem` / 1.2 | 600 | -0.01em | Card and sub headings |
 | `--t-title-3` | `1.25rem` / 1.3 | 600 | 0 | Small headings |
 | `--t-body-lg` | `1.1875rem` / 1.5 | 400 | 0 | Hero and section intro |
 | `--t-body` | `1rem` / 1.55 | 400 | 0 | Default text |
 | `--t-callout` | `0.9375rem` / 1.5 | 400 | 0 | Dense UI text |
 | `--t-caption` | `0.875rem` / 1.45 | 400 | 0 | Captions, meta |
-| `--t-label` | `0.75rem` / 1.3 | 600 | 0.06em, uppercase | Eyebrow labels |
+| `--t-label` | `0.75rem` / 1.3 | 500 | 0.06em, uppercase | Eyebrow labels (mono font) |
 
 - Medium weight (500–600) for headings, 400 for body. Never use weight 300 or lighter.
 - Line length for paragraphs: 45–75 characters (`max-width: 65ch`).
 - Headings go in order (H1, H2, H3) with no skipped levels. One H1 per page.
-- Left-align body text. Center only short headings and intros.
+- Left-align body text and section heads (editorial split: label and title left, intro right). Center only the closing call to action.
 - Support text zoom to 200% and reflow at 400% with no horizontal scroll (tables scroll inside their own wrapper).
 
 ### 2.3 Verified contrast (WCAG 2.2 AA)
@@ -124,6 +129,9 @@ Rules:
 | `--warn-text` on `--warn-bg` | 6.3 | 4.5 |
 | `--crit-text` on `--crit-bg` | 6.0 | 4.5 |
 | `--info-text` on `--info-bg` | 7.1 | 4.5 |
+| `--ink-3` on standard glass over `--aura-1` (worst case) | 4.9 | 4.5 |
+| `--ink-2` on standard glass over `--aura-1` (worst case) | 6.7 | 4.5 |
+| `--accent-text` on standard glass over `--aura-1` (worst case) | 5.6 | 4.5 |
 | Focus ring `--ink` on `--canvas` | 16.6 | 3 (non-text) |
 | Focus ring `--on-dark` on `--dark` | 18.8 | 3 (non-text) |
 
@@ -140,71 +148,40 @@ Do not use: `--accent` as small text on dark surfaces (use `--accent-on-dark`), 
 ## 3. Layout
 
 - Mobile first. Breakpoints: `640px`, `820px`, `1120px`. Use CSS grid and flex, no fixed widths.
-- Pages alternate: dark hero, light sections, one dark card or banner, light close.
+- Pages run light from top to bottom on the aura. Rhythm comes from alternating full-width glass panels, card rows and drawn visuals, not from dark bands.
 - Sections are centered with generous white space. Group related things closer than unrelated things (proximity before borders).
 - Cards in a row share one height and one top edge. Three cards on desktop, one column under `820px`.
-- The signature divider is a hairline with a small shallow notch (pick one shape and reuse it, see 12). It is decorative and `aria-hidden`.
 - Respect safe areas: `padding-inline: max(var(--s-5), env(safe-area-inset-left))`.
 - Never place essential content or controls under the fixed nav. Use `scroll-padding-top` equal to the nav height.
 
 ## 4. Liquid Glass
 
-Liquid Glass is a navigation and control layer that floats above content. It is not a content material.
+Liquid Glass is the surface for every box on the site: nav, cards, tables, panels, the closing slab and the footer. It only reads as glass when there is soft color behind it, so every page has the aura (`.aura`, fixed behind the page) and sections may add local light pools (`.pool`).
 
-### 4.1 Where glass is allowed
+### 4.1 Levels
 
-- Floating site nav.
-- Tab pill and segmented controls.
-- Secondary and tinted buttons over imagery or the dark hero.
-- Small floating chips and badges over visuals.
-- Toolbars, popovers, menus and sheets (with higher opacity).
-- Product UI: sidebar header, week picker, toolbar, composer bar.
+| Class | Fill | Blur | Use |
+| --- | --- | --- | --- |
+| `.lg-clear` | white 46% to 28% | 14px | Small chips and badges over visuals |
+| `.lg` | white 70% to 54% | 22px, saturate 185% | Default: cards, tables, panels, nav, footer, FAQ, flows |
+| `.lg-thick` | white 90% to 80% | 32px | Menus, the mobile sheet and the form card |
 
-### 4.2 Where glass is not allowed
+Every glass box has: a 1px white edge, an inner top highlight (`--lg-rim`), a specular rim gradient (`::before`) and a soft violet shadow. Interactive cards add `data-sheen`, which makes a light follow the pointer (`::after`, fine pointers only).
 
-- Body text blocks, tables, forms with long input, legal text, the case-study figures.
-- Glass on glass. A glass element never sits directly on another glass element. Use a solid surface between them.
-- Full-page backgrounds, large content cards, or any surface that holds paragraphs.
+### 4.2 Rules
 
-### 4.3 Glass levels
+- Text on glass uses `--ink`, `--ink-2`, `--ink-3` or `--accent-text` only. Their worst-case contrast is measured in 2.3 with `--aura-1` behind `.lg`.
+- Never place anything darker than `--aura-1` behind glass that holds text. Product illustrations and dark fills are opaque and are not glass.
+- Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels.
+- Inputs inside glass stay solid `--surface` with a `--line-strong` border.
+- Dark surfaces are used only inside illustrations and the Scout node in diagrams. Pages have no dark hero or dark banners.
 
-| Level | Use | Background | Blur | Saturate | Border |
-| --- | --- | --- | --- | --- | --- |
-| `--glass-1` clear | Chips and small controls over imagery | `rgb(255 255 255 / 18%)` | `12px` | `160%` | `1px rgb(255 255 255 / 40%)` |
-| `--glass-2` regular | Nav, tab pill, buttons | `rgb(255 255 255 / 55%)` on light, `rgb(16 14 38 / 55%)` on dark | `20px` | `180%` | `1px rgb(255 255 255 / 50%)` light, `1px rgb(255 255 255 / 18%)` dark |
-| `--glass-3` thick | Menus, popovers, sheets | `rgb(255 255 255 / 82%)` light, `rgb(16 14 38 / 85%)` dark | `32px` | `180%` | same as regular |
+### 4.3 Required fallbacks
 
-Details that make it read as Liquid Glass:
-- Specular edge: an inset `1px` highlight at the top (`inset 0 1px 0 rgb(255 255 255 / 60%)`) and a soft inner shadow at the bottom.
-- Soft shadow underneath (`--sh-2`) so it floats.
-- Tint a glass element with `--accent` at 20–30% only for the single primary action or selected state. Text on tinted glass stays `--ink` (light) or `--on-dark` (dark). A solid `--accent` button with white text is still the Primary button.
-- Glass reacts: on hover it brightens by 6%, on press it scales to `0.98` for `120ms`. No bounce.
-- Controls are capsule-shaped (`--r-pill`) or concentric with their container.
-- Text on glass uses `--ink` on light and `--on-dark` on dark, at weight 500 or higher.
-
-### 4.4 Required fallbacks
-
-Every glass rule ships with all three:
-
-```css
-.glass { /* glass styles */ }
-
-@supports not (backdrop-filter: blur(1px)) {
-  .glass { background: var(--surface-sunken); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--surface-sunken); backdrop-filter: none; }
-  .on-dark .glass { background: var(--dark-raised); }
-}
-@media (prefers-contrast: more) {
-  .glass { background: var(--surface); border-color: var(--ink); backdrop-filter: none; }
-  .on-dark .glass { background: var(--dark); border-color: var(--on-dark); }
-}
-```
-
-### 4.5 Glass contrast test
-
-Measure text against the worst case behind the glass, not the average. Test against a white background and a `--dark` background. Text must reach 4.5:1 on both with the fallback off. If it does not, raise the glass opacity until it does.
+Already in `scout.css` for every glass class:
+- No `backdrop-filter` support: solid `--surface`.
+- `prefers-reduced-transparency: reduce`: solid `--surface`, no aura or pools.
+- `prefers-contrast: more`: solid `--surface`, `--ink` border, no rim, sheen, aura or pools.
 
 ## 5. Buttons
 
@@ -213,11 +190,10 @@ All buttons: minimum `44px` height and `44px` width, `--t-callout` size, weight 
 | Variant | Look | Use |
 | --- | --- | --- |
 | Primary | `--accent` fill, white text, hover `--accent-hover` | One per view: "Book a demo" |
-| Primary on dark | Same, with a `1px` `--on-dark` at 20% inner border | Hero |
 | Dark | `--ink` fill, `--canvas` text | Product UI primary ("Start with the top one") when the page already shows a violet element |
-| Secondary | Glass-2, `--ink` text, 1px border | Alongside a primary |
-| Outline | Transparent, 1px `--line-strong` border (`--on-dark-line` on dark) | Low emphasis |
-| Quiet text | No border, `--accent-text` text (`--accent-on-dark` on dark), underline on hover | Inline "Read more" links |
+| Secondary | `.lg` glass fill, `--ink` text, white edge | Alongside a primary |
+| Outline | Transparent, 1px `--line-strong` border | Low emphasis |
+| Quiet text | No border, `--accent-text` text, underline on hover | Inline "Read more" links |
 | Destructive | `--crit-bg` fill, `--crit-text` text | Delete, remove |
 
 
@@ -233,17 +209,17 @@ Rules:
 
 ### 6.1 Site nav (floating glass bar)
 
-- Glass-2 capsule, `--r-xl`, centered, `16px` from the top, max width `1120px`. Sticks on scroll.
+- `.lg` capsule (`--r-pill`), centered, `12px` from the top, max width `1180px`. Sticks on scroll.
 - Left: logo link to home. Center: top-level links. Right: "Book a demo" (Primary) and one secondary link.
-- Items `44px` tall, `--t-callout`, weight 500. Current page has `aria-current="page"` and a `--accent-tint` pill behind it.
-- Dropdowns are `<button aria-expanded aria-controls>` with a glass-3 panel. Close on Escape (focus returns to the trigger), outside click and when focus leaves. Arrow keys move through items.
-- Under `820px` the nav collapses into one "Menu" button that opens a full-height glass-3 sheet. Focus is trapped inside while open and returns on close.
+- Items `44px` tall, `--t-callout`, weight 500. Current page (or its section) has `aria-current="page"` and a violet tint pill with `--accent-text`.
+- Dropdowns are `<button aria-expanded aria-controls>` with an `.lg-thick` panel. Close on Escape (focus returns to the trigger), outside click and when focus leaves. Arrow keys move through items.
+- Under `820px` the nav collapses into one "Menu" button that opens an `.lg-thick` sheet. Focus is trapped inside while open and returns on close.
 - Include a "Skip to main content" link as the first focusable element. It appears on focus.
-- On the dark hero the nav uses the dark variant of glass-2. After scrolling past the hero it switches to the light variant with a `200ms` cross-fade. Its menus, sheet and secondary buttons switch with it (`.site-header[data-theme]`).
+- The nav is always the light glass. There is no dark hero.
 
 ### 6.2 Product sidebar (app UI)
 
-- Width `256px` desktop, collapsible. Solid `--surface-sunken`, not glass, because it holds long lists. A glass-2 header strip may sit at its top.
+- Width `256px` desktop, collapsible. Solid `--surface-sunken`, not glass, because it holds long lists. An `.lg` header strip may sit at its top.
 - Groups have `--t-label` headings. Items are `44px` tall with an icon (20px) and label.
 - Selected item: `--accent-tint` fill with `--ink` text and a `3px` `--accent` bar at the leading edge. Hover: `--surface` at 60%.
 - Count badges use the pill style in 7.1. Counts are read as part of the label ("Needs your action, 1").
@@ -252,14 +228,14 @@ Rules:
 ### 6.3 Tabs and segmented controls
 
 - Use the ARIA tabs pattern: `role="tablist"`, `role="tab"`, `aria-selected`, `role="tabpanel"`, roving `tabindex`, Left and Right arrows move, Home and End jump.
-- Container is a glass-2 capsule with `4px` padding. The active tab is a `--surface` capsule that slides under the label (`300ms`, standard ease). Active label is `--ink`, weight 600. Inactive labels are `--ink-2`.
+- Container is an `.lg` panel with `6px` padding. The active tab is a `--surface` capsule that slides under the label (`300ms`, standard ease). Active label is `--ink`, weight 600. Inactive labels are `--ink-2`.
 - The active indicator moves with the active label color together. Do not leave the first tab styled as active.
 - Each tab is at least `44px` tall. Labels never truncate. If they do not fit, switch to a scrollable row with visible edges.
 - Panel content changes announce through the panel's `aria-labelledby`, not a live region.
 
 ### 6.4 Toolbars, filters and list headers
 
-- Toolbar is a glass-2 bar, `48px` tall, with a `role="toolbar"` and an `aria-label`. Group related buttons, separate groups with a `1px` `--line` divider.
+- Toolbar is an `.lg` bar, `48px` tall, with a `role="toolbar"` and an `aria-label`. Group related buttons, separate groups with a `1px` `--line` divider.
 - Filter chips use the pill style (7.1) with `aria-pressed`.
 - Sticky list headers use a solid `--canvas` background, not glass, because text scrolls beneath them.
 
@@ -282,12 +258,12 @@ Rules:
 
 ### 7.2 Cards
 
-- Content cards are solid `--surface`, `--r-lg`, `24px` padding, `--sh-1`, and a `1px` `--line` border. Not glass.
-- Dark cards use `--dark-raised` with `--on-dark` text and `--sh-2`.
-- Feature cards: icon or visual on top, `--t-title-2` heading, `--t-body` text in `--ink-2`. One link at the bottom at most.
-- An entire card is clickable only if it contains one link. Use a stretched pseudo-element on that link. Otherwise only the link is interactive.
-- Highlight card (one per page at most): `--accent-tint` background and `--accent` 1px border.
-- Alerts and notices: `-bg` fill, `-text` text, a leading icon, `--r-md`, and `role="status"` or `role="alert"` for dynamic ones. Static notices are plain `<div>`s.
+- Cards are `.lg` glass, `--r-lg`, `24px` padding. Top row: a mono index (`01`) on the left and a 22px line icon on the right. No filled icon tiles.
+- Then the H3 (`1.25rem`, Geist 600) and text in `--ink-2`. One link at the bottom at most.
+- Role cards (`.card--role`) use the display font for the title.
+- An entire card is clickable only if it contains one link. Use a stretched pseudo-element on that link and `data-sheen` for the pointer light.
+- Highlight card (one per page at most): violet-tinted glass (`.card--highlight`).
+- Alerts and notices: `-bg` fill, `-text` text, a leading icon, `--r-md`. Not glass.
 
 ### 7.3 Forms and inputs
 
@@ -296,7 +272,7 @@ Rules:
 - Required fields are marked with text ("required"), not only an asterisk. Help text sits below, linked with `aria-describedby`.
 - Errors: `--crit-text` message with an icon below the field, border changes to `--crit-text` at 2px, `aria-invalid="true"`, and the message is linked with `aria-describedby`. On submit, move focus to a summary of errors with links to each field.
 - Use correct `type` and `autocomplete` (`email`, `organization`, `name`). Do not block paste.
-- Search fields: glass-2 capsule, magnifier icon, clear button, `role="search"` on the form.
+- Search fields: `.lg` capsule, magnifier icon, clear button, `role="search"` on the form.
 - Consent checkbox has a `44px` hit area and a real label with a link to the policy.
 - Confirmation state is a `role="status"` message plus a focus move to the message heading.
 - Spam protection must not rely on image puzzles. Use a honeypot and server-side checks, or an accessible challenge.
@@ -304,7 +280,8 @@ Rules:
 ### 7.4 Tables
 
 - Use real `<table>` with `<caption>` (can be visually hidden), `<th scope="col">`, and `<th scope="row">` where the first column is a label.
-- Solid backgrounds. Header row `--surface-sunken`, `--t-callout` weight 600. Rows `56px` minimum, `1px` `--line` separators.
+- The table sits in an `.lg` wrapper. Header cells use the mono label style. Rows have `1px` separators and lighten on hover.
+- List-like cells (comma-separated items) render as chips with visually hidden commas, so screen readers still hear a list.
 - Wrap in `overflow-x: auto` with `tabindex="0"`, `role="region"` and an `aria-label` so keyboard users can scroll it.
 - Comparison tables mark Scout's column with a text label ("Scout"), not only color.
 
@@ -334,38 +311,44 @@ Rules:
 
 ### 8.1 Hero
 
-- Dark `--dark` panel, `--r-xl`, with `--t-display` H1 in `--on-dark`, `--t-body-lg` intro in `--on-dark-2`, Primary and Secondary buttons.
-- The hero visual is Scout's own: a Daily Brief panel built from the real product UI (see 8.5). Not an aircraft or a stock image.
-- The nav floats above it as glass. The bottom edge carries the signature notch (see 12).
-- LCP element is the H1 or a hero image with `fetchpriority="high"`. Hero motion never delays first paint.
+- Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
+- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot with a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: the 3D graph. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
+- No notch, no dark panel, no dot grid.
 
-### 8.2 Section
+### 8.2 Section head
 
-- Optional eyebrow (`--t-label`, `--accent-text`), then H2 (`--t-title-1`), then intro (`--t-body-lg`, `--ink-2`, max `640px`), then content. All centered.
+- Mono eyebrow (optional) and display H2 on the left. Intro on the right in `--ink-2` when there is one (`.head--split`). Stacks on small screens.
 
-### 8.3 Stat tiles
+### 8.3 Show, don't list
 
-- Large number in `--t-title-1`, caption in `--t-callout`. The number text is in the DOM at full value from load. Count-up animation is visual only.
-- Case-study numbers carry the "early results" label and stay behind the handoff's confirmation gate.
+Every claim that can be drawn is drawn. Current patterns:
+- **Assemble** (Home): source fragments (email, calendar, CRM, call, service, playbook) in glass float around the Daily Brief window and fly into it as you scroll.
+- **Metrics**: each result has its own drawing. 80% is a 200-dot grid with 160 lit, about 3 hours is a before and after bar with the hours returned, 30% is a rising line. The number text is always in the DOM.
+- **Knowledge graph story** (Home): three statements on the left, a diagram on the right that builds per statement (connections, then the playbook rule, then the "Your cloud" boundary).
+- **Definition**: term on the left, the definition set large on the right.
+- **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
+- **Flow**: numbered glass steps on a track that fills as it enters.
+- **Layers**: three stacked glass panes in 3D beside the list. Hovering a row lights its pane.
+- Case-study numbers keep the "early results" label and the handoff's confirmation gate.
 
-### 8.4 Dark banner
+### 8.4 Closing call to action
 
-- `--dark-banner` gradient with `--on-dark` and `--on-dark-2` text, and `--accent-on-dark` for small violet details. Badges are plain text pills (do not add certification badges that are not held).
+- One large `.lg` slab with a light pool, the static Scout mascot, the H2 and the buttons. Centered.
 
 ### 8.5 Product UI frames
 
 Product screens (Daily Brief, Meeting Prep, Inbox Assistant, Scorecard, Review, Compliance) follow the same tokens.
-- Canvas `--canvas`, sidebar `--surface-sunken`, content cards `--surface`.
+- Canvas `--canvas`, sidebar `--surface-sunken`, content cards `--surface`. Illustrations are opaque, not glass.
 - Page header: `--t-title-1` title, `--t-caption` date or context, tool buttons on the right.
 - Daily Brief summary: greeting label, count headline, four stat tiles (Need action, New since last time, Carried over, Parked) with `--accent-tint`, `--surface-sunken`, `--warn-bg` and `--surface` fills (violet tint for the item that needs action), each labelled in text.
 - Warning banner (for example a failed integration) uses `--warn-bg` and `--warn-text` with an icon and a retry action.
 - Meeting Prep and Inbox use a three-pane layout on desktop (list, list, detail), collapsing to one pane with a back button under `820px`.
-- Chat composer is a glass-2 capsule fixed to the bottom of its pane, with a labelled text area and a `44px` send button.
+- Chat composer is a glass capsule fixed to the bottom of its pane, with a labelled text area and a `44px` send button.
 - Dark mode in product UI swaps tokens only. It never changes layout.
 
 ### 8.6 Footer
 
-- `--surface-sunken`, columns of links, newsletter field last. Company legal name, contact email, privacy, terms and cookie links are required (see handoff). Links `44px` tall.
+- `.lg` glass, columns of links with mono column headings. Company legal name, contact email, privacy, terms and cookie links are required (see handoff). Links `44px` tall.
 
 ## 9. States
 
@@ -411,12 +394,12 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ### 10.1 3D (three.js) and the Scout mascot
 
-- Scout, the mascot, is a glossy violet bot (head with dark visor and glowing eyes, antenna, small body with the Scout chevron). It appears in the Home hero (3D) and in every closing CTA (static SVG badge). Keep its proportions and colors in `build/components.py` (`mascot_svg`) and `src/assets/js/scene.js` in sync.
+- Scout, the mascot, is a glossy violet bot (head with dark visor and glowing eyes, antenna, small body with the Scout chevron). It appears in the Home hero (3D, with no orbit, ring or floating labels) and in every closing call to action (static SVG). Keep its proportions and colors in `build/components.py` (`mascot_svg`) and `src/assets/js/scene.js` in sync.
 - 3D is used only for hero visuals: the mascot on Home and the knowledge graph on `/product/enterprise-knowledge-graph/`. Do not add more WebGL canvases per page.
 - A static SVG poster renders first and stays if WebGL is missing. The canvas fades in over it.
 - Load `scene.js` after the page is interactive (`requestIdleCallback`). It must never delay LCP.
 - The scene is wrapped in `role="img"` with an `aria-label`. Canvas and floating labels are `aria-hidden`.
-- The loop stops when the stage is off screen or the tab is hidden, and every 3D stage has a visible "Pause animation" button.
+- The loop stops when the stage is off screen or the tab is hidden. Every 3D stage has an icon-only glass pause button (`44px`, no visible text) whose `aria-label` switches between "Pause animation" and "Play animation".
 - Reduced motion: render one still frame, no pointer tracking, no loop. The wave interaction plays a single pose change.
 - Pixel ratio is capped at 2. Materials use `MeshPhysicalMaterial` with the violet palette only.
 
@@ -447,9 +430,7 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ## 12. Signature detail
 
-One decorative shape repeats: the shallow notch cut into the bottom edge of the hero and used as a hairline divider between sections.
-- Current shape: a soft rounded notch (curved shoulders, not the reference's angled cut), defined once in `notch()` and `divider()` in `build/components.py` and the `.notch` and `.divider` classes.
-- Always `aria-hidden="true"`, never carries content, `1px` `--line` stroke.
+The signature is the light itself: violet aura behind Liquid Glass, with the specular rim and pointer sheen on every box. There is no notch or divider shape. Do not reintroduce shapes from the reference frames.
 
 ## 13. Content rules for UI text
 
@@ -483,8 +464,8 @@ One decorative shape repeats: the shallow notch cut into the bottom edge of the 
 
 | Decision | Current default |
 | --- | --- |
-| Signature shape | Soft rounded notch, in one `.notch` class |
-| Dark hero | On, with `--dark` |
+| Signature | Aura plus Liquid Glass (section 12). No notch |
+| Dark hero | Off. All heroes are light |
 | Dark mode for marketing site | Not planned. Product UI has a dark mode |
 | Framework | Python static generator (`build/build.py`, no Node on this machine) with GSAP and three.js vendored in `src/assets/vendor`. Can move to Astro later without changing tokens or markup |
 | Accent | Violet `#7629F7` only. Text variant `--accent-text`, dark variant `--accent-on-dark` |

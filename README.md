@@ -32,6 +32,7 @@ Environment variables:
 | `src/assets/js/motion.js` | GSAP entrance motion |
 | `src/assets/js/scene.js` | three.js scenes: the Scout mascot and the knowledge graph |
 | `src/assets/vendor/` | three.js 0.188.0, GSAP 3.15.1 (ScrollTrigger, SplitText) |
+| `src/assets/fonts/` | Bricolage Grotesque, Geist and Geist Mono (SIL OFL, licenses included) |
 | `tools/cdp.py`, `tools/checks.py` | Local QA through headless Chrome: screenshots, axe, keyboard checks |
 
 ## QA

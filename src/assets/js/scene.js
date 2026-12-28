@@ -25,8 +25,8 @@ function glowTexture() {
   glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace;
   return glowTex;
 }
-function glow(color, size, opacity = 1) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+function glow(color, size, opacity = 1, additive = false) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false }));
   s.scale.setScalar(size); return s;
 }
 
@@ -123,7 +123,7 @@ export function mount(host) {
   const pause = host.querySelector('[data-pause]');
   pause?.addEventListener('click', () => {
     running = !running;
-    pause.querySelector('span').textContent = running ? 'Pause animation' : 'Play animation';
+    pause.setAttribute('aria-label', running ? 'Pause animation' : 'Play animation');
     pause.querySelector('use').setAttribute('href', running ? '#i-pause' : '#i-play');
     start();
   });
@@ -138,8 +138,8 @@ export function mount(host) {
 
 /* ------------------------------------------------------------------ Scout mascot */
 function buildMascot(scene, camera) {
-  scene.add(new THREE.HemisphereLight(0xEDE3FF, 0x14082E, 0.7));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, 6); scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 6); scene.add(key);
   const rimL = new THREE.PointLight(C.violetLight, 40, 14); rimL.position.set(-3.5, 1.8, -2.5); scene.add(rimL);
   const rimR = new THREE.PointLight(C.violet, 30, 14); rimR.position.set(3.5, -0.6, -2); scene.add(rimR);
   const under = new THREE.PointLight(C.violet, 12, 6); under.position.set(0, -2.6, 1.5); scene.add(under);
@@ -168,7 +168,7 @@ function buildMascot(scene, camera) {
     const eye = new THREE.Group();
     const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.17, 8, 20), lit);
     eye.add(m);
-    const g = glow(C.violetLight, 0.75, 0.55); g.position.z = -0.05; eye.add(g);
+    const g = glow(C.violetLight, 0.6, 0.35, true); g.position.z = -0.05; eye.add(g);
     eye.position.set(sx * 0.3, 0.06, 1.05);
     eye.rotation.y = sx * 0.28;
     face.add(eye); eyes.push(eye);
@@ -185,7 +185,7 @@ function buildMascot(scene, camera) {
   const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.46, 16), lilac);
   stalk.position.y = 1.15; head.add(stalk);
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 24), lit); tip.position.y = 1.43; head.add(tip);
-  const tipGlow = glow(C.violetLight, 0.9, 0.9); tipGlow.position.y = 1.43; head.add(tipGlow);
+  const tipGlow = glow(C.violetLight, 0.8, 0.55); tipGlow.position.y = 1.43; head.add(tipGlow);
 
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.68, 72, 56), shell);
   body.scale.set(1, 1.04, 0.92); body.position.y = -1.0; bot.add(body);
@@ -199,38 +199,14 @@ function buildMascot(scene, camera) {
     pivot.rotation.z = sx * 0.45; bot.add(pivot); arms.push(pivot);
   }
 
-  const shadow = glow(C.violet, 2.6, 0.55);
-  shadow.material.blending = THREE.NormalBlending;
-  shadow.scale.set(2.8, 0.5, 1); shadow.position.y = -2.05; root.add(shadow);
-
-  // Orbit of connected systems
-  const orbit = new THREE.Group(); orbit.rotation.set(0.24, 0, -0.06); orbit.position.y = 0.1; root.add(orbit);
-  const RX = 2.55, RZ = 1.55, N = 6;
-  const ringPts = new THREE.EllipseCurve(0, 0, RX, RZ, 0, Math.PI * 2).getPoints(128).map((p) => new THREE.Vector3(p.x, 0, p.y));
-  const ringLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: C.violetLight, transparent: true, opacity: 0.22 }));
-  orbit.add(ringLine);
-  const nodeMat = new THREE.MeshPhysicalMaterial({ color: 0xEFE7FF, roughness: 0.15, clearcoat: 1, emissive: C.violet, emissiveIntensity: 0.25 });
-  const nodes = [], spokes = [], pulses = [];
-  const lineMat = new THREE.LineBasicMaterial({ color: C.violetLight, transparent: true, opacity: 0.3 });
-  for (let i = 0; i < N; i++) {
-    const n = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 24), nodeMat);
-    n.add(glow(C.violetLight, 0.7, 0.6));
-    orbit.add(n); nodes.push(n);
-    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-    const sp = new THREE.Line(geo, lineMat); orbit.add(sp); spokes.push(sp);
-    const p = glow(C.glow, 0.28, 0.9); orbit.add(p); pulses.push(p);
-  }
-  const center = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
-
   let blinkAt = 1.5, blinkT = -1, wave = -1, happy = 0;
   let headRy = 0, headRx = 0;
 
   return {
     fit(cam, size) {
       const portrait = size.h > size.w * 1.05;
-      cam.position.set(0, 0.2, portrait ? 12.5 : 10.6);
-      cam.lookAt(0, -0.15, 0);
+      cam.position.set(0, 0.2, portrait ? 11.5 : 10);
+      cam.lookAt(0, 0.05, 0);
     },
     wave() { wave = 0; happy = 1.6; },
     update(t, dt, p, scroll) {
@@ -268,34 +244,12 @@ function buildMascot(scene, camera) {
       const pulse = 0.85 + Math.sin(t * 3) * 0.2;
       tipGlow.scale.setScalar(0.9 * pulse);
 
-      // orbit and data pulses flowing into Scout
-      center.set(0, 0.55 + bot.position.y, 0);
-      orbit.worldToLocal(head.getWorldPosition(center));
-      for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2 + t * 0.22;
-        const n = nodes[i];
-        n.position.set(Math.cos(a) * RX, Math.sin(t * 1.1 + i) * 0.08, Math.sin(a) * RZ);
-        const pos = spokes[i].geometry.attributes.position;
-        pos.setXYZ(0, n.position.x, n.position.y, n.position.z);
-        pos.setXYZ(1, center.x, center.y, center.z);
-        pos.needsUpdate = true;
-        const f = (t * 0.45 + i / N) % 1;
-        pulses[i].position.lerpVectors(n.position, center, f);
-        pulses[i].material.opacity = Math.sin(f * Math.PI) * 0.9;
-      }
-
       // scroll: Scout turns and lifts away as the hero leaves the screen
       root.rotation.y = scroll * 0.9;
       root.position.y = scroll * 1.1;
       root.scale.setScalar(1 - scroll * 0.12);
     },
-    label(i, out) {
-      const n = nodes[i]; if (!n) return null;
-      n.getWorldPosition(out);
-      tmp.copy(out).applyMatrix4(camera.matrixWorldInverse);
-      const depth = clamp((tmp.z + camera.position.z + RZ) / (RZ * 2), 0, 1); // 0 back, 1 front
-      return { opacity: 0.35 + depth * 0.65, scale: 0.86 + depth * 0.14, front: depth > 0.5 };
-    },
+    label() { return null; },
   };
 }
 
@@ -313,18 +267,18 @@ function chevronBadge() {
 
 /* ------------------------------------------------------------------ Knowledge graph */
 function buildGraph(scene, camera) {
-  scene.add(new THREE.HemisphereLight(0xEDE3FF, 0x14082E, 0.9));
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.2));
   const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(3, 4, 6); scene.add(key);
   const rim = new THREE.PointLight(C.violetLight, 30, 14); rim.position.set(-4, 2, -3); scene.add(rim);
 
   const root = new THREE.Group(); scene.add(root);
   const rand = mulberry(7);
   const hubMat = new THREE.MeshPhysicalMaterial({ color: 0x7B34F8, roughness: 0.2, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color(C.lilac), iridescence: 0.3 });
-  const leafMat = new THREE.MeshPhysicalMaterial({ color: 0xEFE7FF, roughness: 0.2, clearcoat: 1, emissive: C.violet, emissiveIntensity: 0.2 });
+  const leafMat = new THREE.MeshPhysicalMaterial({ color: 0xB99BFF, roughness: 0.2, clearcoat: 1 });
   const coreMat = new THREE.MeshBasicMaterial({ color: C.glow, toneMapped: false });
 
   const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 48, 32), hubMat); root.add(core);
-  const coreGlow = glow(C.violetLight, 2.4, 0.7); root.add(coreGlow);
+  const coreGlow = glow(C.violetLight, 2.4, 0.45); root.add(coreGlow);
   const coreDot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), coreMat); coreDot.position.z = 0.27; core.add(coreDot);
 
   const hubs = [], edges = [], leaves = [];
@@ -335,7 +289,7 @@ function buildGraph(scene, camera) {
     const pos = new THREE.Vector3(Math.cos(phi) * r * 2.5, y * 1.35, Math.sin(phi) * r * 1.8);
     const hub = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 24), hubMat);
     hub.position.copy(pos); root.add(hub); hubs.push(hub);
-    hub.add(glow(C.violetLight, 0.9, 0.5));
+    hub.add(glow(C.violetLight, 0.9, 0.35));
     edges.push([new THREE.Vector3(), pos]);
     for (let k = 0; k < 7; k++) {
       const d = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize().multiplyScalar(0.45 + rand() * 0.45);
@@ -352,11 +306,11 @@ function buildGraph(scene, camera) {
   const arr = new Float32Array(edges.length * 6);
   edges.forEach(([a, b], i) => { arr.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6); });
   lg.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  root.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: C.violetLight, transparent: true, opacity: 0.28 })));
+  root.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.32 })));
 
   const pulses = [];
   for (let i = 0; i < 14; i++) {
-    const s = glow(C.glow, 0.22, 0.9); root.add(s);
+    const s = glow(C.violet, 0.2, 0.8); root.add(s);
     pulses.push({ s, e: edges[Math.floor(rand() * edges.length)], off: rand() });
   }
   const tmp = new THREE.Vector3();

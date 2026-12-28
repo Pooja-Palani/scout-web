@@ -1,6 +1,6 @@
 """Page content. Wording, heading order and URLs follow "Scout website copy.md" (do not edit without the content owner)."""
-from components import (hero, section, section_head, cards, table, flow, stats, banner, layers, faq, cta,
-                        figure, mascot_stage, graph_stage, link_arrow, divider, icon, actions, logo)
+from components import (hero, section, section_head, cards, table, flow, metrics, statement, layers, faq, cta,
+                        figure, mascot_stage, graph_stage, link_arrow, icon, actions, logo, assemble, kg_story, define, cloud_viz)
 import mocks
 
 BOOK = ("Book a demo", "/book-a-demo/")
@@ -29,26 +29,31 @@ def P(path, title, desc, body, crumbs=None, jsonld=None, nav=None):
 
 # ====================================================================== Home
 def home():
-    labels = [("CRM", "database"), ("Email", "mail"), ("Calendar", "calendar"), ("Calls", "phone"), ("Content", "file"), ("Playbook", "book")]
     h = hero("AI sales assistant and chief of staff for enterprise revenue teams",
              "Less time gathering information. More time moving deals forward.",
              "Powered by an Enterprise Knowledge Graph of how your company sells, Scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step.",
-             [BOOK, DAY], visual=mascot_stage(labels), home=True)
-    show = f'''<section class="showcase" aria-label="Scout product"><div class="container window3d-wrap">
-<div class="window3d" data-window3d>{figure(mocks.daily_brief(), "Scout screenshot: Daily Brief. " + ALT_BRIEF)}</div></div></section>'''
+             [BOOK, DAY], visual=mascot_stage("Daily Brief · 8:02 AM", "Reply to Harbourline Logistics first. They asked about renewal pricing yesterday."), home=True)
 
-    st = section(stats(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
+    frags = [("Outlook", "mail", "Ana Ruiz: Could you share renewal options before Tuesday?"),
+             ("Calendar", "calendar", "Tue 10:00 · Harbourline renewal check-in"),
+             ("Salesforce", "database", "Renewal · Stage: Proposal · Due in 45 days"),
+             ("Gong", "phone", "Call note: budget review moved to April"),
+             ("ServiceNow", "lifebuoy", "2 open P1 cases on the Harbourline account"),
+             ("Playbook", "book", "Multi-year renewals: up to 8% off")]
+    show = assemble(mocks.daily_brief(), "Scout screenshot: Daily Brief. " + ALT_BRIEF, frags,
+                    "Email, calendar, CRM, calls, service and playbook, gathered into one Daily Brief.")
+
+    st = section(metrics(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
 
     kg = section(section_head("The Enterprise Knowledge Graph behind every answer",
                               "Search finds documents. The graph connects what they mean for a deal, so Scout can tell a seller what matters and why.",
                               eyebrow="Enterprise Knowledge Graph")
-                 + cards([("It connects", "People, accounts, deals, conversations and commitments across your systems."),
-                          ("It knows your rules", "Your playbook, pricing rules, approvals and guardrails, applied to the deal in front of the seller."),
-                          ("It stays yours", "Your enterprise always owns the knowledge in it.")],
-                         dark_index=1, visuals=[mocks.kg_connects(), mocks.kg_rules(), mocks.kg_yours()])
-                 + f'<div class="actions actions--center" style="margin-top:var(--s-6)">{link_arrow("See how the knowledge graph works", "/product/enterprise-knowledge-graph/")}</div>')
+                 + kg_story([("It connects", "People, accounts, deals, conversations and commitments across your systems."),
+                             ("It knows your rules", "Your playbook, pricing rules, approvals and guardrails, applied to the deal in front of the seller."),
+                             ("It stays yours", "Your enterprise always owns the knowledge in it.")],
+                            ("See how the knowledge graph works", "/product/enterprise-knowledge-graph/")))
 
-    hidden = section(section_head("The hidden work before every sales action")
+    hidden = section(section_head("The hidden work before every sales action", eyebrow="Before every action")
                      + table("The hidden work before every sales action", ["When a seller needs to", "Scout brings together", "So they can"], [
                          ["Prepare for a meeting", "Attendees, last conversations, open commitments, recent changes", "Set a clear goal and next step"],
                          ["Reply to a client email", "The thread, past promises, deal status, approved answers", "Send an accurate, timely reply"],
@@ -56,10 +61,11 @@ def home():
                          ["Follow up after a meeting", "What was agreed, owners, dates", "Send actions and update the CRM"],
                          ["Progress a proposal or quote", "Requirements, pricing, approvals, terms", "Avoid rework"],
                          ["Review the pipeline", "Activity, risks, stalled steps", "Decide where to spend time"],
-                         ["Plan a renewal or expansion", "Service quality from ServiceNow: open cases, SLA performance, escalations", "Address service issues early"]]))
+                         ["Plan a renewal or expansion", "Service quality from ServiceNow: open cases, SLA performance, escalations", "Address service issues early"]],
+                         chips_col=1, cls="moments"))
 
-    what = section(f'''<div class="section-head"><h2 class="t-title-1" data-reveal="words">What is an AI sales assistant?</h2>
-<p class="t-body-lg muted" data-reveal="fade">An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your <a href="/integrations/">CRM, email, calendar and calls</a>, learns your playbook and suggests the next step on each deal. See the <a href="/product/">features</a> or <a href="/compare/">how it compares</a>.</p></div>''')
+    what = section(define("What is an AI sales assistant?",
+                          'An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your <a href="/integrations/">CRM, email, calendar and calls</a>, learns your playbook and suggests the next step on each deal. See the <a href="/product/">features</a> or <a href="/compare/">how it compares</a>.'))
 
     why = section(section_head("Why revenue teams choose Scout")
                   + cards([("Learns how you sell", "Your playbook, rules and approvals shape what each seller sees.", ("How it works →", "/how-it-works/")),
@@ -72,13 +78,10 @@ def home():
                               ("Chief AI officer", "Deploy sales AI with clear data flows, permissions and human approval.", ("For AI leaders →", "/solutions/ai-it-leaders/")),
                               ("Revenue enablement", "Put the playbook and the right content into each seller's day.", ("For enablement →", "/solutions/revenue-enablement/")),
                               ("Chief executive officer", "A business case grounded in early results, with clear terms on where data goes.", ("See the results →", "/customers/financial-technology/"))],
-                             cols=4, icons=["trend", "cpu", "book", "briefcase"]))
+                             cols=4, icons=["trend", "cpu", "book", "briefcase"], role=True))
 
-    side = f'''<div class="pill-row" aria-hidden="true">
-<span class="pill pill--glass glass-1" data-pop>{icon("graph")}Gather context across systems</span>
-<span class="pill pill--glass glass-1" data-pop>{icon("sparkle")}Draft the next step</span>
-<span class="pill pill--glass glass-1" data-pop>{icon("user-check")}Wait for a person to approve it</span></div>'''
-    now = section(banner("Why now", "AI can now do more than answer questions. It can gather context across systems, draft the next step and wait for a person to approve it.", side))
+    now = section(statement("Why now", "AI can now do more than answer questions. It can gather context across systems, draft the next step and wait for a person to approve it.",
+                            steps=[("Gather context across systems", "graph"), ("Draft the next step", "sparkle"), ("Wait for a person to approve it", "user-check")]))
 
     how = section(section_head("How Scout works")
                   + flow([("Connect", "Your CRM, email, calendar, calls and content."),
@@ -105,8 +108,8 @@ def home():
 
 # ====================================================================== Product
 def feature(name, tag, text, visual, alt, ic):
-    return f'''<article class="feature"><div class="feature__copy" data-reveal="card"><div class="card__icon">{icon(ic)}</div>
-<h3 class="t-label eyebrow">{name}</h3><p class="feature__tag">{tag}</p><p class="t-body-lg">{text}</p></div>
+    return f'''<article class="feature"><div class="feature__copy" data-reveal="card">
+<h3 class="label eyebrow">{name}</h3><p class="feature__tag">{tag}</p><p class="t-body-lg">{text}</p></div>
 <div data-reveal="mock">{figure(visual, "Screenshot: " + name + ". " + alt, attrs=' data-tilt')}</div></article>'''
 
 
@@ -167,9 +170,9 @@ def knowledge_graph():
                       ["What did we promise this client?", "Emails that mention them", "Open commitments, their owners and dates"],
                       ["Which deals need attention?", "A CRM report", "Stalled deals, why they stalled and a next step"]], scout_col=2))
     lay = section(section_head("Three layers of knowledge") + layers(LAYERS))
-    own = section(banner("Your knowledge stays yours",
-                         "Your enterprise always owns its knowledge. Sellers see only what they are already authorized to see.",
-                         f'<div class="pill-row" aria-hidden="true"><span class="pill pill--glass glass-1" data-pop>{icon("lock")}Your enterprise</span><span class="pill pill--glass glass-1" data-pop>{icon("user-check")}Authorized access</span></div>'))
+    own = section(statement("Your knowledge stays yours",
+                            "Your enterprise always owns its knowledge. Sellers see only what they are already authorized to see.",
+                            steps=[("Owned by your enterprise", "lock"), ("Only what each seller is authorized to see", "user-check")]))
     body = h + conn + why + lay + own + cta("See your sales process as a graph", [BOOK, ("Architecture for AI leaders", "/solutions/ai-it-leaders/")])
     return P("/product/enterprise-knowledge-graph/", "Enterprise Knowledge Graph for Sales | Scout",
              "Scout’s Enterprise Knowledge Graph connects people, accounts, deals, conversations and sales rules so sellers get answers that fit your business.",
@@ -223,13 +226,13 @@ def demo_tabs():
         tabs += (f'<button type="button" role="tab" id="step-{k+1}" aria-controls="panel-{k+1}" aria-selected="{sel}" tabindex="{ti}">'
                  f'<span class="steps__n" aria-hidden="true">{k+1}</span><span>{name}<small>{feat}</small></span></button>')
         nxt = STEPS[(k + 1) % n][0]
-        panels += f'''<div class="demo__panel" role="tabpanel" id="panel-{k+1}" aria-labelledby="step-{k+1}" tabindex="0"{hid}>
-<div class="demo__meta"><span class="pill pill--accent">{icon(ic)}{feat}</span><span class="t-caption muted">Step {k+1} of {n}</span></div>
+        panels += f'''<div class="demo__panel lg" role="tabpanel" id="panel-{k+1}" aria-labelledby="step-{k+1}" tabindex="0"{hid}>
+<div class="demo__meta"><span class="pill">{icon(ic)}{feat}</span><span class="t-caption muted">Step {k+1} of {n}</span></div>
 <h3 class="t-title-2">{name}</h3><p class="demo__line" data-demo-line>{line}</p>
 <div class="chat"><div class="bubble bubble--user" data-demo-bubble><span class="bubble__who">Maya asks</span>{ask}</div>
 <div class="bubble bubble--scout" data-demo-bubble><span class="bubble__who">{logo(18)}Scout answers (illustrative)</span>{ans}</div></div>
 <div class="demo__foot"><span class="t-caption muted">Fictional seller and account</span><button type="button" class="btn btn--primary" data-next aria-describedby="next-hint-{k+1}">Next{icon("arrow", "icon icon--arrow")}</button><span class="sr-only" id="next-hint-{k+1}">Goes to {nxt}</span></div></div>'''
-    return f'''<div class="demo" data-demo><div class="steps glass" role="tablist" aria-label="Six steps" aria-orientation="vertical">{tabs}</div>
+    return f'''<div class="demo" data-demo><div class="steps lg" role="tablist" aria-label="Six steps" aria-orientation="vertical">{tabs}</div>
 <div class="demo__panels">{panels}</div></div>'''
 
 
@@ -238,7 +241,7 @@ def demo():
              "Follow Maya Chen, a fictional seller, and her account Harbourline Logistics, also fictional. Pick a step.")
     six = section(section_head("Six steps") + demo_tabs())
     video = section(section_head("Watch the walkthrough")
-                    + f'<div class="video-ph on-dark" data-reveal="scale"><div>{icon("play", "icon icon--24")}<p class="t-title-3">90-second captioned video [TO RECORD]</p></div></div>')
+                    + f'<div class="video-ph lg" data-reveal="scale"><div>{icon("play", "icon icon--24")}<p class="t-title-3">90-second captioned video [TO RECORD]</p></div></div>')
     body = h + six + video + cta("Try it with your own sales motion", [BOOK])
     return P("/demo/", "AI Sales Assistant Demo: A Seller's Day | Scout",
              "Follow one seller's day with Scout, from the morning brief and meeting prep to follow-up and CRM updates, using a fictional account.", body)
@@ -275,7 +278,7 @@ def revenue_leaders():
     h = hero("For revenue leaders", "Improve sales productivity with AI your sellers use every day",
              "For chief revenue officers and chief executives who need time back for customers and a clearer view of deals.",
              [BOOK, ("Read the case study", "/customers/financial-technology/")], crumbs=crumbs)
-    st = section(stats(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
+    st = section(metrics(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
     ch = section(section_head("What changes") + cards([
         ("More time with customers", "Less searching, note taking and CRM upkeep."),
         ("Faster response", "Waiting customers surface in the daily brief."),
@@ -296,7 +299,7 @@ def ai_it_leaders():
     crumbs = [("Home", "/"), ("AI and IT leaders", "/solutions/ai-it-leaders/")]
     h = hero("For AI and IT leaders", "Governed sales AI your chief AI officer can approve",
              "Clear data flows, the access rules you already have and a person approving every change.",
-             [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")], crumbs=crumbs)
+             [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")], crumbs=crumbs, visual=cloud_viz())
     arch = section(section_head("Architecture") + flow([
         ("Seller", "Uses the Scout app with company sign-in."),
         ("Scout agents", "Claude, through your cloud's model service."),
@@ -339,7 +342,7 @@ def enablement():
 def security():
     h = hero("Security", "Sales AI deployed in your own cloud",
              "We build and deploy Scout in your environment, and tell you what is processed, where and for how long.",
-             [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")])
+             [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")], visual=cloud_viz())
     df = section(section_head("Data flow") + flow([
         ("Your systems", "Data stays at its source."),
         ("Scout in your cloud", "Gathers context with the user's permissions."),
@@ -364,7 +367,7 @@ def case_study():
              "A Claude-powered sales intelligence agent built around the seller's day, for about 2,000 sales reps.",
              [BOOK], crumbs=crumbs,
              note="Draft: confirm these early results, their measurement period and client approval before publishing.")
-    st = section(stats(CASE_CAPTION, CASE_STATS), "section section--tight")
+    st = section(metrics(CASE_CAPTION, CASE_STATS), "section section--tight")
     chal = section(section_head("The challenge") + cards([
         ("Information in many places", "Email, calendar, CRM, call insights and content sat in separate tools."),
         ("Slow preparation", "Getting ready for a conversation meant searching across them."),
@@ -378,7 +381,7 @@ def case_study():
     env = section(section_head("Their environment") + cards([
         ("Connected systems", "Salesforce, Microsoft 365, Gong and Highspot."),
         ("Their cloud", "The client's own AWS environment."),
-        ("Seller in control", "Authorized access, reviewed drafts and approved changes.")], dark_index=1, icons=["graph", "cloud", "user-check"]))
+        ("Seller in control", "Authorized access, reviewed drafts and approved changes.")], icons=["graph", "cloud", "user-check"]))
     body = h + st + chal + built + env + cta("See what this looks like for your team", [BOOK])
     return P("/customers/financial-technology/", "AI Sales Assistant Case Study: Fintech | Scout",
              "Early results from an AI sales assistant deployment at a global financial technology company: usage, admin time and customer responsiveness.",
@@ -389,12 +392,12 @@ def case_study():
 def about():
     h = hero("About us · Started September 2026", "Built by sales executives who have lived the problem",
              "Scout was started by sales executives who understand how broken sales processes have become.", [BOOK])
-    why = section(f'''<div class="article prose"><h2 class="t-title-1" data-reveal="words">Why we built Scout</h2>
+    why = section(f'''<div class="article prose lg" style="padding:clamp(24px,5vw,56px);border-radius:var(--r-xl)"><h2 class="t-title-1" data-reveal="words">Why we built Scout</h2>
 <p class="t-body-lg muted" data-reveal="fade">Sellers are hired to build relationships and close business. Too much of their day goes to hunting for context, updating systems and chasing approvals. More tools have not fixed this. We built Scout to be the chief of staff we wished we had.</p>
 <h2 class="t-title-1" data-reveal="words">The moment that started it</h2><p class="t-body-lg" data-reveal="fade">[ONE REAL STORY FROM A FOUNDER'S SALES CAREER]</p></div>''')
     founders = section(section_head("Founders") + cards([("[FOUNDER NAME]", "[SALES BACKGROUND]"), ("[FOUNDER NAME]", "[SALES BACKGROUND]")], cols=2, icons=["user-check", "user-check"]))
-    mission = section(banner("Our mission", "To give every seller a chief of staff, so their time goes to customers.",
-                             f'<div class="pill-row" aria-hidden="true"><span class="pill pill--glass glass-1" data-pop>{icon("compass")}Every seller</span><span class="pill pill--glass glass-1" data-pop>{icon("users")}Time for customers</span></div>'))
+    mission = section(statement("Our mission", "To give every seller a chief of staff, so their time goes to customers.",
+                                steps=[("Every seller", "compass"), ("Time for customers", "users")]))
     beliefs = section(section_head("What we believe") + cards([
         ("Start with the seller", "Tools should fit the sales day."), ("The seller decides", "Scout recommends. People approve."),
         ("Your data is yours", "We deploy in your environment.")], icons=["users", "user-check", "lock"]))
@@ -474,7 +477,7 @@ def guide_info():
         ["Following up after a meeting", "What was agreed, owners, dates", "Actions sent and CRM updated"],
         ["Sending a proposal or quote", "Requirements, pricing, approvals, terms", "A document that needs no rework"],
         ["Reviewing pipeline", "Activity, risks, stalled steps", "A decision on where to spend time"]])
-    art = f'''<article class="article prose">
+    art = f'''<article class="article prose lg" style="padding:clamp(24px,5vw,56px);border-radius:var(--r-xl)">
 <h2>Why it takes so long</h2><p>The facts sit in different places. The latest promise may be in an email, the objection in a call recording, the price in a quote and the stage in the CRM. Some answers live only with a colleague. The seller has to find each piece, work out which is current and join them up.</p>
 <h2>What each moment needs</h2>{tbl}
 <h2>Four questions before any action</h2><ul><li>What is the client waiting for?</li><li>What did we last say or promise?</li><li>What has changed since then?</li><li>What should happen next, and who owns it?</li></ul>
@@ -500,7 +503,7 @@ def guide_cloud():
         [ext(bed, "Amazon Bedrock"), "AWS runs the service", "Claude Fable, Mythos and Opus 5.6 require retention for safety review, deleted after 30 days in Amazon-managed storage"],
         [ext(gcp, "Google Cloud"), "Depends on the model's terms", "Opus 5.6, Fable, Mythos and some verification-program use log prompts for up to 30 days by default"],
         [ext(ms, "Microsoft Foundry"), "Anthropic, as independent data processor", "Set by Anthropic's terms"]])
-    art = f'''<article class="article prose">
+    art = f'''<article class="article prose lg" style="padding:clamp(24px,5vw,56px);border-radius:var(--r-xl)">
 <h2>The three routes</h2>{tbl}
 <h2>Foundry has two hosting options</h2><p>With Hosted on Azure, Microsoft states that prompts and outputs are processed on Azure and do not leave it. With Hosted on Anthropic infrastructure, data may be processed outside Azure. In both cases Anthropic is the data processor, so review its terms as well as Microsoft's.</p>
 <h2>Storage for retained data</h2><p>On Bedrock, the {ext(bed, "Enterprise Frontier Safeguards option")}, in preview, keeps retained content in your own storage with your own key. Google offers zero data retention for eligible projects, with terms defined by Anthropic.</p>
@@ -525,7 +528,7 @@ def book():
 <input class="input" id="{id_}" name="{id_}" type="{type_}" autocomplete="{ac}" required aria-describedby="{id_}-err"{extra}>
 <p class="error" id="{id_}-err" hidden>{icon("alert")}<span></span></p></div>'''
 
-    form = f'''<div class="form-card" data-reveal="scale"><form class="form" id="demo-form" novalidate data-endpoint="" aria-labelledby="form-title">
+    form = f'''<div class="form-card lg-thick" data-reveal="scale"><form class="form" id="demo-form" novalidate data-endpoint="" aria-labelledby="form-title">
 <h2 class="sr-only" id="form-title">Request a demo</h2>
 <div class="error-summary" id="error-summary" tabindex="-1" hidden><h2>There is a problem</h2><ul></ul></div>
 <div class="form-row">{field("name", "Name", ac="name")}{field("email", "Work email", "email", "email", ' inputmode="email"')}</div>
@@ -540,10 +543,10 @@ def book():
 </form>
 <div class="confirm" id="form-confirm" hidden><h2 tabindex="-1">{icon("check-circle", "icon icon--24")} Thanks, your request is in</h2><p>We reply within one business day.</p></div></div>'''
     nxt = f'''<div class="stack"><h2 class="t-title-2">What happens next</h2><div class="next-steps">
-<div class="card" data-reveal="card"><div class="card__icon">{icon("mail")}</div><div><h3>1. We reply</h3><p>Within one business day.</p></div></div>
-<div class="card" data-reveal="card"><div class="card__icon">{icon("users")}</div><div><h3>2. A working session</h3><p>See Scout on a sales day like yours.</p></div></div>
-<div class="card" data-reveal="card"><div class="card__icon">{icon("seedling")}</div><div><h3>3. A pilot</h3><p>One team, a baseline and agreed measures.</p></div></div>
-<div class="card card--highlight" data-reveal="card"><div class="card__icon">{icon("calendar")}</div><div><h3>Pick a time</h3><p>[CALENDAR BOOKING]</p></div></div></div></div>'''
+<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">01</span><div><h3>1. We reply</h3><p>Within one business day.</p></div></div>
+<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">02</span><div><h3>2. A working session</h3><p>See Scout on a sales day like yours.</p></div></div>
+<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">03</span><div><h3>3. A pilot</h3><p>One team, a baseline and agreed measures.</p></div></div>
+<div class="card lg card--highlight" data-reveal="card"><span class="layer__n" aria-hidden="true">{icon("calendar")}</span><div><h3>Pick a time</h3><p>[CALENDAR BOOKING]</p></div></div></div></div>'''
     body = h + section(f'<div class="grid grid--2" style="align-items:start;gap:var(--s-7)">{form}{nxt}</div>')
     return P("/book-a-demo/", "Book a Demo of Scout, the AI Sales Assistant",
              "Book a Scout demo and see how an AI sales assistant would fit your CRM, sales process and cloud environment.", body)

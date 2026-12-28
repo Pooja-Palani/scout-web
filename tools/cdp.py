@@ -97,7 +97,7 @@ def launch(port=9333):
 
 
 def open_page(ws, url, w, h, reduce=False, wait=3.0, mobile=False):
-    ws.send("Runtime.enable"); ws.send("Page.enable"); ws.send("Log.enable")
+    ws.send("Runtime.enable"); ws.send("Page.enable"); ws.send("Log.enable"); ws.send("Network.enable"); ws.send("Network.setCacheDisabled", {"cacheDisabled": True})
     ws.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": mobile})
     feats = [{"name": "prefers-reduced-motion", "value": "reduce" if reduce else "no-preference"}]
     ws.send("Emulation.setEmulatedMedia", {"features": feats})

@@ -71,20 +71,16 @@ function initSheet() {
   matchMedia('(min-width: 961px)').addEventListener('change', (m) => m.matches && set(false));
 }
 
-/* ---------------- Nav theme: dark glass over the hero, light glass after ---------------- */
-function initNavTheme() {
-  const header = $('[data-header]'); const hero = $('[data-hero]');
-  if (!header) return;
-  if (!hero) { header.dataset.theme = 'light'; return; }
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const navBottom = header.getBoundingClientRect().bottom;
-    header.dataset.theme = hero.getBoundingClientRect().bottom - 24 > navBottom ? 'dark' : 'light';
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
+/* ---------------- Liquid Glass sheen: light follows the pointer ---------------- */
+function initSheen() {
+  if (!matchMedia('(pointer: fine)').matches) return;
+  $$('[data-sheen]').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
 }
 
 /* ---------------- Demo: six steps as ARIA tabs ---------------- */
@@ -178,4 +174,4 @@ function init3D() {
   ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300);
 }
 
-initMenus(); initSheet(); initNavTheme(); initDemo(); initForm(); init3D();
+initMenus(); initSheet(); initSheen(); initDemo(); initForm(); init3D();

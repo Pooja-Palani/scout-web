@@ -58,19 +58,19 @@ def header(path):
             links = "".join(f'<a href="{h}"{cur(h, path)}><strong>{l}</strong></a>' for l, h in target)
             ac = ' data-active="true"' if active else ""
             items += (f'<li class="nav-item"><button class="nav-link" type="button" aria-expanded="false" aria-controls="{mid}" data-menu{ac}>'
-                      f'{label}{icon("chevron")}</button><div class="menu glass-3" id="{mid}" hidden>{links}</div></li>')
+                      f'{label}{icon("chevron")}</button><div class="menu lg-thick" id="{mid}" hidden>{links}</div></li>')
             sheet += f'<h2 class="t-label muted">{label}</h2>' + "".join(f'<a href="{h}"{cur(h, path)}>{l}</a>' for l, h in target)
         else:
             items += f'<li><a class="nav-link" href="{target}"{cur(target, path)}>{label}</a></li>'
             sheet += f'<a href="{target}"{cur(target, path)}>{label}</a>'
-    return f'''<header class="site-header" data-theme="dark" data-header>
-<nav class="nav glass" aria-label="Main">
+    return f'''<header class="site-header" data-header>
+<nav class="nav lg" aria-label="Main">
 <a class="brand" href="/" aria-label="Scout home">{logo(30)}<span>Scout</span></a>
 <ul class="nav-list" role="list">{items}</ul>
 <div class="nav-cta"><a class="btn btn--primary" href="/book-a-demo/">Book a demo</a>
 <button class="btn btn--secondary btn--icon nav-toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-sheet-toggle>{icon("menu")}</button></div>
 </nav>
-<div class="sheet glass-3" id="sheet" hidden><nav aria-label="Main, mobile">{sheet}<a class="btn btn--primary btn--lg" href="/book-a-demo/">Book a demo</a></nav></div>
+<div class="sheet lg-thick" id="sheet" hidden><nav aria-label="Main, mobile">{sheet}<a class="btn btn--primary btn--lg" href="/book-a-demo/">Book a demo</a></nav></div>
 </header>'''
 
 
@@ -79,7 +79,7 @@ def footer(path):
     for title, links in FOOTER:
         lis = "".join(f'<li><a href="{h}"{cur(h, path)}>{l}</a></li>' for l, h in links)
         cols += f'<div class="footer-col" data-reveal="footer"><h2>{title}</h2><ul role="list">{lis}</ul></div>'
-    return f'''<footer class="site-footer"><div class="container">
+    return f'''<footer class="site-footer lg"><div class="container">
 <div class="footer-grid"><div class="footer-brand" data-reveal="footer"><a class="brand" href="/" aria-label="Scout home">{logo(30)}<span>Scout</span></a>
 <p>Scout, the AI sales chief of staff</p></div>{cols}</div>
 <div class="footer-legal"><span>Scout, the AI sales chief of staff</span><span aria-hidden="true">·</span><span>LaunchScout AI</span><span aria-hidden="true">·</span>
@@ -129,12 +129,14 @@ def render(p):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Scout: less time gathering information, more time moving deals forward">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#020112">
+<meta name="theme-color" content="#F3F2F5">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>{HEAD_SCRIPT}</script>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/scout.css">
 <link rel="stylesheet" href="/assets/css/mock.css">
 <script type="importmap">{{"imports":{{"three":"/assets/vendor/three.module.min.js"}}}}</script>
@@ -148,6 +150,7 @@ def render(p):
 </head>
 <body>
 {sprite()}
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 {header(path)}
 <main id="main" tabindex="-1">
