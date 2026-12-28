@@ -41,7 +41,8 @@ All tokens are CSS custom properties on `:root`. Dark-surface tokens apply insid
 | `--ink` | `#14121F` | Primary text, dark buttons |
 | `--ink-2` | `#4B4960` | Secondary text |
 | `--ink-3` | `#5F5D73` | Tertiary text, captions. Lowest allowed text color |
-| `--ink-3-glass` | `#56546B` | Tertiary text inside glass. Glass classes remap `--ink-3` to this automatically |
+| `--ink-3-glass` | `#504E64` | Tertiary text inside glass. Glass classes remap `--ink-3` to this automatically |
+| `--accent-text-glass` | `#5E14D2` | Violet text inside glass. Glass classes remap `--accent-text` to this automatically |
 | `--line` | `#DDDBE4` | Decorative dividers only (never the only boundary of a control) |
 | `--line-strong` | `#85829A` | Control boundaries (inputs, outlined buttons) |
 | `--accent` | `#7629F7` | Violet. Primary fills, selected indicators, progress, borders that must be seen. Carries white text |
@@ -130,11 +131,11 @@ Rules:
 | `--warn-text` on `--warn-bg` | 6.3 | 4.5 |
 | `--crit-text` on `--crit-bg` | 6.0 | 4.5 |
 | `--info-text` on `--info-bg` | 7.1 | 4.5 |
-| `--ink-3-glass` on `.lg` (36% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
-| `--ink-2` on `.lg` (36% white) over `--aura-1` (worst case) | 5.8 | 4.5 |
-| `--accent-text` on `.lg` (36% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
-| `--ink-2` on `.lg-clear` (24% white) over `--aura-1` (worst case) | 5.4 | 4.5 |
-| `--ink-3` on `.lg-thick` (70% white) over `--aura-1` (worst case) | 5.3 | 4.5 |
+| `--ink-3-glass` on `.lg` (26% white) over `--aura-1`, no brightness boost (worst case) | 5.1 | 4.5 |
+| `--accent-text-glass` on `.lg` (26% white) over `--aura-1` (worst case) | 5.3 | 4.5 |
+| `--ink-2` on `.lg` (26% white) over `--aura-1` (worst case) | 5.5 | 4.5 |
+| `--ink-2` on `.lg-clear` (10% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
+| `--ink-3-glass` on `.lg-thick` (60% white) over `--aura-1` (worst case) | 6.3 | 4.5 |
 | Focus ring `--ink` on `--canvas` | 16.6 | 3 (non-text) |
 | Focus ring `--on-dark` on `--dark` | 18.8 | 3 (non-text) |
 
@@ -159,33 +160,57 @@ Do not use: `--accent` as small text on dark surfaces (use `--accent-on-dark`), 
 
 ## 4. Liquid Glass
 
-Liquid Glass is the surface for every box on the site: nav, cards, tables, panels, the closing slab and the footer. It only reads as glass when there is soft color behind it, so every page has the aura (`.aura`, fixed behind the page) and sections may add local light pools (`.pool`).
+Based on Apple's Human Interface Guidelines (Materials), "Adopting Liquid Glass" and "Meet Liquid Glass" (WWDC25). Apple's points, applied here:
+- Liquid Glass is a functional layer for controls and navigation that floats above content, and content should "peek through" it.
+- The regular variant blurs and adjusts the luminosity of what is behind it so text stays legible. Use it for anything with a lot of text.
+- The clear variant is highly translucent and only for elements over visually rich backgrounds.
+- Thicker materials give better contrast for text. Thinner ones keep context visible.
+- Use scroll edge effects where content scrolls under bars. Controls come to life when touched. Do not stack glass on glass.
+- Honor reduced transparency and increased contrast.
 
-### 4.1 Levels
+Every box on the site uses glass (owner decision), in two tiers:
+- **Functional layer:** nav, menus, mobile sheet and glass buttons. These get the full Liquid Glass treatment, including edge lensing.
+- **Content layer:** cards, tables, panels, closing slab and footer. These use the same glass without lensing, so content stays calm.
 
-| Class | Fill | Blur | Use |
+Glass only reads as glass with color behind it, so every page has the aura (`.aura`, five blurred violet and blue fields fixed behind the page) and sections may add `.pool` light.
+
+### 4.1 Variants
+
+| Class | Fill (white) | Backdrop | Use |
 | --- | --- | --- | --- |
-| `.lg-clear` | white 38% to 24% | 14px | Small chips and badges over visuals. Text `--ink` or `--ink-2` only |
-| `.lg` | white 52% to 36% | 24px, saturate 180% | Default: cards, tables, panels, nav, footer, FAQ, flows |
-| `.lg-thick` | white 82% to 70% | 36px | Menus, the mobile sheet and the form card |
+| `.lg-clear` | 16% to 10% | blur 10px, saturate 160% | Small chips over visuals. Text `--ink` or `--ink-2` only |
+| `.lg` (regular) | 34% to 26% | blur 20px, saturate 160%, brightness 1.02 | Default for every box and the nav |
+| `.lg-thick` | 72% to 60% | blur 30px, saturate 160%, brightness 1.04 | Menus, mobile sheet, form card |
 
-Every glass box has: a 1px white edge, an inner top highlight (`--lg-rim`), a specular rim gradient (`::before`) and a soft violet shadow. Interactive cards add `data-sheen`, which makes a light follow the pointer (`::after`, fine pointers only).
+Every glass box has these parts:
+- **Light:** the glass is lit from the top-left (`--lg-rim`). It has a bright 1.5px specular edge top-left, a fainter one bottom-right, a 22px glow just inside the rim where a glass edge bends light, and a 0.5px dark hairline so the shape holds on pale backgrounds.
+- **Specular rim** (`::before`): a gradient border, bright at the top-left corner and again near the bottom-right.
+- **Pointer sheen:** interactive cards add `data-sheen`, so a soft light follows the pointer (fine pointers only).
+- **Press light:** `.btn--secondary` brightens under the finger or pointer while pressed.
 
-### 4.2 Rules
+### 4.2 Functional layer extras
 
-- Glass is kept light and see-through (Apple style). The edge comes from the rim: a bright top highlight, a soft inner top glow, a faint violet inner bottom glow and a 0.5px dark hairline (`--lg-rim`). Do not make glass more opaque to fix legibility; use a darker text token instead.
-- Text on glass uses `--ink`, `--ink-2`, `--ink-3` (remapped to `--ink-3-glass`) or `--accent-text` only. Their worst-case contrast is measured in 2.3 with `--aura-1` behind each level.
+- **Edge lensing** (`initGlass` in `main.js`): for `.nav__glass`, `.menu`, `.sheet` and `.btn--secondary`, an SVG displacement map is generated for each element's size and radius and placed in `backdrop-filter` (blur, then bend). The backdrop bends inward along a band about 36% of the element's height (8–22px) at the rim, like the edge of real glass. It runs in Chromium only. Safari and Firefox keep the plain glass, which looks complete on its own. It is skipped under reduced transparency and increased contrast. Maps rebuild on resize (ResizeObserver).
+- **The nav glass is a separate layer** (`.nav__glass` inside `.nav`). A `backdrop-filter` on the nav itself would stop the dropdown menus inside it from blurring the page.
+- **Scroll edge effect:** once the page scrolls, a band behind the nav fades content to `--canvas` and blurs it lightly (`.site-header::before`, `.is-scrolled`). Under reduced transparency the band is solid `--canvas`.
+
+### 4.3 Rules
+
+- Keep glass clear. Do not make it more opaque to fix legibility. Glass classes remap `--ink-3` and `--accent-text` to darker glass variants, measured in 2.3 at the worst case (26% white over `--aura-1` with no brightness boost).
+- Text on glass uses `--ink`, `--ink-2`, `--ink-3` or `--accent-text` only (remapped automatically). On `.lg-clear`, only `--ink` and `--ink-2`.
 - Never place anything darker than `--aura-1` behind glass that holds text. Product illustrations and dark fills are opaque and are not glass.
-- Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels.
+- Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels, and never put `backdrop-filter` on an element that contains other glass (use a separate glass layer, like `.nav__glass`).
 - Inputs inside glass stay solid `--surface` with a `--line-strong` border.
 - Dark surfaces are used only inside illustrations and the Scout node in diagrams. Pages have no dark hero or dark banners.
+- Never animate blur radius or the lens map.
 
-### 4.3 Required fallbacks
+### 4.4 Required fallbacks
 
-Already in `scout.css` for every glass class:
+Already in `scout.css` for every glass class, including lensed elements:
 - No `backdrop-filter` support: solid `--surface`.
-- `prefers-reduced-transparency: reduce`: solid `--surface`, no aura or pools.
-- `prefers-contrast: more`: solid `--surface`, `--ink` border, no rim, sheen, aura or pools.
+- `prefers-reduced-transparency: reduce`: solid `--surface`, no aura, pools or lensing. The scroll edge band is solid.
+- `prefers-contrast: more`: solid `--surface`, `--ink` border, no rim, sheen, aura, pools, lensing or scroll edge band.
+- Check them with `python3 tools/cdp.py shot URL out.png --media prefers-reduced-transparency=reduce` (or `prefers-contrast=more`).
 
 ## 5. Buttons
 

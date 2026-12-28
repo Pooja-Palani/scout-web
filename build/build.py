@@ -64,7 +64,7 @@ def header(path):
             items += f'<li><a class="nav-link" href="{target}"{cur(target, path)}>{label}</a></li>'
             sheet += f'<a href="{target}"{cur(target, path)}>{label}</a>'
     return f'''<header class="site-header" data-header>
-<nav class="nav lg" aria-label="Main">
+<nav class="nav" aria-label="Main"><span class="nav__glass lg" aria-hidden="true"></span>
 <a class="brand" href="/" aria-label="Scout home">{logo(30)}<span>Scout</span></a>
 <ul class="nav-list" role="list">{items}</ul>
 <div class="nav-cta"><a class="btn btn--primary" href="/book-a-demo/">Book a demo</a>
@@ -151,7 +151,7 @@ def render(p):
 </head>
 <body>
 {sprite()}
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 {header(path)}
 <main id="main" tabindex="-1">

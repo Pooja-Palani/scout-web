@@ -96,10 +96,12 @@ def launch(port=9333):
     raise RuntimeError("chrome did not start")
 
 
-def open_page(ws, url, w, h, reduce=False, wait=3.0, mobile=False):
+def open_page(ws, url, w, h, reduce=False, wait=3.0, mobile=False, media=""):
     ws.send("Runtime.enable"); ws.send("Page.enable"); ws.send("Log.enable"); ws.send("Network.enable"); ws.send("Network.setCacheDisabled", {"cacheDisabled": True})
     ws.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": mobile})
     feats = [{"name": "prefers-reduced-motion", "value": "reduce" if reduce else "no-preference"}]
+    for kv in filter(None, media.split(",")):  # e.g. prefers-reduced-transparency=reduce,prefers-contrast=more
+        k, v = kv.split("="); feats.append({"name": k.strip(), "value": v.strip()})
     ws.send("Emulation.setEmulatedMedia", {"features": feats})
     ws.send("Page.navigate", {"url": url})
     ws.pump(wait)
@@ -132,10 +134,11 @@ def main():
     ap.add_argument("--full", action="store_true"); ap.add_argument("--reduce", action="store_true")
     ap.add_argument("--mobile", action="store_true"); ap.add_argument("--axe", default="/tmp/axe.min.js")
     ap.add_argument("--js", default="")
+    ap.add_argument("--media", default="", help="extra emulated media features, name=value,name=value")
     a = ap.parse_args()
     proc, ws = launch()
     try:
-        open_page(ws, a.url, a.w, a.h, a.reduce, a.wait, a.mobile)
+        open_page(ws, a.url, a.w, a.h, a.reduce, a.wait, a.mobile, a.media)
         if a.js:
             print(ev(ws, a.js))
             if a.after: ws.pump(a.after)
