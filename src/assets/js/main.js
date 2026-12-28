@@ -164,16 +164,27 @@ function initGlass() {
 function initDemo() {
   const root = $('[data-demo]'); if (!root) return;
   const tabs = $$('[role="tab"]', root);
-  const select = (i, focus = true) => {
+  let current = 0;
+  const select = (i, focus = true, scroll = false) => {
+    const dir = i - current; current = i;
     tabs.forEach((t, k) => {
       const on = k === i;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
       $('#' + t.getAttribute('aria-controls')).hidden = !on;
     });
-    if (focus) tabs[i].focus();
+    if (focus) tabs[i].focus({ preventScroll: scroll });
     const panel = $('#' + tabs[i].getAttribute('aria-controls'));
-    document.dispatchEvent(new CustomEvent('scout:tab', { detail: { panel } }));
+    document.dispatchEvent(new CustomEvent('scout:tab', { detail: { panel, dir } }));
+    // Next: glide to the new card if it is not fully in view (Lenis when present, native smooth otherwise)
+    if (scroll) {
+      const r = panel.getBoundingClientRect();
+      if (r.top < 100 || r.bottom > innerHeight) {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (window.__lenis && !calm) window.__lenis.scrollTo(panel, { offset: -110, duration: 1 });
+        else panel.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+      }
+    }
   };
   tabs.forEach((t, k) => {
     t.addEventListener('click', () => select(k, false));
@@ -186,7 +197,7 @@ function initDemo() {
       if (j !== null) { e.preventDefault(); select(j); }
     });
   });
-  $$('[data-next]', root).forEach((b, k) => b.addEventListener('click', () => select((k + 1) % tabs.length)));
+  $$('[data-next]', root).forEach((b, k) => b.addEventListener('click', () => select((k + 1) % tabs.length, true, true)));
 }
 
 /* ---------------- Demo request form ---------------- */

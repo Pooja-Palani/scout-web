@@ -13,7 +13,7 @@ PAGES = {"Main": "/", "Product": "/product/", "KnowledgeGraph": "/product/enterp
          "GuideCloud": "/resources/deploy-sales-ai-in-your-own-cloud/", "Compare": "/compare/", "Start": "/book-a-demo/"}
 # Source lines the content owner has asked to remove (keep this list short and dated in the commit message)
 # Fictional names the content owner has asked to change: source name -> site name
-RENAMES = {"harbourline": "meridian"}
+RENAMES = {"harbourline": "meridian", " (illustrative)": ""}
 REMOVED = {"draft: confirm these early results, their measurement period and client approval before publishing",
            "confirm these early results, their measurement period and client approval before publishing", "draft"}
 # Wireframe placeholders that the built illustrations replace

@@ -421,7 +421,7 @@
   /* ---------- Demo step switch ---------- */
   document.addEventListener('scout:tab', function (e) {
     var p = e.detail.panel;
-    gsap.fromTo(p, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 });
+    gsap.fromTo(p, { opacity: 0, x: e.detail.dir >= 0 ? 28 : -28 }, { opacity: 1, x: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform' });
     gsap.fromTo($$('[data-demo-line], [data-demo-bubble]', p), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, delay: 0.1 });
   });
 

@@ -431,27 +431,27 @@ Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also f
 
 **Morning** (Daily Brief): The Daily Brief flags a customer waiting on a reply.
 - Maya asks: What should I focus on today?
-- Scout answers (illustrative): Reply to Meridian Logistics first. They asked about renewal pricing yesterday.
+- Scout answers: Reply to Meridian Logistics first. They asked about renewal pricing yesterday.
 
 **Before the call** (Meeting Prep): Meeting Prep shows history, people, open deals and questions to ask.
 - Maya asks: Prepare me for my 10:00 with Meridian.
-- Scout answers (illustrative): One open renewal, two contacts attending. Ask about their expansion timing.
+- Scout answers: One open renewal, two contacts attending. Ask about their expansion timing.
 
 **After the call** (Post-Meeting Assistant): Scout drafts the recap, records next steps and books the follow-up. Maya approves.
 - Maya asks: Draft the recap and book a follow-up.
-- Scout answers (illustrative): Recap drafted and two next steps noted. Approve to send.
+- Scout answers: Recap drafted and two next steps noted. Approve to send.
 
 **Deal update** (Opportunity Assist and Deal Approvals): Opportunity Assist proposes a new close date with evidence, and a discount goes for approval.
 - Maya asks: What should change on this deal?
-- Scout answers (illustrative): Move the close date: the client mentioned a later budget review. The discount needs approval.
+- Scout answers: Move the close date: the client mentioned a later budget review. The discount needs approval.
 
 **Ask anything** (Chat): Chat finds the deals that need a nudge.
 - Maya asks: Which of my deals have gone quiet?
-- Scout answers (illustrative): Two deals have had no reply in two weeks. Here are suggested follow-ups.
+- Scout answers: Two deals have had no reply in two weeks. Here are suggested follow-ups.
 
 **Next morning** (Daily Brief): The brief reflects what changed.
 - Maya asks: What changed since yesterday?
-- Scout answers (illustrative): The discount was approved. Send Meridian the updated terms.
+- Scout answers: The discount was approved. Send Meridian the updated terms.
 
 ---
 

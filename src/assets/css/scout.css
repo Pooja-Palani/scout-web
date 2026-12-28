@@ -608,7 +608,7 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
 .bubble--scout { background: #FFFFFF; border-bottom-left-radius: 6px; box-shadow: var(--sh-1), 0 0 0 1px rgb(20 18 31 / 6%); }
 .bubble__who { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; font-weight: 500; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
 .bubble__who .logo-mark { width: 16px; height: 16px; }
-.demo__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.demo__foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); font-size: 0.875rem; font-weight: 550; background: var(--accent-tint); color: var(--accent-text); white-space: nowrap; }
 .video-ph { aspect-ratio: 16 / 9; border-radius: var(--r-xl); display: grid; place-items: center; text-align: center; padding: var(--s-6); }
 .video-ph > div { display: grid; justify-items: center; gap: var(--s-3); }

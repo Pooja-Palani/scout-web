@@ -49,7 +49,7 @@ for blk in pages:
     def present(c):
         c = re.sub(r"^\d+\.\s+", "", c)                       # "1. Connect" is a numbered badge
         c = re.sub(r"^[^:]{0,40}\(([^)]+)\):\s*", "", c) if c.startswith(("Morning","Before the call","After the call","Deal update","Ask anything","Next morning")) else c
-        c = re.sub(r"^(Maya asks|Scout answers \(illustrative\)):\s*", "", c)
+        c = re.sub(r"^(Maya asks|Scout answers( \(illustrative\))?):\s*", "", c)
         return sq(norm(c)) in blob
     spec = ("Header", "Footer", "Interactive walkthrough steps", "Scout screenshot:", "Screenshot:")
     missing = [c for c in copy if norm(c) and not c.startswith(spec) and not present(c) and not c.startswith("/ ")]

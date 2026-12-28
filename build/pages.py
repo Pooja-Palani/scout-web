@@ -243,8 +243,8 @@ def demo_tabs():
 <div class="demo__meta"><span class="pill">{feat}</span><span class="t-caption muted">Step {k+1} of {n}</span></div>
 <h3 class="t-title-2">{name}</h3><p class="demo__line" data-demo-line>{line}</p>
 <div class="chat"><div class="bubble bubble--user" data-demo-bubble><span class="bubble__who">Maya asks</span>{ask}</div>
-<div class="bubble bubble--scout" data-demo-bubble><span class="bubble__who">{logo(18)}Scout answers (illustrative)</span>{ans}</div></div>
-<div class="demo__foot"><span class="t-caption muted">Fictional seller and account</span><button type="button" class="btn btn--primary" data-next aria-describedby="next-hint-{k+1}">Next{icon("arrow", "icon icon--arrow")}</button><span class="sr-only" id="next-hint-{k+1}">Goes to {nxt}</span></div></div>'''
+<div class="bubble bubble--scout" data-demo-bubble><span class="bubble__who">{logo(18)}Scout answers</span>{ans}</div></div>
+<div class="demo__foot"><button type="button" class="btn btn--primary" data-next aria-describedby="next-hint-{k+1}">Next{icon("arrow", "icon icon--arrow")}</button><span class="sr-only" id="next-hint-{k+1}">Goes to {nxt}</span></div></div>'''
     return f'''<div class="demo" data-demo><div class="steps lg" role="tablist" aria-label="Six steps" aria-orientation="vertical">{tabs}</div>
 <div class="demo__panels">{panels}</div></div>'''
 
