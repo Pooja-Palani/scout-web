@@ -593,6 +593,12 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
 .demo-runway.is-on > .demo { position: sticky; top: var(--demo-top, calc(var(--nav-h) + var(--s-5))); align-items: stretch; }
 /* One fixed card height for all six steps, so the card never jumps or re-centres when the text changes */
 .demo-runway.is-on .demo__panel { min-height: var(--demo-h); align-content: space-between; }
+/* Pinned mode: the six cards share one cell and cross-fade. The old card fades out while the new one fades in and rises a little */
+.demo-runway.is-on .demo__panels { display: grid; }
+.demo-runway.is-on .demo__panel { grid-area: 1 / 1; opacity: 1; transform: none; visibility: visible;
+  transition: opacity 700ms var(--ease) 180ms, transform 900ms var(--ease) 180ms, visibility 0s linear 0s; }
+.demo-runway.is-on .demo__panel[hidden] { display: grid; opacity: 0; transform: translateY(18px); visibility: hidden; pointer-events: none;
+  transition: opacity 380ms ease, transform 380ms ease, visibility 0s linear 380ms; }
 .demo-runway.is-on .steps { align-self: start; }
 @media (min-width: 960px) { .demo { grid-template-columns: 300px 1fr; align-items: start; } }
 .steps { display: grid; gap: 4px; padding: 6px; border-radius: var(--r-xl); }

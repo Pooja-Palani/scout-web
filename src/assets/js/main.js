@@ -190,7 +190,7 @@ function initDemo() {
   /* Scroll-driven steps: on wide, tall screens the card sticks and each stretch of scroll shows the next step.
      Normal scrolling is never intercepted. Clicks, arrow keys and Next scroll to the step's stretch, so scroll and selection stay in sync. */
   let NAV = 84;                 // sticky top offset: set in measure() so the card sits in the middle of the screen
-  const PER = 0.5;              // viewport heights of scrolling per step
+  const PER = 1;                // viewport heights of scrolling per step: slow enough to read each card
   let on = false, cardH = 0, runH = 0, lock = null, lockTimer = 0;
   const wideQ = matchMedia('(min-width: 980px) and (min-height: 700px)');
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

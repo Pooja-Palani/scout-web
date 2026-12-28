@@ -423,8 +423,9 @@
     var p = e.detail.panel;
     var kids = $$('[data-demo-line], [data-demo-bubble]', p);
     gsap.killTweensOf([p].concat(kids));   // fast scrolling: stop the previous step's animation first
-    gsap.fromTo(p, { opacity: 0, x: e.detail.dir >= 0 ? 36 : -36 }, { opacity: 1, x: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform' });
-    gsap.fromTo(kids, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, delay: 0.08, ease: 'power3.out', clearProps: 'transform' });
+    var pinned = p.closest('.demo-runway.is-on');   // pinned: CSS cross-fades the cards, so only the content staggers in
+    if (!pinned) gsap.fromTo(p, { opacity: 0, x: e.detail.dir >= 0 ? 36 : -36 }, { opacity: 1, x: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform' });
+    gsap.fromTo(kids, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: pinned ? 0.9 : 0.7, stagger: pinned ? 0.16 : 0.1, delay: pinned ? 0.35 : 0.08, ease: 'power3.out', clearProps: 'transform' });
   });
 
   /* ---------- Safety net (ui.md 10): anything still hidden 2 s after it is on screen is shown ---------- */
