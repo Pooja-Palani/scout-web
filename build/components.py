@@ -305,59 +305,67 @@ def metrics(caption, items, link=None):
 
 
 # ---------------------------------------------------------------- knowledge graph story (home)
-def _kg_node(id_, typ, text, x, y, cls="", w=None):
-    w = w or max(len(text), len(typ)) * 7.1 + 30
-    return (f'<g class="kgn {cls}" data-node="{id_}" transform="translate({x} {y})"><rect width="{w:.0f}" height="46" rx="13"/>'
-            f'<text class="kgn-t" x="14" y="18">{typ}</text><text class="kgn-v" x="14" y="35">{text}</text></g>'), (x, y, w)
+def _kg_node(id_, typ, text, x, y, cls="", initials="", r=22):
+    inner = (f'<text class="kgn-i" y="4.5" text-anchor="middle">{initials}</text>' if initials
+             else f'<circle class="kgn-dot" r="{r * 0.26:.1f}"/>')
+    return (f'<g class="kgn {cls}" data-node="{id_}" transform="translate({x} {y})">'
+            f'<circle class="kgn-halo" r="{r + 7}"/><circle class="kgn-orb" r="{r}"/>{inner}'
+            f'<text class="kgn-t" y="{r + 17}" text-anchor="middle">{typ}</text>'
+            f'<text class="kgn-v" y="{r + 33}" text-anchor="middle">{text}</text></g>')
 
 
 def kg_story(items, link):
     """Home: how the graph works. 1 entities and relationships form, 2 a question walks the graph to an answer, 3 it all sits in your cloud."""
-    N = {}
-    out_nodes = []
-    def node(id_, typ, text, x, y, cls=""):
-        html, box = _kg_node(id_, typ, text, x, y, cls); N[id_] = box; out_nodes.append(html)
-    node("maya", "PERSON · YOU", "Maya Chen", 24, 70, "kgn--s1")
-    node("ana", "PERSON", "Ana Ruiz", 392, 66, "kgn--s1")
-    node("acct", "ACCOUNT", "Harbourline", 372, 166, "kgn--s1")
-    node("promise", "COMMITMENT", "Options by Monday", 14, 178, "kgn--s1")
-    node("email", "EMAIL", "Renewal pricing?", 22, 274, "kgn--s1")
-    node("call", "CALL", "Budget moves to April", 336, 296, "kgn--s1")
-    node("rule", "PLAYBOOK RULE", "Over 10% needs a director", 24, 404, "kgn--s2")
-    node("appr", "APPROVER", "Regional director", 372, 404, "kgn--s2")
-    deal = (265, 236)  # centre of the deal node
+    P = {"deal": (270, 268), "maya": (104, 128), "ana": (436, 112), "acct": (462, 262), "promise": (74, 270),
+         "email": (112, 404), "call": (430, 404), "rule": (196, 494), "appr": (392, 494)}
+    out_nodes = [
+        _kg_node("maya", "PERSON · YOU", "Maya Chen", *P["maya"], "kgn--s1 kgn--person", "MC", 24),
+        _kg_node("ana", "PERSON", "Ana Ruiz", *P["ana"], "kgn--s1 kgn--person", "AR", 24),
+        _kg_node("acct", "ACCOUNT", "Harbourline", *P["acct"], "kgn--s1"),
+        _kg_node("promise", "COMMITMENT", "Options by Monday", *P["promise"], "kgn--s1"),
+        _kg_node("email", "EMAIL", "Renewal pricing?", *P["email"], "kgn--s1"),
+        _kg_node("call", "CALL", "Budget moves to April", *P["call"], "kgn--s1"),
+        _kg_node("rule", "PLAYBOOK RULE", "Over 10% needs a director", *P["rule"], "kgn--s2 kgn--rule"),
+        _kg_node("appr", "APPROVER", "Regional director", *P["appr"], "kgn--s2 kgn--appr", "RD", 24),
+    ]
 
-    def c(id_):
-        x, y, w = N[id_]; return x + w / 2, y + 23
-
-    def edge(a, b, label, cls="", bend=0.0):
-        (x1, y1), (x2, y2) = (c(a) if a != "deal" else deal), (c(b) if b != "deal" else deal)
+    def edge(a, b, label, cls="", bend=0.0, at=0.5):
+        (x1, y1), (x2, y2) = P[a], P[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         cx, cy = mx + (y2 - y1) * bend, my - (x2 - x1) * bend
         d = f"M{x1:.0f} {y1:.0f} Q{cx:.0f} {cy:.0f} {x2:.0f} {y2:.0f}"
-        lx, ly = (mx + cx) / 2, (my + cy) / 2
+        t = at  # label position along the curve
+        lx = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2
+        ly = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2
         return (f'<g class="kge {cls}"><path class="kge-p" d="{d}" pathLength="1"/><path class="kge-pulse" d="{d}" pathLength="1"/>'
-                f'<g class="kge-l" transform="translate({lx:.0f} {ly:.0f})"><rect x="{-len(label) * 3.3 - 8:.0f}" y="-10" width="{len(label) * 6.6 + 16:.0f}" height="20" rx="10"/>'
-                f'<text text-anchor="middle" y="4">{label}</text></g></g>')
+                f'<g class="kge-l" transform="translate({lx:.0f} {ly:.0f})"><rect x="{-len(label) * 3.1 - 9:.0f}" y="-10" width="{len(label) * 6.2 + 18:.0f}" height="20" rx="10"/>'
+                f'<text text-anchor="middle" y="3.5">{label}</text></g></g>')
 
     edges = "".join([
-        edge("maya", "deal", "owns", "kge--s1", 0.12),
-        edge("ana", "acct", "works at", "kge--s1", -0.25),
-        edge("acct", "deal", "has deal", "kge--s1", 0.1),
-        edge("promise", "deal", "for", "kge--s1", -0.08),
+        edge("maya", "deal", "owns", "kge--s1", 0.1),
+        edge("ana", "acct", "works at", "kge--s1", -0.22),
+        edge("acct", "deal", "has deal", "kge--s1", 0.12),
+        edge("promise", "deal", "made for", "kge--s1", -0.12, 0.42),
         edge("email", "deal", "mentions", "kge--s1", 0.1),
         edge("call", "deal", "changes timing", "kge--s1", -0.1),
-        edge("deal", "rule", "governed by", "kge--s2 kge--path", -0.12),
-        edge("rule", "appr", "approved by", "kge--s2 kge--path", -0.12),
+        edge("deal", "rule", "governed by", "kge--s2 kge--path", 0.1, 0.55),
+        edge("rule", "appr", "approved by", "kge--s2 kge--path", 0.2),
     ])
-    core = f'<g class="kgn-core" transform="translate({deal[0]} {deal[1]})"><circle r="44"/><circle class="kgn-ring" r="54"/><text class="kgn-t" y="-6" text-anchor="middle">DEAL</text><text y="13" text-anchor="middle">Renewal</text></g>'
-    ask = ('<g class="kgq kgq--ask" transform="translate(181 14)"><rect width="168" height="34" rx="17"/>'
+    defs = ('<defs><radialGradient id="kgOrb" cx="35%" cy="30%" r="75%"><stop offset="0" class="kgs-hi"/><stop offset="1" class="kgs-lo"/></radialGradient>'
+            '<radialGradient id="kgCore" cx="35%" cy="28%" r="80%"><stop offset="0" class="kgs-core-hi"/><stop offset=".55" class="kgs-core-mid"/><stop offset="1" class="kgs-core-lo"/></radialGradient>'
+            '<radialGradient id="kgGlow"><stop offset="0" class="kgs-glow"/><stop offset="1" class="kgs-glow0"/></radialGradient></defs>')
+    dx, dy = P["deal"]
+    core_bg = (f'<g class="kgn-core-bg" transform="translate({dx} {dy})"><circle class="kgn-glow" r="130"/>'
+               f'<circle class="kgn-ring" r="64"/><circle class="kgn-ring kgn-ring--2" r="82"/></g>')
+    core = (f'<g class="kgn-core" transform="translate({dx} {dy})"><circle class="kgn-ball" r="48"/>'
+            f'<text class="kgn-t" y="-6" text-anchor="middle">DEAL</text><text class="kgn-cv" y="13" text-anchor="middle">Renewal</text></g>')
+    ask = ('<g class="kgq kgq--ask" transform="translate(186 12)"><rect width="168" height="34" rx="17"/>'
            '<text x="84" y="22" text-anchor="middle">Can I offer 12% off?</text></g>')
-    answer = ('<g class="kgq kgq--answer" transform="translate(262 472)"><rect width="266" height="34" rx="17"/>'
+    answer = ('<g class="kgq kgq--answer" transform="translate(137 560)"><rect width="266" height="34" rx="17"/>'
               '<text x="133" y="22" text-anchor="middle">Needs director approval · request ready</text></g>')
-    wall = ('<g class="kgw"><rect class="kgw-r" x="2" y="2" width="526" height="520" rx="30" pathLength="1"/>'
-            '<g class="kgw-tag" transform="translate(18 474)"><rect width="196" height="30" rx="15"/><text x="98" y="20" text-anchor="middle">Your cloud · owned by you</text></g></g>')
-    svg = f'<svg viewBox="-6 -6 542 536" aria-hidden="true">{wall}{edges}{core}{"".join(out_nodes)}{ask}{answer}</svg>'
+    wall = ('<g class="kgw"><rect class="kgw-r" x="2" y="2" width="536" height="600" rx="30" pathLength="1"/>'
+            '<g class="kgw-tag" transform="translate(172 560)"><rect width="196" height="30" rx="15"/><text x="98" y="20" text-anchor="middle">Your cloud · owned by you</text></g></g>')
+    svg = f'<svg viewBox="-6 -6 552 616" aria-hidden="true">{defs}{wall}{core_bg}{edges}{core}{"".join(out_nodes)}{ask}{answer}</svg>'
     lis = "".join(
         f'<li class="kg__item" data-kg-step="{k + 1}"><span class="label">{k + 1:02d}</span><h3>{h}</h3><p>{t}</p></li>'
         for k, (h, t) in enumerate(items))
@@ -384,22 +392,24 @@ def statement(h2, text, steps=None, side=""):
 
 
 LAYER_CONTENT = [
-    ["Harbourline renewal", "Email from Ana", "Options by Monday"],
-    ["Discounts over 10% need a director", "Multi-year renewals up to 8%"],
-    ["No sends without approval", "Runs in your cloud"],
+    ("Only you", ["Harbourline renewal", "Email from Ana", "Options by Monday"]),
+    ("Your team", ["Discounts over 10% need a director", "Multi-year renewals up to 8%"]),
+    ("Everyone", ["No sends without approval", "Runs in your cloud"]),
 ]
 
 
 def layers(items):
-    """Nested planes: company guardrails hold the team playbook, which holds each seller's own work."""
-    panes = ""
-    for k in reversed(range(len(items))):
-        h = items[k][0]
-        chips = "".join(f'<span>{c}</span>' for c in LAYER_CONTENT[k])
-        panes += f'<div class="sv-pane sv-pane--{k}" data-pane="{k}"><b>{h}</b><div class="sv-chips">{chips}</div></div>'
+    """Nested boxes seen head-on: company guardrails hold the team playbook, which holds each seller's own work."""
+    def box(k, inner=""):
+        scope, chips = LAYER_CONTENT[k]
+        cs = "".join(f'<span>{c}</span>' for c in chips)
+        return (f'<div class="nest__box nest__box--{k}" data-pane="{k}"><div class="nest__head"><span class="nest__n">{k + 1:02d}</span>'
+                f'<b>{items[k][0]}</b><span class="nest__scope">{scope}</span></div><div class="nest__chips">{cs}</div>{inner}</div>')
+    viz = box(2, box(1, box(0)))
+    foot = '<p class="nest__foot"><i></i>Every suggestion Scout makes respects all three</p>'
     lis = "".join(f'<li class="lg" data-reveal="card" data-layer="{k}" tabindex="-1"><span class="layer__n" aria-hidden="true">{k + 1:02d}</span><div><h3>{h}</h3><p>{t}</p></div></li>'
                   for k, (h, t) in enumerate(items))
-    return f'<div class="layers"><div class="stackviz" aria-hidden="true" data-stackviz><div class="sv-stack">{panes}</div></div><ol class="layer-list" role="list">{lis}</ol></div>'
+    return f'<div class="layers"><div class="nest" aria-hidden="true" data-stackviz>{viz}{foot}</div><ol class="layer-list" role="list">{lis}</ol></div>'
 
 
 def faq(items):

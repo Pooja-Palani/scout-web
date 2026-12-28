@@ -16,9 +16,11 @@ LAYERS = [("Your work", "Private: your deals, emails, meetings and commitments."
 
 ALT_BRIEF = ("Illustration of the Scout Daily Brief. A summary shows 2 things that need the seller today, "
              "with tiles for need action, new since last time, carried over and parked. The top item asks the seller "
-             "to reply to Harbourline Logistics about renewal pricing.")
+             "to reply to Harbourline Logistics about renewal pricing. Below it are things worth knowing, such as Northwind Freight asking "
+             "for a second pilot site, a risk that Altamira Foods has not replied in 14 days, and today's three meetings.")
 ALT_PREP = ("Illustration of Scout Meeting Prep for a Harbourline renewal check-in: a coach brief with a short summary, "
-            "the meeting goals, a watch-out about two open ServiceNow cases, and the three attendees.")
+            "the meeting goals, a watch-out about two open ServiceNow cases, the three attendees, the open deal (proposal stage, closing April 30, "
+            "12% discount asked), recent activity and suggested content. A meeting list for the week and a prep status of 3 of 5 ready sit alongside.")
 ALT_INBOX = ("Illustration of the Scout Inbox Assistant. The seller asks for help replying to a client about renewal pricing. "
              "Scout lists the context, including the playbook discount limit and an earlier promise, and offers a draft reply to review and send.")
 

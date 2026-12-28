@@ -49,7 +49,11 @@ def daily_brief_main():
 <div class="m-cols" data-mock-part><div class="m-filters">
 <div class="m-filter is-on">Needs your action <i>2</i></div><div class="m-filter">Things worth knowing <i>4</i></div>
 <div class="m-filter m-filter--crit">Risk and movement <i>3</i></div><div class="m-filter">Resolved <i>6</i></div><div class="m-filter">Quiet themes <i>2</i></div>
-<div class="m-filter">{micon("flag")} Parking lot <i>0</i></div><div class="m-filter">{micon("calendar")} Tomorrow <i>1</i></div></div>
+<div class="m-filter">{micon("flag")} Parking lot <i>0</i></div><div class="m-filter">{micon("calendar")} Tomorrow <i>1</i></div>
+<div class="m-card m-agenda" data-mock-part><small>TODAY</small>
+<div class="m-agenda__row is-next"><span>10:00</span><b>Harbourline renewal check-in</b></div>
+<div class="m-agenda__row"><span>1:00</span><b>Northwind Freight pilot review</b></div>
+<div class="m-agenda__row"><span>4:30</span><b>Forecast call</b></div></div></div>
 <div class="m-list"><div class="m-list__lab"><span>Needs your action</span><span>2</span></div>
 <div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check" data-a="check"></span><span class="m-pill m-pill--info">New</span><span class="m-pill m-pill--violet">Customer waiting</span><span class="m-pill m-pill--warn">{micon("clock")}Reply due today</span></div>
 <div class="h6">Reply to Harbourline Logistics about renewal pricing</div>
@@ -59,6 +63,14 @@ def daily_brief_main():
 <div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check"></span><span class="m-pill m-pill--warn">No prep yet</span><span class="m-pill">{micon("clock")}Meeting in 55 min</span></div>
 <div class="h6">Get ready for your 10:00 with Harbourline</div><p>2 attendees · 1 open renewal · 2 open service cases</p>
 <div class="m-item__acts">{micon("thumb")}{micon("chat")}{micon("flag")}</div></div>
+<div class="m-list__lab"><span>Things worth knowing</span><span>4</span></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--info">New</span><span class="m-pill">Gong</span></div>
+<div class="h6">Northwind Freight asked for a second pilot site</div><p>Mentioned twice on yesterday’s call · Pilot review at 1:00</p></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill">Salesforce</span></div>
+<div class="h6">Cobalt Health added Priya Shah as a stakeholder</div><p>Operations lead · Intro from Lena Kraus</p></div>
+<div class="m-list__lab"><span>Risk and movement</span><span>3</span></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--crit">{micon("alert")}At risk</span><span class="m-pill">Outlook</span></div>
+<div class="h6">Altamira Foods has not replied in 14 days</div><p>Quarterly review Wednesday · Draft follow-up ready</p></div>
 </div></div></div>'''
 
 
@@ -72,7 +84,9 @@ def daily_brief(sidebar_on=True):
 def meeting_prep(sidebar_on=True):
     tools = '<span class="m-btn m-btn--out">' + micon("refresh") + 'Refresh calendar</span><span class="m-btn m-btn--dark">Assistant</span>'
     weeks = '''<div class="m-weeks"><div class="m-week is-on"><b>Current week</b><span>12 meetings</span></div>
-<div class="m-week"><b>Next week</b><span>9 meetings</span></div><div class="m-week"><b>In 2 weeks</b><span>4 meetings</span></div></div>'''
+<div class="m-week"><b>Next week</b><span>9 meetings</span></div><div class="m-week"><b>In 2 weeks</b><span>4 meetings</span></div>
+<div class="m-card m-prepstat" data-mock-part><small>PREP STATUS</small><b>3 of 5 ready</b><span class="m-bar"><i style="width:60%" data-a="bar"></i></span><p>2 need your input</p></div>
+<div class="m-card m-prepstat" data-mock-part><small>THIS WEEK</small><b>2 renewals</b><p>1 discovery · 1 quarterly review</p></div></div>'''
     meets = f'''<div class="m-meets"><div class="m-search">{micon("search")}Search meetings</div>
 <div class="m-day is-today"><span>TODAY</span><span>2 meetings</span></div>
 <div class="m-meet is-on" data-mock-row><small>10:00 – 10:30 AM</small><b>Harbourline renewal check-in</b><small>Video call · 3 attendees</small></div>
@@ -81,7 +95,11 @@ def meeting_prep(sidebar_on=True):
 <div class="m-meet" data-mock-row><small>9:30 – 10:00 AM</small><b>Cobalt Health discovery</b><small>Phone</small></div>
 <div class="m-meet" data-mock-row><small>3:00 – 4:00 PM</small><b>Altamira Foods quarterly review</b><small>On site</small></div>
 <div class="m-day"><span>THURSDAY</span><span>1 meeting</span></div>
-<div class="m-meet"><small>11:00 – 11:30 AM</small><b>Internal deal review</b></div></div>'''
+<div class="m-meet"><small>11:00 – 11:30 AM</small><b>Internal deal review</b><small>Teams</small></div>
+<div class="m-meet"><small>2:00 – 2:30 PM</small><b>Harbourline pricing follow-up</b><small>Video call · Draft agenda</small></div>
+<div class="m-day"><span>FRIDAY</span><span>2 meetings</span></div>
+<div class="m-meet"><small>9:00 – 9:45 AM</small><b>Northwind Freight site visit</b><small>On site</small></div>
+<div class="m-meet"><small>3:30 – 4:00 PM</small><b>Pipeline review with Sam</b><small>Video call</small></div></div>'''
     detail = f'''<div class="m-detail"><div class="m-card m-coach" data-mock-part><div><small>COACH BRIEF · AI</small><div class="h5">Harbourline renewal check-in</div><p>Tue, 10:00 – 10:30 AM · Video call</p></div><span class="m-btn m-btn--out">Download PDF</span></div>
 <div class="m-card m-ask" data-mock-part><div><small>PERSONAL ASSISTANT</small>Ask about this meeting</div><span class="m-btn m-btn--dark">Chat</span></div>
 <div class="m-card" data-mock-part style="display:grid;gap:.7em">
@@ -90,7 +108,13 @@ def meeting_prep(sidebar_on=True):
 <div class="m-sec"><small>WHAT THIS MEETING IS FOR</small><ul><li>Confirm renewal scope and timing</li><li>Answer the open pricing question</li></ul></div>
 <div class="m-sec m-watch"><small>WATCH OUTS</small><p>Two support cases are open in ServiceNow. Expect questions about response times.</p></div>
 <div class="m-sec"><small>WHO’S ATTENDING</small><div class="m-people"><span class="m-person"><span class="m-av">AR</span>Ana Ruiz · Operations</span><span class="m-person"><span class="m-av m-av--2">TB</span>Tom Becker · Procurement</span><span class="m-person"><span class="m-av m-av--3">MC</span>Maya Chen · You</span></div></div>
-</div></div>'''
+</div>
+<div class="m-duo" data-mock-part><div class="m-card m-sec"><small>OPEN DEAL</small><div class="m-deal"><b>Harbourline renewal</b><span class="m-pill m-pill--violet">Proposal</span></div>
+<div class="m-kv"><span>Close date</span><b>Apr 30</b></div><div class="m-kv"><span>Term</span><b>2 years</b></div><div class="m-kv"><span>Discount asked</span><b>12%</b></div></div>
+<div class="m-card m-sec"><small>RECENT ACTIVITY</small><ul class="m-tl">
+<li><b>Yesterday</b>Ana emailed about renewal pricing</li><li><b>Last week</b>Call: budget moves to April</li><li><b>2 weeks ago</b>2 P1 cases opened in ServiceNow</li></ul></div></div>
+<div class="m-card m-sec" data-mock-part><small>SUGGESTED CONTENT</small><div class="m-item__pills"><span class="m-pill">{micon("file")}Renewal deck</span><span class="m-pill">{micon("file")}Pricing one-pager</span><span class="m-pill">{micon("file")}SLA report, Q1</span></div></div>
+</div>'''
     side = sidebar("Meeting Prep") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
     return f'''<div class="m" data-anim="prep">{chrome("Scout · Meeting Prep")}<div class="m-app"{grid}>{side}<div class="m-main">

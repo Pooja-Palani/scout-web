@@ -1,6 +1,6 @@
 // Scout 3D scenes (three.js).
 // - mascot: Scout surrounded by liquid-glass source cards (email, calendar, CRM, call, service) that feed it context.
-// - graph: the Enterprise Knowledge Graph as typed glass entity cards joined by light, with a question walking the graph.
+// - graph: the Enterprise Knowledge Graph as round entities joined by light, with a question walking the graph.
 // Motion rules (ui.md 10.1): loaded after the page is interactive, SVG poster first, no pause button needed because
 // motion only runs while the visitor interacts and settles within 5 s (WCAG 2.2.2). Reduced motion renders one still frame.
 import * as THREE from 'three';
@@ -329,74 +329,130 @@ function chevronBadge() {
   return new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
 }
 
-/* ------------------------------------------------------------------ Knowledge graph: typed entities joined by light */
+/* ------------------------------------------------------------------ Knowledge graph: round entities joined by light */
 const ENTITIES = [
-  { id: 'deal', type: 'Deal', text: 'Harbourline renewal', pos: [0, 0.05, 0.3], solid: true, w: 2.2 },
-  { id: 'ana', type: 'Person', text: 'Ana Ruiz', pos: [-2.25, 1.95, -0.3] },
-  { id: 'acct', type: 'Account', text: 'Harbourline', pos: [0.05, 2.3, -0.5] },
-  { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.3, 1.7, 0] },
-  { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.4, -0.15, 0.1], w: 2.15 },
-  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.4, 0.05, 0.2] },
-  { id: 'content', type: 'Content', text: 'Renewal deck', pos: [-2.25, -2.0, -0.2] },
-  { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [-0.15, -1.95, 0.35], w: 2.1 },
-  { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.55, -1.2, 0] },
+  { id: 'deal', type: 'Deal', text: 'Harbourline renewal', pos: [0.00, 0.1, 0.3], r: 0.62, kind: 'core' },
+  { id: 'ana', type: 'Person', text: 'Ana Ruiz', pos: [-1.93, 1.75, -0.3], initials: 'AR', kind: 'person' },
+  { id: 'acct', type: 'Account', text: 'Harbourline', pos: [0.12, 2.3, -0.6] },
+  { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.01, 1.55, 0] },
+  { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.21, -0.35, 0.2] },
+  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.17, -0.2, 0.25] },
+  { id: 'content', type: 'Content', text: 'Renewal deck', pos: [-1.60, -2.15, -0.2] },
+  { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [1.05, -2.15, 0.4], kind: 'rule' },
+  { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.5, -1.8, 0], initials: 'RD', kind: 'appr' },
 ];
 const RELATIONS = [['ana', 'acct'], ['acct', 'deal'], ['ana', 'deal'], ['email', 'deal'], ['call', 'deal'], ['promise', 'deal'],
   ['content', 'deal'], ['email', 'ana'], ['deal', 'rule'], ['rule', 'appr']];
 const QUERY = ['deal', 'rule', 'appr'];
 
-function buildGraph(scene) {
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(3, 4, 6); scene.add(key);
-  const rim = new THREE.PointLight(C.violetLight, 30, 14); rim.position.set(-4, 2, -3); scene.add(rim);
+function textPlane(draw, w, h) {
+  const px = 256, c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px);
+  const ctx = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const paint = () => { ctx.clearRect(0, 0, c.width, c.height); draw(ctx, c, px); tex.needsUpdate = true; };
+  paint(); document.fonts?.ready.then(paint);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 4; return m;
+}
+/** A round entity: a glossy orb (initials or a core dot inside) with its type and value set underneath. */
+function orbNode({ type, text, r = 0.36, initials = '', kind = '' }) {
+  const g = new THREE.Group();
+  const look = {
+    core: { color: 0x5A14D6, emissive: 0x4A12B8, ei: 0.7, flat: true },
+    rule: { color: 0x14121F, emissive: 0x000000, ei: 0, flat: true },
+    appr: { color: 0xEBE0FD, emissive: 0x7629F7, ei: 0.06 },
+    person: { color: 0xF6F1FF, emissive: 0x000000, ei: 0 },
+  }[kind] || { color: 0xFBF9FF, emissive: 0x000000, ei: 0 };
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshPhysicalMaterial({
+    color: look.color, emissive: look.emissive, emissiveIntensity: look.ei, roughness: 0.22, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: 0.06, iridescence: look.flat ? 0 : 0.45, sheen: look.flat ? 0 : 0.5, sheenColor: new THREE.Color(C.lilac), envMapIntensity: look.flat ? 0.45 : 1.1 }));
+  g.add(orb);
+  // Thin violet ring so pale orbs keep an edge against the light background
+  if (kind !== 'core' && kind !== 'rule') {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.09, 64), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: kind === 'appr' ? 0.9 : 0.35, depthWrite: false, toneMapped: false }));
+    ring.renderOrder = 3; g.add(ring); g.userData.ring = ring;
+  }
+  const face = textPlane((ctx, c, px) => {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (kind === 'core') {
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, r * 0.2 * px, 0, Math.PI * 2); ctx.fill();
+    } else if (initials) {
+      ctx.font = `600 ${Math.round(0.2 * px)}px "Geist", sans-serif`; ctx.fillStyle = '#6A1FE0';
+      ctx.fillText(initials, c.width / 2, c.height * 0.53);
+    } else {
+      ctx.fillStyle = kind === 'rule' ? '#A97BFF' : '#7629F7';
+      ctx.beginPath(); ctx.arc(c.width / 2, c.height / 2, r * 0.26 * px, 0, Math.PI * 2); ctx.fill();
+    }
+  }, r * 2, r * 2);
+  face.position.z = r + 0.01; g.add(face);
+  {
+    const lw = 2.5, lh = 0.56;
+    const label = textPlane((ctx, c, px) => {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+      ctx.font = `500 ${Math.round(0.11 * px)}px "Geist Mono", monospace`;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(0.012 * px)}px`;
+      ctx.lineWidth = 0.05 * px; ctx.strokeStyle = 'rgba(251,251,251,.85)';
+      ctx.strokeText(type.toUpperCase(), c.width / 2, c.height * 0.36); ctx.fillStyle = '#6A1FE0'; ctx.fillText(type.toUpperCase(), c.width / 2, c.height * 0.36);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      ctx.font = `600 ${Math.round(0.17 * px)}px "Geist", sans-serif`;
+      ctx.strokeText(text, c.width / 2, c.height * 0.8); ctx.fillStyle = '#14121F'; ctx.fillText(text, c.width / 2, c.height * 0.8);
+    }, lw, lh);
+    label.position.set(0, -r - lh / 2 - 0.04, r * 0.5); g.add(label);
+  }
+  g.userData.r = r; g.userData.orb = orb;
+  return g;
+}
 
+function buildGraph(scene) {
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.25));
+  const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(3, 4, 6); scene.add(key);
+  const rim = new THREE.PointLight(C.violetLight, 30, 14); rim.position.set(-4, 2, -3); scene.add(rim);
   const root = new THREE.Group(); scene.add(root);
   const nodes = {};
   ENTITIES.forEach((e, i) => {
-    const card = glassCard({ type: e.type, text: e.text, w: e.w || 1.95, h: 0.68, solid: e.solid });
-    card.position.set(...e.pos); card.userData.base = new THREE.Vector3(...e.pos); card.userData.phase = i * 0.9;
-    root.add(card); nodes[e.id] = card;
+    const n = orbNode(e);
+    n.position.set(...e.pos); n.userData.base = new THREE.Vector3(...e.pos); n.userData.phase = i * 0.9;
+    root.add(n); nodes[e.id] = n;
   });
-  const halo = glow(C.violetLight, 3.4, 0.22); halo.position.copy(nodes.deal.position); halo.position.z -= 0.8; root.add(halo);
-
-  // Relations as tubes of light; the query path is brighter
+  const halo = glow(C.violetLight, 3.6, 0.35); halo.position.copy(nodes.deal.position); halo.position.z -= 0.6; root.add(halo);
+  // Orbit rings around the deal: the graph is centred on what the seller is working on
+  const orbit = new THREE.Group(); orbit.position.copy(nodes.deal.position); root.add(orbit);
+  [0.9, 1.15].forEach((rr, k) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(rr, rr + 0.012, 96), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: k ? 0.12 : 0.22, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+    orbit.add(m);
+  });
   const tubes = RELATIONS.map(([a, b]) => {
     const isQ = QUERY.includes(a) && QUERY.includes(b);
-    const mat = new THREE.MeshBasicMaterial({ color: isQ ? C.violet : C.violetLight, transparent: true, opacity: isQ ? 0.75 : 0.4, toneMapped: false, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({ color: isQ ? C.violet : C.violetLight, transparent: true, opacity: isQ ? 0.85 : 0.45, toneMapped: false, depthWrite: false });
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.renderOrder = 1; root.add(mesh);
-    const pulse = glow(isQ ? C.violet : C.violetLight, isQ ? 0.34 : 0.22, 0.9); root.add(pulse);
+    const pulse = glow(isQ ? C.violet : C.violetLight, isQ ? 0.36 : 0.24, 0.9); root.add(pulse);
     return { a, b, mesh, pulse, isQ, curve: new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()), off: Math.random() };
   });
-  const tmp = new THREE.Vector3(), pa = new THREE.Vector3(), pb = new THREE.Vector3();
-  // Point where the line from card n toward point o leaves the card's edge, so light joins cards instead of crossing them
-  const edge = (n, o, out) => {
-    const c = n.position, dx = o.x - c.x, dy = o.y - c.y;
-    const hw = n.userData.w / 2 + 0.05, hh = n.userData.h / 2 + 0.05;
-    const k = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity, 1);
-    return out.set(c.x + dx * k, c.y + dy * k, c.z);
-  };
+  const tmp = new THREE.Vector3(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), inv = new THREE.Quaternion();
+  // Point on the surface of node n facing point o, so light joins orbs instead of crossing them
+  const surf = (n, o, out) => out.subVectors(o, n.position).normalize().multiplyScalar(n.userData.r * 1.08).add(n.position);
   let spin = 0, rebuild = 0;
-
   return {
-    fit(cam, size) { cam.position.set(0, 0.1, size.h > size.w * 1.05 ? 14 : 11.6); cam.lookAt(0, 0, 0); },
+    fit(cam, size) { cam.position.set(0, 0.05, size.h > size.w * 1.05 ? 14.5 : 11.8); cam.lookAt(0, 0, 0); },
     update(t, dt, p, scroll, energy) {
       spin += dt * 0.12 * energy;
-      root.rotation.y = Math.sin(spin) * 0.16 + p.x * 0.16;
+      root.rotation.y = Math.sin(spin) * 0.18 + p.x * 0.18;
       root.rotation.x = p.y * 0.1;
+      inv.copy(root.quaternion).invert();
       for (const id in nodes) {
         const n = nodes[id], b = n.userData.base, ph = n.userData.phase;
         n.position.set(b.x, b.y + Math.sin(t * 0.9 + ph) * 0.06 * energy, b.z);
-        n.rotation.y = -root.rotation.y * 0.7;
-        n.rotation.x = -root.rotation.x * 0.7;
+        n.quaternion.copy(inv); // labels always face the viewer
       }
-      halo.scale.setScalar(3.2 + Math.sin(t * 2) * 0.15 * energy);
+      orbit.quaternion.copy(inv);
+      orbit.children[0].rotation.z += dt * 0.25 * energy;
+      halo.scale.setScalar(3.4 + Math.sin(t * 2) * 0.15 * energy);
       rebuild = (rebuild + 1) % 2;
       for (const e of tubes) {
-        const A = edge(nodes[e.a], nodes[e.b].position, pa), B = edge(nodes[e.b], nodes[e.a].position, pb);
+        const A = surf(nodes[e.a], nodes[e.b].position, pa), B = surf(nodes[e.b], nodes[e.a].position, pb);
         tmp.addVectors(A, B).multiplyScalar(0.5); tmp.z += 0.35;
         e.curve.v0.copy(A); e.curve.v1.copy(tmp); e.curve.v2.copy(B);
-        if (rebuild === 0 || energy < 0.05) { e.mesh.geometry.dispose(); e.mesh.geometry = new THREE.TubeGeometry(e.curve, 24, e.isQ ? 0.022 : 0.012, 6, false); }
-        // Query path: the light walks deal → rule → approver, then everything else flows into the deal
+        if (rebuild === 0 || energy < 0.05) { e.mesh.geometry.dispose(); e.mesh.geometry = new THREE.TubeGeometry(e.curve, 24, e.isQ ? 0.024 : 0.013, 6, false); }
+        // Query path: the light walks deal → rule → approver; everything else flows into the deal
         const speed = e.isQ ? 0.45 : 0.28;
         const f = (t * speed + e.off) % 1;
         e.curve.getPoint(e.isQ ? f : 1 - f, e.pulse.position);

@@ -313,7 +313,7 @@ Rules:
 ### 8.1 Hero
 
 - Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
-- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: typed 3D glass entity cards (person, account, deal, email, call, commitment, content, playbook rule, approver) joined by tubes of light, with a brighter deal → rule → approver path. Lines join card edges, never cross card faces. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
+- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D entity orbs (person orbs show initials, other orbs a core dot; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with the type and value set below each orb and always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
 - No notch, no dark panel, no dot grid.
 
 ### 8.2 Section head
@@ -325,11 +325,11 @@ Rules:
 Every claim that can be drawn is drawn. Current patterns:
 - **Assemble** (Home): source fragments (email, calendar, CRM, call, service, playbook) in glass float around the Daily Brief window and fly into it as you scroll.
 - **Metrics**: each result has its own drawing. 80% is a 200-dot grid with 160 lit, about 3 hours is a before and after bar with the hours returned, 30% is a rising line. The number text is always in the DOM.
-- **Knowledge graph story** (Home): three statements on the left, an SVG graph on the right that shows how the graph works, one step per statement. 1: typed entities appear with named relationships ("owns", "works at", "governed by") and pulses flow into the deal. 2: other nodes dim, a question appears ("Can I offer 12% off?"), a pulse walks deal → playbook rule → approver, and the answer pill appears. 3: a "Your cloud · owned by you" boundary draws around everything.
+- **Knowledge graph story** (Home): three statements on the left, an SVG graph on the right that shows how the graph works, one step per statement. Graph nodes are always round (gradient orbs, initials for people, type and value below), never rectangles. Step 1 plays as soon as the diagram is on screen. After that, the active step is the statement crossing the middle of the viewport, so the highlighted statement and the diagram always match. 1: typed entities appear with named relationships ("owns", "works at", "governed by") and pulses flow into the deal. 2: other nodes dim, a question appears ("Can I offer 12% off?"), a pulse walks deal → playbook rule → approver, and the answer pill appears. 3: a "Your cloud · owned by you" boundary draws around everything.
 - **Definition**: term on the left, the definition set large on the right.
 - **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
 - **Flow**: numbered glass steps on a track that fills as it enters.
-- **Layers**: three nested glass planes in 3D (guardrails contain playbook, which contains your work), each with content chips, beside the list. Planes light in turn as they enter, and hovering a row lights its plane.
+- **Layers**: three nested boxes seen head-on, never tilted or stacked in 3D: company guardrails (dashed violet) hold the team playbook (white glass), which holds your work (violet). Each box shows its number, name, a scope tag (Everyone, Your team, Only you) and readable chips. A line below says every suggestion respects all three. Boxes open from the outside in, then light from your work outward. Hovering a row lights its box.
 - Case-study numbers keep the "early results" label and the handoff's confirmation gate.
 
 ### 8.4 Closing call to action
@@ -346,6 +346,7 @@ Product screens (Daily Brief, Meeting Prep, Inbox Assistant, Scorecard, Review, 
 - Meeting Prep and Inbox use a three-pane layout on desktop (list, list, detail), collapsing to one pane with a back button under `820px`.
 - Chat composer is a glass capsule fixed to the bottom of its pane, with a labelled text area and a `44px` send button.
 - Dark mode in product UI swaps tokens only. It never changes layout.
+- Product frames are full, never half empty. Daily Brief shows the need-action items plus the next groups (Things worth knowing, Risk and movement) and a Today agenda under the filters; lists that run past the frame fade out at the bottom. Meeting Prep shows the week's meetings through Friday, a prep status, and below the coach brief an open deal, recent activity and suggested content.
 
 ### 8.6 Footer
 

@@ -128,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd"); ap.add_argument("url"); ap.add_argument("out", nargs="?")
     ap.add_argument("--w", type=int, default=1440); ap.add_argument("--h", type=int, default=900)
-    ap.add_argument("--wait", type=float, default=3); ap.add_argument("--scroll", type=int, default=0)
+    ap.add_argument("--wait", type=float, default=3); ap.add_argument("--after", type=float, default=0); ap.add_argument("--scroll", type=int, default=0)
     ap.add_argument("--full", action="store_true"); ap.add_argument("--reduce", action="store_true")
     ap.add_argument("--mobile", action="store_true"); ap.add_argument("--axe", default="/tmp/axe.min.js")
     ap.add_argument("--js", default="")
@@ -138,6 +138,7 @@ def main():
         open_page(ws, a.url, a.w, a.h, a.reduce, a.wait, a.mobile)
         if a.js:
             print(ev(ws, a.js))
+            if a.after: ws.pump(a.after)
         if a.cmd == "shot":
             if a.full:
                 # scroll through so scroll-triggered reveals play, then capture the whole page

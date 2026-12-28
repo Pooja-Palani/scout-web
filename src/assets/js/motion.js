@@ -116,7 +116,7 @@
   /* ---------- Knowledge graph: facts become entities, a question walks the graph, the boundary closes ---------- */
   $$('[data-kg-viz]').forEach(function (viz) {
     var Q = function (s) { return $$(s, viz); };
-    var core = Q('.kgn-core')[0], ring = Q('.kgn-ring')[0];
+    var core = [Q('.kgn-core')[0], Q('.kgn-core-bg')[0]], ring = Q('.kgn-ring');
     var n1 = Q('.kgn--s1'), n2 = Q('.kgn--s2');
     var e1 = Q('.kge--s1'), e2 = Q('.kge--s2');
     var ask = Q('.kgq--ask')[0], answer = Q('.kgq--answer')[0];
@@ -126,7 +126,8 @@
     var pulses = function (es) { return es.map(function (e) { return $('.kge-pulse', e); }); };
     var all = [].concat(n1, n2, e1, e2);
     gsap.set([].concat(paths(e1), paths(e2)), { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set([].concat(n1, n2, labels(e1), labels(e2), [ask, answer, tag]), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' });
+    gsap.set([].concat(labels(e1), labels(e2), [ask, answer, tag]), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' });
+    gsap.set([].concat(n1, n2), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%' });
     gsap.set(wall, { strokeDashoffset: 1, opacity: 0 });
     gsap.set(core, { scale: 0.6, opacity: 0, transformOrigin: '50% 50%' });
     var current = null, state = 0;
@@ -139,7 +140,7 @@
     function step1() {
       var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.to(core, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.8)' }, 0)
-        .fromTo(ring, { scale: 0.8, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1.15, opacity: 1, duration: 1, ease: 'power2.out' }, 0.1)
+        .fromTo(ring, { scale: 0.7, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1.1, stagger: 0.15, ease: 'power2.out' }, 0.1)
         .to([].concat(n2, labels(e2), [ask, answer, tag]), { opacity: 0, scale: 0.9, duration: 0.3 }, 0)
         .to(paths(e2), { strokeDashoffset: 1, duration: 0.3 }, 0)
         .to(wall, { opacity: 0, duration: 0.3 }, 0)
@@ -147,7 +148,7 @@
       e1.forEach(function (e, i) {
         var at = 0.35 + i * 0.22;
         tl.to($('.kge-p', e), { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' }, at)
-          .to(n1[i] || [], { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.7)' }, at)
+          .to(n1[i] || [], { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2.2)' }, at)
           .to($('.kge-l', e), { opacity: 1, scale: 1, duration: 0.4 }, at + 0.35);
       });
       travel(tl, pulses(e1), 2.1, 1.1);
@@ -156,7 +157,7 @@
     function step2() {
       var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.to(core, { opacity: 1, scale: 1, duration: 0.3 }, 0)
-        .to(n1.concat(e1), { opacity: 0.32, duration: 0.5 }, 0)
+        .to(n1.concat(e1), { opacity: 0.42, duration: 0.5 }, 0)
         .to(n1, { scale: 1, duration: 0.3 }, 0)
         .to(paths(e1), { strokeDashoffset: 0, duration: 0.3 }, 0)
         .to(labels(e1), { opacity: 1, scale: 1, duration: 0.3 }, 0)
@@ -197,9 +198,11 @@
     }
     var items = $$('[data-kg-step]', viz.parentElement);
     if (wide) {
+      // The diagram starts building as soon as it is on screen, then each statement takes over while it crosses the middle of the viewport
+      ScrollTrigger.create({ trigger: viz, start: 'top 75%', once: true, onEnter: function () { if (!state) go(1); } });
       items.forEach(function (it) {
-        ScrollTrigger.create({ trigger: it, start: 'top 60%', end: 'bottom 40%',
-          onEnter: function () { go(+it.dataset.kgStep); }, onEnterBack: function () { go(+it.dataset.kgStep); } });
+        ScrollTrigger.create({ trigger: it, start: 'top 55%', end: 'bottom 55%',
+          onToggle: function (self) { if (self.isActive) go(+it.dataset.kgStep); } });
       });
     } else {
       // Small screens: the diagram sits below the list, so it plays connect, then the question, then settles on the boundary
@@ -214,21 +217,22 @@
   /* ---------- Step track fills ---------- */
   $$('[data-track]').forEach(function (t) { gsap.from(t, { scaleX: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: ONCE(t.closest('div'), 'top 80%') }); });
 
-  /* ---------- Layers: planes rise apart, then each layer lights up in turn ---------- */
+  /* ---------- Layers: boxes open from the outside in, then each layer lights from your work outward ---------- */
   $$('[data-stackviz]').forEach(function (sv) {
     var panes = $$('[data-pane]', sv);
     var rows = $$('[data-layer]', sv.parentElement);
-    var zs = { 0: 140, 1: 70, 2: 0 };
     var light = function (k) {
       panes.forEach(function (p) { p.classList.toggle('is-on', +p.dataset.pane === k); });
       rows.forEach(function (r) { r.classList.toggle('is-on', +r.dataset.layer === k); });
     };
     var tl = gsap.timeline({ scrollTrigger: ONCE(sv, 'top 78%') });
     panes.forEach(function (p, i) {
-      tl.fromTo(p, { '--z': '0px', opacity: 0 }, { '--z': zs[p.dataset.pane] + 'px', opacity: 1, duration: 1, ease: 'power3.out' }, i * 0.15);
+      tl.from(p, { opacity: 0, scale: 0.94, y: 12, duration: 0.7, ease: 'power3.out' }, i * 0.22);
+      tl.from($$(':scope > .nest__chips span', p), { opacity: 0, y: 6, duration: 0.35, stagger: 0.06 }, i * 0.22 + 0.35);
     });
-    tl.call(function () { light(2); }, null, 1.2).call(function () { light(1); }, null, 2.1)
-      .call(function () { light(0); }, null, 3.0).call(function () { light(-1); }, null, 4.2);
+    tl.from($('.nest__foot', sv), { opacity: 0, y: 8, duration: 0.5 }, 1.1)
+      .call(function () { light(0); }, null, 1.4).call(function () { light(1); }, null, 2.3)
+      .call(function () { light(2); }, null, 3.2).call(function () { light(-1); }, null, 4.4);
     rows.forEach(function (r) {
       var k = +r.dataset.layer;
       r.addEventListener('pointerenter', function () { light(k); });
@@ -279,6 +283,7 @@
       press(tl, btns[0], 2.8);
     }
     if (type === 'prep') {
+      if (A('bar').length) tl.from(A('bar'), { scaleX: 0, duration: 1, ease: 'power2.out' }, 0.6);
       var ind = A('seg')[0] && $('.m-seg__ind', A('seg')[0]);
       if (ind) tl.to(ind, { xPercent: 100, duration: 0.45 }, 1.6).to(ind, { xPercent: 200, duration: 0.45 }, 2.4).to(ind, { xPercent: 0, duration: 0.55 }, 3.3);
     }
