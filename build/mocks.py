@@ -122,27 +122,39 @@ def meeting_prep(sidebar_on=True):
 <div class="m-mp">{weeks}{meets}{detail}</div></div></div></div>'''
 
 
-# ---------------------------------------------------------------- Inbox Assistant
+# ---------------------------------------------------------------- Inbox Assistant (modelled on the Scout platform)
 def inbox(sidebar_on=True):
-    def row(av, avc, who, time, subj, prev, on=False):
-        c = " is-on" if on else ""
-        return f'<div class="m-row{c}" data-mock-row><span class="m-av {avc}">{av}</span><div><b>{who}<small>{time}</small></b><strong>{subj}</strong><span>{prev}</span></div></div>'
+    def row(av, avc, who, time, subj, prev, on=False, unread=False):
+        c = (" is-on" if on else "") + (" is-unread" if unread else "")
+        return (f'<div class="m-row{c}" data-mock-row><span class="m-av {avc}">{av}</span><div class="m-row__body">'
+                f'<b><span>{who}</span><small>{time}</small></b><strong>{subj}</strong><em>{prev}</em></div></div>')
 
-    mail = f'''<div class="m-mail"><div class="m-mail__head">{micon("mail")}Inbox <span class="m-badge">3</span></div>
-<div class="m-search">{micon("search")}Search mail</div><div class="m-chips"><span class="is-on">Unread</span><span>Last 7 days</span></div>
+    mail = f'''<div class="m-mail"><div class="m-mail__head">{micon("mail")}Inbox <span class="m-badge">3</span><span class="m-mail__tools">{micon("refresh")}{micon("x")}</span></div>
+<div class="m-search">{micon("search")}Search mail</div><div class="m-chips"><span class="is-on">Unread</span><span class="m-chips__sel">Last 7 days {micon("chevron")}</span></div>
 <div class="m-day is-today"><span>TODAY</span></div>
-{row("AR", "", "Ana Ruiz", "8:43 AM", "Renewal pricing for next year", "Hi Maya, before Tuesday could you share the options…", True)}
-{row("TB", "m-av--2", "Tom Becker", "7:15 AM", "Updated procurement checklist", "Attached is the checklist our team uses for renewals…")}
+{row("AR", "", "Ana Ruiz", "8:43 AM", "Renewal pricing for next year", "Hi Maya, before Tuesday could you share the options we discussed?", True)}
+{row("TB", "m-av--2", "Tom Becker", "7:15 AM", "Updated procurement checklist", "Attached is the checklist our team uses for renewals.", unread=True)}
 <div class="m-day"><span>YESTERDAY</span></div>
-{row("NF", "m-av--4", "Northwind Freight", "5:02 PM", "Pilot feedback summary", "Thanks for the session. Here is what the team said…")}
-{row("LK", "m-av--3", "Lena Kraus", "11:20 AM", "Intro: Cobalt Health ops team", "Connecting you with Priya, who runs operations…")}
-{row("AF", "", "Altamira Foods", "9:05 AM", "Quarterly review agenda", "Sharing a draft agenda for Wednesday…")}</div>'''
-    asst = f'''<div class="m-asst"><div class="m-asst__head"><div><b>Inbox Assistant</b><small>About: Renewal pricing for next year</small></div><span class="m-btn m-btn--out">New conversation</span></div>
-<div class="m-ubub" data-a="q">Help me reply to Ana about renewal pricing</div><div class="m-typing" data-a="typing"><i></i><i></i><i></i></div>
-<div class="m-sbub" data-a="ans"><div class="m-sbub__who">{logo(14)}Scout</div><div class="m-card" style="display:grid;gap:.6em"><div class="h5">Renewal pricing for next year</div>
-<ul><li data-a="li">Ana wants next year’s pricing before Tuesday’s call</li><li data-a="li">Your playbook allows up to 8% off for multi-year renewals</li><li data-a="li">You promised options by Monday</li></ul>
-<div class="m-draft" data-a="draft"><small>DRAFT REPLY</small><span data-a="type">Hi Ana, thanks for your patience. Ahead of Tuesday, here are two renewal options for next year…</span><div class="m-draft__acts"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
-<div class="m-composer">Ask about this email…<span class="m-send">{micon("up")}</span></div></div>'''
+{row("NF", "m-av--4", "Northwind Freight", "5:02 PM", "Pilot feedback summary", "Thanks for the session. Here is what the team said.", unread=True)}
+{row("LK", "m-av--3", "Lena Kraus", "11:20 AM", "Intro: Cobalt Health ops team", "Connecting you with Priya, who runs operations.")}
+{row("AF", "", "Altamira Foods", "9:05 AM", "Quarterly review agenda", "Sharing a draft agenda for Wednesday.")}
+<div class="m-day"><span>MONDAY</span></div>
+{row("HL", "m-av--4", "Harbourline Support", "4:12 PM", "Case update: P1 response times", "Two priority-one cases remain open.")}</div>'''
+    asst = f'''<div class="m-asst"><div class="m-asst__head"><div><b>Inbox Assistant</b><small>About: Renewal pricing for next year</small></div>
+<div class="m-asst__tools"><span class="m-btn m-btn--out">New conversation</span><span class="m-iconbtn">{micon("bell")}<span class="m-badge">3</span></span></div></div>
+<div class="m-ubub" data-a="q">Open “Renewal pricing for next year” from Ana Ruiz</div><div class="m-typing" data-a="typing"><i></i><i></i><i></i></div>
+<div class="m-sbub" data-a="ans"><div class="m-sbub__who">{logo(14)}Scout Enterprise</div><div class="m-card m-email">
+<div class="h5">Renewal pricing for next year</div>
+<div class="m-email__from"><span class="m-av">AR</span><div><b>Ana Ruiz <small>&lt;ana.ruiz@harbourline.example&gt;</small></b><small>To: maya.chen@scout.example</small></div></div>
+<div class="m-email__body"><p>Hi Maya,</p><p>Before Tuesday’s call, could you share the renewal options we discussed for next year? Our budget review moved to April, so a multi-year option would help.</p><p>Thanks, Ana</p></div>
+<span class="m-file">{micon("file")}Renewal_scope_2025.pdf <small>184 KB</small></span>
+<div class="m-email__acts"><span class="m-btn m-btn--out" data-a="reply">Draft reply</span><span class="m-btn m-btn--out">Draft reply all</span><span class="m-btn m-btn--out">Forward</span><span class="m-btn m-btn--out">Mark as read</span></div></div></div>
+<div class="m-sbub" data-a="draft"><div class="m-card m-draftcard"><div class="m-draftcard__why"><span class="m-pill m-pill--violet">Playbook: up to 8% for multi-year</span><span class="m-pill">You promised options by Monday</span></div>
+<div class="m-draft"><small>DRAFT REPLY</small><span data-a="type">Hi Ana, thanks for your patience. Ahead of Tuesday, here are two renewal options for next year…</span>
+<div class="m-draft__acts"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
+<div class="m-sbub" data-a="ctx"><div class="m-card m-sec"><small>DEAL CONTEXT</small><div class="m-deal"><b>Harbourline renewal</b><span class="m-pill m-pill--violet">Proposal</span></div>
+<div class="m-kv"><span>Close date</span><b>Apr 30</b></div><div class="m-kv"><span>Last call</span><b>Tuesday · pricing</b></div><div class="m-kv"><span>Open cases</span><b>2 P1 in ServiceNow</b></div></div></div>
+<div class="m-composer">Ask about “Renewal pricing for next year”…<span class="m-send">{micon("up")}</span></div></div>'''
     side = sidebar("Inbox Assistant") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
     return f'<div class="m" data-anim="inbox">{chrome("Scout · Inbox Assistant")}<div class="m-app"{grid}>{side}<div class="m-main"><div class="m-ib">{mail}{asst}</div></div></div></div>'
@@ -205,6 +217,50 @@ def service():
     return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Service quality · Harbourline<small>From ServiceNow · 90 days</small></div>
 <div class="m-bars">{bars}</div><div class="m-legend"><span>SLA met on 10 of 12 weeks</span><span>2 escalations</span></div>
 <div style="display:flex;gap:.4em;flex-wrap:wrap"><span class="m-pill m-pill--crit" data-a="pill">{micon("alert")}2 open P1 cases</span><span class="m-pill m-pill--ok" data-a="pill">{micon("check")}Response time on target</span></div></div>''', "service")
+
+
+# ---------------------------------------------------------------- solution hero illustrations
+def cloud():
+    """AI and IT leaders, Security: everything runs inside your cloud. Sources flow in with the user's
+    permissions, Scout talks to your model service, a person approves, and every step is logged."""
+    srcs = [("CRM", "Salesforce"), ("Email", "Outlook"), ("Calls", "Gong"), ("Content", "SharePoint")]
+    chips = "".join(f'<div class="cv-src" data-a="src"><b>{a}</b><small>{b}</small></div>' for a, b in srcs)
+    # Four sources converge on the centre of the Scout node (about 24% across); viewBox matches the band's 4-column grid
+    xs = [12.5, 37.5, 62.5, 87.5]
+    paths = "".join(f'<path class="cv-line"d="M{x} 0 C{x} 22 24 18 24 40" data-a="line"/>' for x in xs)
+    pulses = "".join(f'<path class="cv-pulse"d="M{x} 0 C{x} 22 24 18 24 40" data-a="pulse"/>' for x in xs)
+    log = [("10:02", "Read CRM · Harbourline renewal", "Maya Chen’s access"),
+           ("10:02", "Model call · Claude", "Your model service"),
+           ("10:03", "Close date update approved", "Maya Chen")]
+    rows = "".join(f'<div class="cv-log__row" data-a="log"><span>{t}</span><b>{a}</b><small>{b}</small></div>' for t, a, b in log)
+    return _card(f'''<div class="cv-wall" data-a="wall"><div class="cv-tag">{micon("lock")}Your cloud<small>AWS, Google Cloud or Azure</small></div>
+<div class="cv-srcs">{chips}</div>
+<svg class="cv-band" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">{paths}{pulses}</svg>
+<div class="cv-core"><div class="cv-scout" data-a="scout"><span class="cv-scout__mark">{logo(18)}</span><div><b>Scout agents</b><small>Read with the user’s permissions</small></div></div>
+<svg class="cv-link" viewBox="0 0 40 20" preserveAspectRatio="none" aria-hidden="true"><path class="cv-line"d="M0 7 H40" data-a="line"/><path class="cv-line"d="M40 13 H0" data-a="line"/>
+<path class="cv-pulse"d="M0 7 H40" data-a="pulse2"/><path class="cv-pulse"d="M40 13 H0" data-a="pulse2"/></svg>
+<div class="cv-model m-card" data-a="model"><b>Model service</b><small>Claude via Bedrock, Vertex AI or Foundry</small></div></div>
+<div class="cv-approve m-card" data-a="approve"><span class="m-av m-av--3">MC</span><div><b>Update close date to Apr 30</b><small>Evidence: call on Tuesday</small></div>
+<span class="m-btn m-btn--violet" data-a="btn" data-done="Approved">Approve</span></div>
+<div class="cv-log m-card" data-a="logbox"><div class="cv-log__h">AUDIT LOG</div>{rows}</div></div>''', "cloud")
+
+
+def pipeline():
+    """Revenue leaders: the team's deals that need attention, sellers acting on them, CRM kept current."""
+    deals = [("Harbourline Logistics", "Renewal · Maya Chen", "warn", "Customer waiting", "ok", "Reply sent"),
+             ("Northwind Freight", "Expansion · Tom Becker", "crit", "Quiet 14 days", "ok", "Follow-up sent"),
+             ("Altamira Foods", "New business · Lena Kraus", "info", "Close date changed", "ok", "Update approved"),
+             ("Cobalt Health", "New business · Priya Shah", "ok", "On track", "", "")]
+    rows = ""
+    for name, sub, k0, s0, k1, s1 in deals:
+        flip = f' data-a="flip" data-to="{s1}" data-to-k="{k1}" data-from="{s0}" data-from-k="{k0}"' if s1 else ""
+        rows += (f'<div class="pl-row" data-mock-row><div><b>{name}</b><small>{sub}</small></div>'
+                 f'<span class="m-pill m-pill--{k0}"{flip}>{s0}</span></div>')
+    seg = lambda cls, w, lbl: f'<span class="pl-seg {cls}" style="width:{w}%" data-a="seg"><i>{lbl}</i></span>'
+    return _card(f'''<div class="m-card pl"><div class="m-mini-h">Team pipeline<small>This week · 12 sellers</small></div>
+<div class="pl-time"><small>SELLER TIME</small><div class="pl-bar">{seg("pl-seg--cust", 56, "Customers")}{seg("pl-seg--prep", 26, "Prep")}{seg("pl-seg--admin", 18, "Admin")}</div></div>
+<div class="pl-list"><small>NEEDS ATTENTION</small>{rows}</div>
+<div class="pl-foot"><span><b data-n="18">18</b> CRM updates approved with evidence</span><span><b data-n="3">3</b> quiet deals reopened</span></div></div>''', "pipeline")
 
 
 # ---------------------------------------------------------------- home knowledge graph cards

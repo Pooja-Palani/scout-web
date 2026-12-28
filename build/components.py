@@ -244,8 +244,11 @@ def table(caption, headers, rows, row_header=True, scout_col=None, note=None, ch
             cells += f'<th scope="row"{c}>{v}</th>' if (k == 0 and row_header) else f"<td{c}>{v}</td>"
         body += f"<tr>{cells}</tr>"
     n = f'<p class="table-note">{note}</p>' if note else ""
-    return (f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
-            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{n}')
+    # Light pools sit behind the glass so it has colour to refract (ui.md 4)
+    return (f'<div class="table-glass"><span class="pool table-glass__pool table-glass__pool--a" aria-hidden="true"></span>'
+            f'<span class="pool table-glass__pool table-glass__pool--b" aria-hidden="true"></span>'
+            f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
+            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div>{n}')
 
 
 def flow(items, numbered=True, caption=None, label=None):
@@ -435,17 +438,3 @@ def cta(h2, ctas):
 
 def figure(mock_html, label, cls="", attrs=""):
     return f'<figure class="shot {cls}"{attrs}><div role="img" aria-label="{label}">{mock_html}</div></figure>'
-
-
-def cloud_viz():
-    """Your cloud boundary: data stays at source, Scout and the model service run inside, a person approves."""
-    n = iter(range(1, 4))
-    def node(t, sub, ic, mod=""):
-        return f'<div class="cv-node lg-thick{mod}" data-pop><span class="cv-n">{next(n):02d}</span><div><b>{t}</b><span>{sub}</span></div></div>'
-    arrow = f'<span class="cv-arrow" aria-hidden="true">{icon("arrow")}</span>'
-    return f'''<div class="cloudviz" role="img" aria-label="Illustration: your systems, Scout and the model service all sit inside your cloud, and your user reviews and approves">
-<div class="cv-wall"><span class="cv-tag">Your cloud · AWS, Google Cloud or Azure</span>
-{node("Your systems", "CRM, email, calls, content", "database")}{arrow}
-{node("Scout", "Gathers context with the user's permissions", "graph", " cv-node--scout")}{arrow}
-{node("Model service", "Bedrock, Vertex AI or Foundry", "cpu")}</div>
-<div class="cv-user lg-thick" data-pop><span class="tick">{icon("check")}</span>Your user reviews and approves</div></div>'''

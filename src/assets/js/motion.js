@@ -29,7 +29,12 @@
   function words(el, opts) {
     return SplitText.create(el, {
       type: 'words,lines', mask: 'lines', aria: 'auto', autoSplit: true,
-      onSplit: function (self) { return gsap.from(self.words, Object.assign({ yPercent: 110, duration: 0.7, stagger: 0.05 }, opts)); }
+      onSplit: function (self) {
+        // Masks match the line box; display type sits at line-height ~1, so extend each mask below the line
+        // (and pull the next line back up) so descenders like g, y and p are never clipped.
+        (self.masks || []).forEach(function (m) { m.style.paddingBottom = '0.18em'; m.style.marginBottom = '-0.18em'; });
+        return gsap.from(self.words, Object.assign({ yPercent: 110, duration: 0.7, stagger: 0.05 }, opts));
+      }
     });
   }
 
@@ -287,7 +292,21 @@
       var ind = A('seg')[0] && $('.m-seg__ind', A('seg')[0]);
       if (ind) tl.to(ind, { xPercent: 100, duration: 0.45 }, 1.6).to(ind, { xPercent: 200, duration: 0.45 }, 2.4).to(ind, { xPercent: 0, duration: 0.55 }, 3.3);
     }
-    if (type === 'inbox' || type === 'chat') {
+    if (type === 'inbox') {
+      // Open the email, press Draft reply, then the grounded draft streams in
+      var qi = A('q')[0], ai = A('ans')[0], dr = A('draft')[0], rp = A('reply')[0];
+      if (qi) tl.from(qi, { opacity: 0, y: 10, scale: 0.9, transformOrigin: '100% 100%', duration: 0.5, ease: 'back.out(1.7)' }, 0.5);
+      typing(tl, A('typing')[0], 0.9, 0.6);
+      if (ai) tl.from(ai, { opacity: 0, y: 12, duration: 0.45 }, 1.5);
+      if (rp) tl.to(rp, { scale: 0.92, duration: 0.12 }, 2.3).to(rp, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 2.42)
+        .to(rp, { backgroundColor: 'var(--accent-tint)', color: 'var(--accent-text)', duration: 0.2 }, 2.4);
+      if (dr) tl.from(dr, { opacity: 0, y: 12, duration: 0.45 }, 2.7);
+      stream(tl, A('type')[0], 3.0, 1.0);
+      if (A('ctx')[0]) tl.from(A('ctx')[0], { opacity: 0, y: 12, duration: 0.45 }, 3.6);
+      press(tl, btns[0], 4.2);
+      tl.call(function () { if (rp) gsap.set(rp, { clearProps: 'backgroundColor,color' }); }, null, 0);
+    }
+    if (type === 'chat') {
       var q = A('q')[0], ans = A('ans')[0];
       if (q) tl.from(q, { opacity: 0, y: 10, scale: 0.9, transformOrigin: '100% 100%', duration: 0.5, ease: 'back.out(1.7)' }, type === 'inbox' ? 0.6 : 0.15);
       var t0 = type === 'inbox' ? 1.1 : 0.7;
@@ -321,6 +340,36 @@
         .from(w, { scale: 0.7, duration: 0.4, ease: 'back.out(2.5)' }, 2.2);
       if (nx) tl.call(function () { nx.textContent = 'Waiting'; nx.className = 'm-pill m-pill--warn'; }, null, 2.7)
         .from(nx, { scale: 0.7, duration: 0.4, ease: 'back.out(2.5)' }, 2.7);
+    }
+    if (type === 'cloud') {
+      // The boundary appears, sources light up, context flows to Scout and the model service, a person approves, the log fills.
+      // Dash offsets are unreliable with non-scaling strokes, so each path lights up in turn instead.
+      var flowOn = function (els, at) {
+        tl.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.12, yoyo: true, repeat: 1, ease: 'sine.inOut' }, at);
+      };
+      tl.from(A('wall'), { opacity: 0, scale: 0.97, duration: 0.6 }, 0)
+        .from(A('src'), { opacity: 0, y: 10, scale: 0.9, duration: 0.45, stagger: 0.1, ease: 'back.out(2)' }, 0.3)
+        .from(A('line'), { opacity: 0, duration: 0.5, stagger: 0.06 }, 0.7)
+        .from(A('scout'), { opacity: 0, scale: 0.9, duration: 0.5, ease: 'back.out(2)' }, 1.1)
+        .from(A('model'), { opacity: 0, x: 12, duration: 0.45 }, 1.6);
+      flowOn(A('pulse'), 1.3);
+      flowOn(A('pulse2'), 2.1);
+      tl.from(A('approve'), { opacity: 0, y: 12, duration: 0.45 }, 2.6);
+      press(tl, btns[0], 3.3);
+      tl.from(A('logbox'), { opacity: 0, y: 10, duration: 0.4 }, 3.4)
+        .from(A('log'), { opacity: 0, x: -8, duration: 0.3, stagger: 0.25 }, 3.6);
+    }
+    if (type === 'pipeline') {
+      // Seller time fills in, then the deals that needed attention are handled one by one
+      var flips = A('flip');
+      var setPill = function (el, txt, k) { el.textContent = txt; el.className = 'm-pill m-pill--' + k; };
+      tl.call(function () { flips.forEach(function (f) { setPill(f, f.dataset.from, f.dataset.fromK); }); }, null, 0);
+      tl.from(A('seg'), { scaleX: 0, duration: 0.8, stagger: 0.15 }, 0.3);
+      flips.forEach(function (f, i) {
+        var at = 1.8 + i * 0.7;
+        tl.call(function () { setPill(f, f.dataset.to, f.dataset.toK); }, null, at)
+          .fromTo(f, { scale: 0.75 }, { scale: 1, duration: 0.4, ease: 'back.out(2.5)' }, at);
+      });
     }
     if (type === 'service') {
       tl.from(A('pill'), { opacity: 0, y: 8, scale: 0.9, duration: 0.45, stagger: 0.2, ease: 'back.out(2)' }, 1.4);

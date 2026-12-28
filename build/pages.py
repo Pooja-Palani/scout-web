@@ -1,6 +1,6 @@
 """Page content. Wording, heading order and URLs follow "Scout website copy.md" (do not edit without the content owner)."""
 from components import (hero, section, section_head, cards, table, flow, metrics, statement, layers, faq, cta,
-                        figure, mascot_stage, graph_stage, link_arrow, icon, actions, logo, assemble, kg_story, define, cloud_viz)
+                        figure, mascot_stage, graph_stage, link_arrow, icon, actions, logo, assemble, kg_story, define)
 import mocks
 
 BOOK = ("Book a demo", "/book-a-demo/")
@@ -21,8 +21,15 @@ ALT_BRIEF = ("Illustration of the Scout Daily Brief. A summary shows 2 things th
 ALT_PREP = ("Illustration of Scout Meeting Prep for a Harbourline renewal check-in: a coach brief with a short summary, "
             "the meeting goals, a watch-out about two open ServiceNow cases, the three attendees, the open deal (proposal stage, closing April 30, "
             "12% discount asked), recent activity and suggested content. A meeting list for the week and a prep status of 3 of 5 ready sit alongside.")
-ALT_INBOX = ("Illustration of the Scout Inbox Assistant. The seller asks for help replying to a client about renewal pricing. "
-             "Scout lists the context, including the playbook discount limit and an earlier promise, and offers a draft reply to review and send.")
+ALT_CLOUD = ("Illustration with example data: inside your cloud on AWS, Google Cloud or Azure, Scout agents read CRM, email, calls and content "
+             "with the user's permissions and call Claude through your model service. Maya Chen approves a close date update, "
+             "and each step is written to an audit log.")
+ALT_PIPELINE = ("Illustration with example data: a team pipeline for 12 sellers. A bar shows most seller time going to customers, then prep, then admin. "
+                "Deals that need attention are handled one by one: a waiting customer gets a reply, a quiet deal gets a follow-up and a close date change is approved. "
+                "Below, 18 CRM updates approved with evidence and 3 quiet deals reopened.")
+ALT_INBOX = ("Illustration of the Scout Inbox Assistant with example data. On the left, an inbox grouped by day. On the right, the seller opens "
+             "a client email about renewal pricing. Scout shows the email, drafts a reply that follows the playbook discount limit and an earlier promise, "
+             "and lists the deal context: close date, last call and open service cases. The draft waits for the seller to review and send.")
 
 
 def P(path, title, desc, body, crumbs=None, jsonld=None, nav=None):
@@ -279,7 +286,8 @@ def revenue_leaders():
     crumbs = [("Home", "/"), ("Revenue leaders", "/solutions/revenue-leaders/")]
     h = hero("For revenue leaders", "Improve sales productivity with AI your sellers use every day",
              "For chief revenue officers and chief executives who need time back for customers and a clearer view of deals.",
-             [BOOK, ("Read the case study", "/customers/financial-technology/")], crumbs=crumbs)
+             [BOOK, ("Read the case study", "/customers/financial-technology/")], crumbs=crumbs,
+             visual=figure(mocks.pipeline(), ALT_PIPELINE))
     st = section(metrics(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
     ch = section(section_head("What changes") + cards([
         ("More time with customers", "Less searching, note taking and CRM upkeep."),
@@ -301,7 +309,7 @@ def ai_it_leaders():
     crumbs = [("Home", "/"), ("AI and IT leaders", "/solutions/ai-it-leaders/")]
     h = hero("For AI and IT leaders", "Governed sales AI your chief AI officer can approve",
              "Clear data flows, the access rules you already have and a person approving every change.",
-             [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")], crumbs=crumbs, visual=cloud_viz())
+             [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")], crumbs=crumbs, visual=figure(mocks.cloud(), ALT_CLOUD))
     arch = section(section_head("Architecture") + flow([
         ("Seller", "Uses the Scout app with company sign-in."),
         ("Scout agents", "Claude, through your cloud's model service."),
@@ -344,7 +352,7 @@ def enablement():
 def security():
     h = hero("Security", "Sales AI deployed in your own cloud",
              "We build and deploy Scout in your environment, and tell you what is processed, where and for how long.",
-             [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")], visual=cloud_viz())
+             [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")], visual=figure(mocks.cloud(), ALT_CLOUD))
     df = section(section_head("Data flow") + flow([
         ("Your systems", "Data stays at its source."),
         ("Scout in your cloud", "Gathers context with the user's permissions."),

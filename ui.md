@@ -280,7 +280,9 @@ Rules:
 ### 7.4 Tables
 
 - Use real `<table>` with `<caption>` (can be visually hidden), `<th scope="col">`, and `<th scope="row">` where the first column is a label.
-- The table sits in an `.lg` wrapper. Header cells use the mono label style. Rows have `1px` separators and lighten on hover.
+- The table sits in an `.lg` wrapper (`.table-wrap.lg`) inside `.table-glass`, which places two `.pool` light pools behind it so the glass has color to refract. The shared `table()` component builds this for every table; do not hand-build tables.
+- Header cells use the mono label style on a frosted header band. Rows have `1px` white hairline separators and lighten on hover, with a `3px` `--accent` inset on the first cell. Chips inside cells are `.lg-clear` glass (the one allowed glass-on-glass case).
+- Under reduced transparency or increased contrast the wrapper drops to solid `--surface` with no pools, like every glass class.
 - List-like cells (comma-separated items) render as chips with visually hidden commas, so screen readers still hear a list.
 - Wrap in `overflow-x: auto` with `tabindex="0"`, `role="region"` and an `aria-label` so keyboard users can scroll it.
 - Comparison tables mark Scout's column with a text label ("Scout"), not only color.
@@ -313,7 +315,7 @@ Rules:
 ### 8.1 Hero
 
 - Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
-- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
+- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" illustration (`mocks.cloud`): a dashed, violet-tinted boundary (not glass) holding four source cards, lines into the violet Scout agents node, a two-way link to the model service, an approval row and an audit log. Revenue leaders: the team pipeline illustration (`mocks.pipeline`): seller time bar, deals that need attention with status pills that change as sellers act, and CRM update counts. Both are `.m--card` illustrations in a `figure`, so they follow 10.2.
 - No notch, no dark panel, no dot grid.
 
 ### 8.2 Section head
@@ -344,6 +346,7 @@ Product screens (Daily Brief, Meeting Prep, Inbox Assistant, Scorecard, Review, 
 - Daily Brief summary: greeting label, count headline, four stat tiles (Need action, New since last time, Carried over, Parked) with `--accent-tint`, `--surface-sunken`, `--warn-bg` and `--surface` fills (violet tint for the item that needs action), each labelled in text.
 - Warning banner (for example a failed integration) uses `--warn-bg` and `--warn-text` with an icon and a retry action.
 - Meeting Prep and Inbox use a three-pane layout on desktop (list, list, detail), collapsing to one pane with a back button under `820px`.
+- Inbox Assistant: mail column (Inbox header with count, search, Unread and Last 7 days chips, rows grouped by day) and an assistant pane (title and "About" line, the opened email as a card with attachment and reply actions, a draft card with the playbook and promise pills, a deal context card, composer). Row text sits in `minmax(0, 1fr)` columns with ellipsis so nothing is cropped.
 - Chat composer is a glass capsule fixed to the bottom of its pane, with a labelled text area and a `44px` send button.
 - Dark mode in product UI swaps tokens only. It never changes layout.
 - Product frames are full, never half empty. Daily Brief shows the need-action items plus the next groups (Things worth knowing, Risk and movement) and a Today agenda under the filters; lists that run past the frame fade out at the bottom. Meeting Prep shows the week's meetings through Friday, a prep status, and below the coach brief an open deal, recent activity and suggested content.
@@ -377,6 +380,7 @@ Follows `motion-guide.md`, filtered through these rules.
 - All content is visible without JavaScript and before animation starts. JS adds a `.js` class, then hides elements for reveal. If a trigger does not fire within `2s` of the element being on screen, show it.
 - Triggers play once at about 20% in view.
 - Headline word reveal: put the full headline in `aria-label` on the heading, mark the split spans `aria-hidden="true"`, or use a visually hidden copy. Do not break words across elements for screen readers.
+- Line masks for the word reveal extend `0.18em` below the line (`padding-bottom`, with a matching negative `margin-bottom`) so descenders (g, y, p) are never clipped. Any new `overflow: hidden` around text must leave room for descenders the same way.
 - Count-up numbers: the final value sits in the DOM. Animation is on an `aria-hidden` copy.
 - Loops (glow pulse, background video): maximum `5s` of continuous motion, or provide a visible Pause control (WCAG 2.2.2). Pause when the tab is hidden.
 - Illustration scenes (Daily Brief, Meeting Prep, Inbox and the other mocks) play a scripted timeline under `5s` when they enter view, then rest. They replay only when they re-enter view.
@@ -414,6 +418,8 @@ Follows `motion-guide.md`, filtered through these rules.
 - Supporting text around the written copy (hero buttons, pills, labels, step counters, form messages) may be added. The written copy in `Scout website copy.md` is never reworded, and `python3 tools/copycheck.py` must report 0 missing lines.
 - Each illustration sits in a `figure` with a `role="img"` wrapper and an `aria-label` that describes what it shows. Text inside is decorative and may be smaller than 12px at small widths. The minimum text size rule (2.2) applies to everything outside illustrations.
 - Inside illustrations, use `div` with `.h4`, `.h5`, `.h6` classes, not heading elements, so the page outline stays clean.
+- An illustration never crops its content mid-card. Window frames keep their `16 / 10.2` ratio on desktop; where the text-size floor makes content taller in narrow containers, the frame grows (for example Inbox goes to `16 / 17` under a `560px` container) or the list fades out at the bottom.
+- SVG connector lines inside illustrations use `vector-effect: non-scaling-stroke`. Animate them with opacity, not dash offsets, because dash lengths are unreliable with non-scaling strokes.
 
 ## 11. Accessibility baseline (WCAG 2.2 AA)
 
