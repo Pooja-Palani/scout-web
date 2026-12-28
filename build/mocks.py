@@ -1,0 +1,205 @@
+"""Product UI illustrations modelled on the Scout app (Daily Brief, Meeting Prep, Inbox Assistant and others).
+All names and companies are fictional, matching the demo page (Maya Chen, Harbourline Logistics)."""
+from components import micon, logo
+
+R = 15.9  # progress ring radius
+
+
+def chrome(title="Scout"):
+    return f'<div class="m-chrome"><i></i><i></i><i></i><b>{title}</b></div>'
+
+
+def sidebar(active):
+    def nav(name, ic):
+        on = " is-on" if name == active else ""
+        return f'<div class="m-nav{on}">{micon(ic)}{name}</div>'
+
+    hist = "".join(f'<div class="m-hist">{h}</div>' for h in [
+        "Prep my Harbourline call", "Draft renewal options", "Which deals went quiet?", "Summarise Northwind pilot", "Book a follow-up"])
+    return f'''<aside class="m-side"><div class="m-brand">{logo(20)}Scout Enterprise</div>
+<div class="m-nav">{micon("plus")}New chat</div>
+<div class="m-lab">Scout Studio</div>{nav("Daily Brief", "sun")}{nav("Meeting Prep", "calendar")}{nav("Inbox Assistant", "inbox")}
+<div class="m-lab">Admin</div>{nav("Scorecard", "trend")}{nav("Review", "list-check")}{nav("Compliance", "shield")}
+<div class="m-lab">Chats and tasks</div>{hist}
+<div class="m-user"><span class="m-av m-av--3">MC</span>Maya Chen</div></aside>'''
+
+
+def head(title, sub, ic, tools=""):
+    t = tools or f'<span class="m-iconbtn">{micon("sliders")}</span><span class="m-iconbtn">{micon("bell")}<span class="m-badge">3</span></span>'
+    return f'''<div class="m-head"><span class="m-head__ico">{micon(ic)}</span><div><div class="h4">{title}</div><p>{sub}</p></div>
+<div class="m-head__tools">{t}</div></div>'''
+
+
+def ring(done, total):
+    c = 2 * 3.14159 * R
+    off = c * (1 - done / total)
+    return f'''<div class="m-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="{R}" fill="none" stroke="var(--surface-sunken)" stroke-width="3"/>
+<circle cx="18" cy="18" r="{R}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="{c:.1f}" stroke-dashoffset="{off:.1f}" data-ring/></svg><b>{done}/{total}</b></div>'''
+
+
+# ---------------------------------------------------------------- Daily Brief
+def daily_brief_main():
+    return f'''<div class="m-main">{head("Daily Brief", "Tuesday morning", "sun")}
+<div class="m-card m-sum" data-mock-part><div class="m-sum__top">{ring(1, 4)}
+<div><div class="m-sum__lab">GOOD MORNING</div><div class="h5">2 things need you today</div><p>Last caught up yesterday at 6:10 PM. 5 new since then.</p></div>
+<div class="m-sum__btns"><span class="m-btn m-btn--dark">Start with the top one</span><span class="m-btn m-btn--out">Mark caught up</span></div></div>
+<div class="m-tiles"><div class="m-tile m-tile--a"><b>2</b><span>Need action</span></div><div class="m-tile m-tile--b"><b>5</b><span>New since last time</span></div>
+<div class="m-tile m-tile--c"><b>1</b><span>Carried over</span></div><div class="m-tile m-tile--d"><b>0</b><span>Parked</span></div></div></div>
+<div class="m-warn" data-mock-part>{micon("alert")}ServiceNow: <span>last synced 2 hours ago.</span><span class="m-retry">Retry</span></div>
+<div class="m-cols" data-mock-part><div class="m-filters">
+<div class="m-filter is-on">Needs your action <i>2</i></div><div class="m-filter">Things worth knowing <i>4</i></div>
+<div class="m-filter m-filter--crit">Risk and movement <i>3</i></div><div class="m-filter">Resolved <i>6</i></div><div class="m-filter">Quiet themes <i>2</i></div>
+<div class="m-filter">{micon("flag")} Parking lot <i>0</i></div><div class="m-filter">{micon("calendar")} Tomorrow <i>1</i></div></div>
+<div class="m-list"><div class="m-list__lab"><span>Needs your action</span><span>2</span></div>
+<div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check"></span><span class="m-pill m-pill--info">New</span><span class="m-pill m-pill--violet">Customer waiting</span><span class="m-pill m-pill--warn">{micon("clock")}Reply due today</span></div>
+<div class="h6">Reply to Harbourline Logistics about renewal pricing</div>
+<p>Ana Ruiz asked yesterday · Renewal in 45 days</p><p><b>Why here:</b> a customer has waited a day for an answer</p>
+<div class="m-item__pills"><span class="m-pill">Salesforce</span><span class="m-pill">Outlook</span><span class="m-more">Tell me more</span></div>
+<div class="m-item__acts">{micon("thumb")}{micon("chat")}{micon("flag")}</div></div>
+<div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check"></span><span class="m-pill m-pill--warn">No prep yet</span><span class="m-pill">{micon("clock")}Meeting in 55 min</span></div>
+<div class="h6">Get ready for your 10:00 with Harbourline</div><p>2 attendees · 1 open renewal · 2 open service cases</p>
+<div class="m-item__acts">{micon("thumb")}{micon("chat")}{micon("flag")}</div></div>
+</div></div></div>'''
+
+
+def daily_brief(sidebar_on=True):
+    side = sidebar("Daily Brief") if sidebar_on else ""
+    grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
+    return f'<div class="m">{chrome("Scout · Daily Brief")}<div class="m-app"{grid}>{side}{daily_brief_main()}</div></div>'
+
+
+# ---------------------------------------------------------------- Meeting Prep
+def meeting_prep(sidebar_on=True):
+    tools = '<span class="m-btn m-btn--out">' + micon("refresh") + 'Refresh calendar</span><span class="m-btn m-btn--dark">Assistant</span>'
+    weeks = '''<div class="m-weeks"><div class="m-week is-on"><b>Current week</b><span>12 meetings</span></div>
+<div class="m-week"><b>Next week</b><span>9 meetings</span></div><div class="m-week"><b>In 2 weeks</b><span>4 meetings</span></div></div>'''
+    meets = f'''<div class="m-meets"><div class="m-search">{micon("search")}Search meetings</div>
+<div class="m-day is-today"><span>TODAY</span><span>2 meetings</span></div>
+<div class="m-meet is-on" data-mock-row><small>10:00 – 10:30 AM</small><b>Harbourline renewal check-in</b><small>Video call · 3 attendees</small></div>
+<div class="m-meet" data-mock-row><small>1:00 – 1:45 PM</small><b>Northwind Freight pilot review</b><small>Video call</small></div>
+<div class="m-day"><span>WEDNESDAY</span><span>2 meetings</span></div>
+<div class="m-meet" data-mock-row><small>9:30 – 10:00 AM</small><b>Cobalt Health discovery</b><small>Phone</small></div>
+<div class="m-meet" data-mock-row><small>3:00 – 4:00 PM</small><b>Altamira Foods quarterly review</b><small>On site</small></div>
+<div class="m-day"><span>THURSDAY</span><span>1 meeting</span></div>
+<div class="m-meet"><small>11:00 – 11:30 AM</small><b>Internal deal review</b></div></div>'''
+    detail = f'''<div class="m-detail"><div class="m-card m-coach" data-mock-part><div><small>COACH BRIEF · AI</small><div class="h5">Harbourline renewal check-in</div><p>Tue, 10:00 – 10:30 AM · Video call</p></div><span class="m-btn m-btn--out">Download PDF</span></div>
+<div class="m-card m-ask" data-mock-part><div><small>PERSONAL ASSISTANT</small>Ask about this meeting</div><span class="m-btn m-btn--dark">Chat</span></div>
+<div class="m-card" data-mock-part style="display:grid;gap:.7em">
+<div class="m-tldr"><small>TL;DR</small>The renewal is due in 45 days. Ana asked about pricing yesterday and is waiting for a reply.</div>
+<div class="m-seg"><span class="is-on">{micon("eye")}Overview 4</span><span>{micon("trend")}What’s happening 3</span><span>{micon("chat")}Ask these 4</span></div>
+<div class="m-sec"><small>WHAT THIS MEETING IS FOR</small><ul><li>Confirm renewal scope and timing</li><li>Answer the open pricing question</li></ul></div>
+<div class="m-sec m-watch"><small>WATCH OUTS</small><p>Two support cases are open in ServiceNow. Expect questions about response times.</p></div>
+<div class="m-sec"><small>WHO’S ATTENDING</small><div class="m-people"><span class="m-person"><span class="m-av">AR</span>Ana Ruiz · Operations</span><span class="m-person"><span class="m-av m-av--2">TB</span>Tom Becker · Procurement</span><span class="m-person"><span class="m-av m-av--3">MC</span>Maya Chen · You</span></div></div>
+</div></div>'''
+    side = sidebar("Meeting Prep") if sidebar_on else ""
+    grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
+    return f'''<div class="m">{chrome("Scout · Meeting Prep")}<div class="m-app"{grid}>{side}<div class="m-main">
+{head("Meeting Prep", "Personal assistant · Salesforce · Outlook calendar", "calendar", tools)}
+<div class="m-mp">{weeks}{meets}{detail}</div></div></div></div>'''
+
+
+# ---------------------------------------------------------------- Inbox Assistant
+def inbox(sidebar_on=True):
+    def row(av, avc, who, time, subj, prev, on=False):
+        c = " is-on" if on else ""
+        return f'<div class="m-row{c}" data-mock-row><span class="m-av {avc}">{av}</span><div><b>{who}<small>{time}</small></b><strong>{subj}</strong><span>{prev}</span></div></div>'
+
+    mail = f'''<div class="m-mail"><div class="m-mail__head">{micon("mail")}Inbox <span class="m-badge">3</span></div>
+<div class="m-search">{micon("search")}Search mail</div><div class="m-chips"><span class="is-on">Unread</span><span>Last 7 days</span></div>
+<div class="m-day is-today"><span>TODAY</span></div>
+{row("AR", "", "Ana Ruiz", "8:43 AM", "Renewal pricing for next year", "Hi Maya, before Tuesday could you share the options…", True)}
+{row("TB", "m-av--2", "Tom Becker", "7:15 AM", "Updated procurement checklist", "Attached is the checklist our team uses for renewals…")}
+<div class="m-day"><span>YESTERDAY</span></div>
+{row("NF", "m-av--4", "Northwind Freight", "5:02 PM", "Pilot feedback summary", "Thanks for the session. Here is what the team said…")}
+{row("LK", "m-av--3", "Lena Kraus", "11:20 AM", "Intro: Cobalt Health ops team", "Connecting you with Priya, who runs operations…")}
+{row("AF", "", "Altamira Foods", "9:05 AM", "Quarterly review agenda", "Sharing a draft agenda for Wednesday…")}</div>'''
+    asst = f'''<div class="m-asst"><div class="m-asst__head"><div><b>Inbox Assistant</b><small>About: Renewal pricing for next year</small></div><span class="m-btn m-btn--out">New conversation</span></div>
+<div class="m-ubub" data-mock-part>Help me reply to Ana about renewal pricing</div>
+<div class="m-sbub" data-mock-part><div class="m-sbub__who">{logo(14)}Scout</div><div class="m-card" style="display:grid;gap:.6em"><div class="h5">Renewal pricing for next year</div>
+<ul><li>Ana wants next year’s pricing before Tuesday’s call</li><li>Your playbook allows up to 8% off for multi-year renewals</li><li>You promised options by Monday</li></ul>
+<div class="m-draft"><small>DRAFT REPLY</small>Hi Ana, thanks for your patience. Ahead of Tuesday, here are two renewal options for next year…<div class="m-draft__acts"><span class="m-btn m-btn--violet">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
+<div class="m-composer">Ask about this email…<span class="m-send">{micon("up")}</span></div></div>'''
+    side = sidebar("Inbox Assistant") if sidebar_on else ""
+    grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
+    return f'<div class="m">{chrome("Scout · Inbox Assistant")}<div class="m-app"{grid}>{side}<div class="m-main"><div class="m-ib">{mail}{asst}</div></div></div></div>'
+
+
+# ---------------------------------------------------------------- small feature cards
+def _card(inner, dark=False):
+    d = " m--dark" if dark else ""
+    return f'<div class="m m--card{d}">{inner}</div>'
+
+
+def scheduling():
+    rows = ""
+    grid = [("9:00", ["is-busy", "", "is-busy"]), ("10:00", ["", "is-pick", "is-clash"]), ("11:00", ["is-busy", "", ""]), ("2:00", ["", "is-busy", ""])]
+    for t, cells in grid:
+        rows += f"<span>{t}</span>"
+        for c in cells:
+            txt = "Wed 10:00" if c == "is-pick" else ("Conflict" if c == "is-clash" else "")
+            rows += f'<div class="m-slot {c}" data-mock-row>{txt}</div>'
+    return _card(f'''<div class="m-card" style="display:grid;gap:.8em"><div class="m-mini-h">Find a time · Harbourline<small>Tue – Thu</small></div>
+<div class="m-slots"><span></span><span>Tue</span><span>Wed</span><span>Thu</span>{rows}</div>
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">Send invite</span><span class="m-btn m-btn--out">Other times</span></div></div>''')
+
+
+def chat():
+    return _card(f'''<div class="m-q"><div class="m-ubub" data-mock-part>Which of my deals have gone quiet?</div>
+<div class="m-ans" data-mock-part><b>2 deals</b> have had no reply in two weeks: Northwind Freight and Altamira Foods. Want follow-up drafts?</div>
+<div class="m-composer">Ask about accounts, deals, email…<span class="m-send">{micon("up")}</span></div></div>''')
+
+
+def post_meeting():
+    t = micon("check")
+    return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Recap · Harbourline<small>Ready to approve</small></div>
+<div class="m-todo"><div data-mock-row><span class="m-tick">{t}</span>Send renewal options to Ana<small>Maya · Fri</small></div>
+<div data-mock-row><span class="m-tick">{t}</span>Share the SLA report<small>Tom · Mon</small></div>
+<div data-mock-row><span class="m-tick">{t}</span>Book the follow-up call<small>Next Tue</small></div></div>
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">Approve and send</span><span class="m-btn m-btn--out">Edit</span></div></div>''')
+
+
+def opportunity():
+    return _card(f'''<div class="m-card" style="display:grid;gap:.8em"><div class="m-mini-h">Suggested update<small>Harbourline renewal</small></div>
+<div class="m-field" data-mock-row><span>Close date</span><s>Mar 31</s><b>Apr 30</b></div>
+<div class="m-field" data-mock-row><span>Next step</span><s>Send quote</s><b>Pricing call</b></div>
+<p class="m-evid">“Our budget review moved to April.” Ana Ruiz, call on Tuesday</p>
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">{micon("check")}Approve</span><span class="m-btn m-btn--out">Dismiss</span></div></div>''')
+
+
+def approvals():
+    return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Discount 12% · Harbourline<small>Needs approval</small></div>
+<div class="m-chain"><div class="m-chain__step" data-mock-row><span class="m-av m-av--3">MC</span>Maya Chen · Requested<span class="m-pill m-pill--ok">Sent</span></div>
+<div class="m-chain__step" data-mock-row><span class="m-av m-av--2">RD</span>Regional director<span class="m-pill m-pill--warn">Waiting</span></div>
+<div class="m-chain__step" data-mock-row><span class="m-av m-av--4">FN</span>Finance<span class="m-pill">Next</span></div></div></div>''')
+
+
+def service():
+    vals = [62, 70, 66, 78, 74, 30, 80, 84, 77, 36, 86, 90]
+    bars = "".join(f'<span class="{"is-miss" if v < 40 else ""}" style="height:{v}%" data-grow></span>' for v in vals)
+    return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Service quality · Harbourline<small>From ServiceNow · 90 days</small></div>
+<div class="m-bars">{bars}</div><div class="m-legend"><span>SLA met on 10 of 12 weeks</span><span>2 escalations</span></div>
+<div style="display:flex;gap:.4em;flex-wrap:wrap"><span class="m-pill m-pill--crit">{micon("alert")}2 open P1 cases</span><span class="m-pill m-pill--ok">{micon("check")}Response time on target</span></div></div>''')
+
+
+# ---------------------------------------------------------------- home knowledge graph cards
+def kg_connects():
+    nodes = [("People", 60, 52), ("Account", 250, 46), ("Email", 40, 160), ("Call", 266, 162), ("Promise", 152, 196)]
+    edges = "".join(f'<path class="kg-edge" d="M155 110 L{x} {y}" data-draw/>' for _, x, y in nodes)
+    edges += '<path class="kg-edge" d="M60 52 L250 46" data-draw/><path class="kg-edge" d="M40 160 L152 196" data-draw/>'
+    circles = "".join(f'<g data-pop><circle class="kg-node" cx="{x}" cy="{y}" r="9"/><text class="kg-text" x="{x}" y="{y + 26 if y < 150 else y - 16}" text-anchor="middle">{n}</text></g>' for n, x, y in nodes)
+    return f'''<div class="m m--card" style="padding:0"><span class="m-illus">Illustrative</span><div class="kg-viz"><svg viewBox="0 0 310 230">{edges}{circles}
+<circle class="kg-node kg-node--core" cx="155" cy="110" r="16"/><text class="kg-text" x="155" y="146" text-anchor="middle" style="fill:var(--ink)">Deal</text></svg>
+<span class="kg-pop" data-pop style="top:22%"><i></i>Open commitment found</span></div></div>'''
+
+
+def kg_rules():
+    vals = [34, 48, 41, 56, 88, 52]
+    bars = "".join(f'<span class="{"is-over" if v > 60 else ""}" style="height:{v}%" data-grow></span>' for v in vals)
+    return f'''<div class="m m--card m--dark"><span class="m-illus">Illustrative</span><div class="rule-viz"><div class="m-bars">{bars}<div class="rule-line"><span>Approval limit 10%</span></div></div>
+<span class="rule-tag" data-pop>{micon("shield")}12% needs director approval</span></div></div>'''
+
+
+def kg_yours():
+    rows = [("Playbook", "Your enterprise"), ("Pricing rules", "Your enterprise"), ("Account knowledge", "Your enterprise")]
+    r = "".join(f'<div class="own-row" data-mock-row><b>{a}</b><small>{b}</small></div>' for a, b in rows)
+    return f'''<div class="m m--card"><span class="m-illus">Illustrative</span><div class="own-viz">{r}<span class="own-lock" data-pop>{micon("lock")}Runs in your cloud</span></div></div>'''
