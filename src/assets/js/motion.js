@@ -92,10 +92,8 @@
         tl.to(f, { opacity: 1, x: 0, y: 0, duration: 0.3, ease: 'power2.out' }, i * 0.05)
           .to(f, { x: dx * 0.82, y: dy * 0.82, scale: 0.55, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.45 + i * 0.05);
       });
-      if (m) tl.from($$('[data-mock-part], [data-mock-row]', m), { opacity: 0.25, duration: 0.3, stagger: 0.04 }, 0.6);
-    } else if (m) {
-      gsap.from($$('[data-mock-part], [data-mock-row]', m), { opacity: 0, y: 12, duration: 0.5, stagger: 0.06, scrollTrigger: ONCE(m, 'top 80%') });
     }
+    if (m) gsap.from($$('[data-mock-part], [data-mock-row]', m), { opacity: 0, y: 12, duration: 0.6, stagger: 0.07, scrollTrigger: ONCE(m, 'top 70%') });
   });
 
   /* Results, drawn: dots fill, hours bars shift, the line climbs */
