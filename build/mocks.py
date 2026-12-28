@@ -42,16 +42,16 @@ def daily_brief_main():
     return f'''<div class="m-main">{head("Daily Brief", "Tuesday morning", "sun")}
 <div class="m-card m-sum" data-mock-part><div class="m-sum__top">{ring(1, 4)}
 <div><div class="m-sum__lab">GOOD MORNING</div><div class="h5">2 things need you today</div><p>Last caught up yesterday at 6:10 PM. 5 new since then.</p></div>
-<div class="m-sum__btns"><span class="m-btn m-btn--dark">Start with the top one</span><span class="m-btn m-btn--out">Mark caught up</span></div></div>
-<div class="m-tiles"><div class="m-tile m-tile--a"><b>2</b><span>Need action</span></div><div class="m-tile m-tile--b"><b>5</b><span>New since last time</span></div>
-<div class="m-tile m-tile--c"><b>1</b><span>Carried over</span></div><div class="m-tile m-tile--d"><b>0</b><span>Parked</span></div></div></div>
+<div class="m-sum__btns"><span class="m-btn m-btn--dark" data-a="btn" data-done="Started">Start with the top one</span><span class="m-btn m-btn--out">Mark caught up</span></div></div>
+<div class="m-tiles"><div class="m-tile m-tile--a" data-a="tile"><b data-n="2">2</b><span>Need action</span></div><div class="m-tile m-tile--b" data-a="tile"><b data-n="5">5</b><span>New since last time</span></div>
+<div class="m-tile m-tile--c" data-a="tile"><b data-n="1">1</b><span>Carried over</span></div><div class="m-tile m-tile--d" data-a="tile"><b>0</b><span>Parked</span></div></div></div>
 <div class="m-warn" data-mock-part>{micon("alert")}ServiceNow: <span>last synced 2 hours ago.</span><span class="m-retry">Retry</span></div>
 <div class="m-cols" data-mock-part><div class="m-filters">
 <div class="m-filter is-on">Needs your action <i>2</i></div><div class="m-filter">Things worth knowing <i>4</i></div>
 <div class="m-filter m-filter--crit">Risk and movement <i>3</i></div><div class="m-filter">Resolved <i>6</i></div><div class="m-filter">Quiet themes <i>2</i></div>
 <div class="m-filter">{micon("flag")} Parking lot <i>0</i></div><div class="m-filter">{micon("calendar")} Tomorrow <i>1</i></div></div>
 <div class="m-list"><div class="m-list__lab"><span>Needs your action</span><span>2</span></div>
-<div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check"></span><span class="m-pill m-pill--info">New</span><span class="m-pill m-pill--violet">Customer waiting</span><span class="m-pill m-pill--warn">{micon("clock")}Reply due today</span></div>
+<div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check" data-a="check"></span><span class="m-pill m-pill--info">New</span><span class="m-pill m-pill--violet">Customer waiting</span><span class="m-pill m-pill--warn">{micon("clock")}Reply due today</span></div>
 <div class="h6">Reply to Harbourline Logistics about renewal pricing</div>
 <p>Ana Ruiz asked yesterday · Renewal in 45 days</p><p><b>Why here:</b> a customer has waited a day for an answer</p>
 <div class="m-item__pills"><span class="m-pill">Salesforce</span><span class="m-pill">Outlook</span><span class="m-more">Tell me more</span></div>
@@ -65,7 +65,7 @@ def daily_brief_main():
 def daily_brief(sidebar_on=True):
     side = sidebar("Daily Brief") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
-    return f'<div class="m">{chrome("Scout · Daily Brief")}<div class="m-app"{grid}>{side}{daily_brief_main()}</div></div>'
+    return f'<div class="m" data-anim="brief">{chrome("Scout · Daily Brief")}<div class="m-app"{grid}>{side}{daily_brief_main()}</div></div>'
 
 
 # ---------------------------------------------------------------- Meeting Prep
@@ -86,14 +86,14 @@ def meeting_prep(sidebar_on=True):
 <div class="m-card m-ask" data-mock-part><div><small>PERSONAL ASSISTANT</small>Ask about this meeting</div><span class="m-btn m-btn--dark">Chat</span></div>
 <div class="m-card" data-mock-part style="display:grid;gap:.7em">
 <div class="m-tldr"><small>TL;DR</small>The renewal is due in 45 days. Ana asked about pricing yesterday and is waiting for a reply.</div>
-<div class="m-seg"><span class="is-on">{micon("eye")}Overview 4</span><span>{micon("trend")}What’s happening 3</span><span>{micon("chat")}Ask these 4</span></div>
+<div class="m-seg" data-a="seg"><i class="m-seg__ind" aria-hidden="true"></i><span class="is-on">{micon("eye")}Overview 4</span><span>{micon("trend")}What’s happening 3</span><span>{micon("chat")}Ask these 4</span></div>
 <div class="m-sec"><small>WHAT THIS MEETING IS FOR</small><ul><li>Confirm renewal scope and timing</li><li>Answer the open pricing question</li></ul></div>
 <div class="m-sec m-watch"><small>WATCH OUTS</small><p>Two support cases are open in ServiceNow. Expect questions about response times.</p></div>
 <div class="m-sec"><small>WHO’S ATTENDING</small><div class="m-people"><span class="m-person"><span class="m-av">AR</span>Ana Ruiz · Operations</span><span class="m-person"><span class="m-av m-av--2">TB</span>Tom Becker · Procurement</span><span class="m-person"><span class="m-av m-av--3">MC</span>Maya Chen · You</span></div></div>
 </div></div>'''
     side = sidebar("Meeting Prep") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
-    return f'''<div class="m">{chrome("Scout · Meeting Prep")}<div class="m-app"{grid}>{side}<div class="m-main">
+    return f'''<div class="m" data-anim="prep">{chrome("Scout · Meeting Prep")}<div class="m-app"{grid}>{side}<div class="m-main">
 {head("Meeting Prep", "Personal assistant · Salesforce · Outlook calendar", "calendar", tools)}
 <div class="m-mp">{weeks}{meets}{detail}</div></div></div></div>'''
 
@@ -114,20 +114,20 @@ def inbox(sidebar_on=True):
 {row("LK", "m-av--3", "Lena Kraus", "11:20 AM", "Intro: Cobalt Health ops team", "Connecting you with Priya, who runs operations…")}
 {row("AF", "", "Altamira Foods", "9:05 AM", "Quarterly review agenda", "Sharing a draft agenda for Wednesday…")}</div>'''
     asst = f'''<div class="m-asst"><div class="m-asst__head"><div><b>Inbox Assistant</b><small>About: Renewal pricing for next year</small></div><span class="m-btn m-btn--out">New conversation</span></div>
-<div class="m-ubub" data-mock-part>Help me reply to Ana about renewal pricing</div>
-<div class="m-sbub" data-mock-part><div class="m-sbub__who">{logo(14)}Scout</div><div class="m-card" style="display:grid;gap:.6em"><div class="h5">Renewal pricing for next year</div>
-<ul><li>Ana wants next year’s pricing before Tuesday’s call</li><li>Your playbook allows up to 8% off for multi-year renewals</li><li>You promised options by Monday</li></ul>
-<div class="m-draft"><small>DRAFT REPLY</small>Hi Ana, thanks for your patience. Ahead of Tuesday, here are two renewal options for next year…<div class="m-draft__acts"><span class="m-btn m-btn--violet">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
+<div class="m-ubub" data-a="q">Help me reply to Ana about renewal pricing</div><div class="m-typing" data-a="typing"><i></i><i></i><i></i></div>
+<div class="m-sbub" data-a="ans"><div class="m-sbub__who">{logo(14)}Scout</div><div class="m-card" style="display:grid;gap:.6em"><div class="h5">Renewal pricing for next year</div>
+<ul><li data-a="li">Ana wants next year’s pricing before Tuesday’s call</li><li data-a="li">Your playbook allows up to 8% off for multi-year renewals</li><li data-a="li">You promised options by Monday</li></ul>
+<div class="m-draft" data-a="draft"><small>DRAFT REPLY</small><span data-a="type">Hi Ana, thanks for your patience. Ahead of Tuesday, here are two renewal options for next year…</span><div class="m-draft__acts"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
 <div class="m-composer">Ask about this email…<span class="m-send">{micon("up")}</span></div></div>'''
     side = sidebar("Inbox Assistant") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
-    return f'<div class="m">{chrome("Scout · Inbox Assistant")}<div class="m-app"{grid}>{side}<div class="m-main"><div class="m-ib">{mail}{asst}</div></div></div></div>'
+    return f'<div class="m" data-anim="inbox">{chrome("Scout · Inbox Assistant")}<div class="m-app"{grid}>{side}<div class="m-main"><div class="m-ib">{mail}{asst}</div></div></div></div>'
 
 
 # ---------------------------------------------------------------- small feature cards
-def _card(inner, dark=False):
+def _card(inner, anim, dark=False):
     d = " m--dark" if dark else ""
-    return f'<div class="m m--card{d}">{inner}</div>'
+    return f'<div class="m m--card{d}" data-anim="{anim}">{inner}</div>'
 
 
 def scheduling():
@@ -137,40 +137,42 @@ def scheduling():
         rows += f"<span>{t}</span>"
         for c in cells:
             txt = "Wed 10:00" if c == "is-pick" else ("Conflict" if c == "is-clash" else "")
-            rows += f'<div class="m-slot {c}" data-mock-row>{txt}</div>'
+            a = ' data-a="pick"' if c == "is-pick" else (' data-a="clash"' if c == "is-clash" else ' data-a="slot"')
+            rows += f'<div class="m-slot {c}"{a}>{txt}</div>'
     return _card(f'''<div class="m-card" style="display:grid;gap:.8em"><div class="m-mini-h">Find a time · Harbourline<small>Tue – Thu</small></div>
 <div class="m-slots"><span></span><span>Tue</span><span>Wed</span><span>Thu</span>{rows}</div>
-<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">Send invite</span><span class="m-btn m-btn--out">Other times</span></div></div>''')
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet" data-a="btn" data-done="Invite sent">Send invite</span><span class="m-btn m-btn--out">Other times</span></div></div>''', "schedule")
 
 
 def chat():
-    return _card(f'''<div class="m-q"><div class="m-ubub" data-mock-part>Which of my deals have gone quiet?</div>
-<div class="m-ans" data-mock-part><b>2 deals</b> have had no reply in two weeks: Northwind Freight and Altamira Foods. Want follow-up drafts?</div>
-<div class="m-composer">Ask about accounts, deals, email…<span class="m-send">{micon("up")}</span></div></div>''')
+    return _card(f'''<div class="m-q"><div class="m-ubub" data-a="q">Which of my deals have gone quiet?</div>
+<div class="m-typing" data-a="typing"><i></i><i></i><i></i></div>
+<div class="m-ans" data-a="ans"><span data-a="type"><b>2 deals</b> have had no reply in two weeks: Northwind Freight and Altamira Foods. Want follow-up drafts?</span></div>
+<div class="m-composer">Ask about accounts, deals, email…<span class="m-send">{micon("up")}</span></div></div>''', "chat")
 
 
 def post_meeting():
     t = micon("check")
     return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Recap · Harbourline<small>Ready to approve</small></div>
-<div class="m-todo"><div data-mock-row><span class="m-tick">{t}</span>Send renewal options to Ana<small>Maya · Fri</small></div>
-<div data-mock-row><span class="m-tick">{t}</span>Share the SLA report<small>Tom · Mon</small></div>
-<div data-mock-row><span class="m-tick">{t}</span>Book the follow-up call<small>Next Tue</small></div></div>
-<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">Approve and send</span><span class="m-btn m-btn--out">Edit</span></div></div>''')
+<div class="m-todo"><div data-a="row"><span class="m-tick" data-a="tick">{t}</span>Send renewal options to Ana<small>Maya · Fri</small></div>
+<div data-a="row"><span class="m-tick" data-a="tick">{t}</span>Share the SLA report<small>Tom · Mon</small></div>
+<div data-a="row"><span class="m-tick" data-a="tick">{t}</span>Book the follow-up call<small>Next Tue</small></div></div>
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Approve and send</span><span class="m-btn m-btn--out">Edit</span></div></div>''', "recap")
 
 
 def opportunity():
     return _card(f'''<div class="m-card" style="display:grid;gap:.8em"><div class="m-mini-h">Suggested update<small>Harbourline renewal</small></div>
-<div class="m-field" data-mock-row><span>Close date</span><s>Mar 31</s><b>Apr 30</b></div>
-<div class="m-field" data-mock-row><span>Next step</span><s>Send quote</s><b>Pricing call</b></div>
-<p class="m-evid">“Our budget review moved to April.” Ana Ruiz, call on Tuesday</p>
-<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet">{micon("check")}Approve</span><span class="m-btn m-btn--out">Dismiss</span></div></div>''')
+<div class="m-field" data-a="row"><span>Close date</span><s data-a="old">Mar 31</s><b data-a="new">Apr 30</b></div>
+<div class="m-field" data-a="row"><span>Next step</span><s data-a="old">Send quote</s><b data-a="new">Pricing call</b></div>
+<p class="m-evid" data-a="quote"><span data-a="type">“Our budget review moved to April.” Ana Ruiz, call on Tuesday</span></p>
+<div style="display:flex;gap:.5em"><span class="m-btn m-btn--violet" data-a="btn" data-done="Approved">Approve</span><span class="m-btn m-btn--out">Dismiss</span></div></div>''', "opp")
 
 
 def approvals():
     return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Discount 12% · Harbourline<small>Needs approval</small></div>
-<div class="m-chain"><div class="m-chain__step" data-mock-row><span class="m-av m-av--3">MC</span>Maya Chen · Requested<span class="m-pill m-pill--ok">Sent</span></div>
-<div class="m-chain__step" data-mock-row><span class="m-av m-av--2">RD</span>Regional director<span class="m-pill m-pill--warn">Waiting</span></div>
-<div class="m-chain__step" data-mock-row><span class="m-av m-av--4">FN</span>Finance<span class="m-pill">Next</span></div></div></div>''')
+<div class="m-chain"><div class="m-chain__step" data-a="row"><span class="m-av m-av--3">MC</span>Maya Chen · Requested<span class="m-pill m-pill--ok">Sent</span></div>
+<div class="m-chain__step" data-a="row"><span class="m-av m-av--2">RD</span>Regional director<span class="m-pill m-pill--warn" data-a="wait">Waiting</span></div>
+<div class="m-chain__step" data-a="row"><span class="m-av m-av--4">FN</span>Finance<span class="m-pill" data-a="next">Next</span></div></div></div>''', "approve")
 
 
 def service():
@@ -178,7 +180,7 @@ def service():
     bars = "".join(f'<span class="{"is-miss" if v < 40 else ""}" style="height:{v}%" data-grow></span>' for v in vals)
     return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Service quality · Harbourline<small>From ServiceNow · 90 days</small></div>
 <div class="m-bars">{bars}</div><div class="m-legend"><span>SLA met on 10 of 12 weeks</span><span>2 escalations</span></div>
-<div style="display:flex;gap:.4em;flex-wrap:wrap"><span class="m-pill m-pill--crit">{micon("alert")}2 open P1 cases</span><span class="m-pill m-pill--ok">{micon("check")}Response time on target</span></div></div>''')
+<div style="display:flex;gap:.4em;flex-wrap:wrap"><span class="m-pill m-pill--crit" data-a="pill">{micon("alert")}2 open P1 cases</span><span class="m-pill m-pill--ok" data-a="pill">{micon("check")}Response time on target</span></div></div>''', "service")
 
 
 # ---------------------------------------------------------------- home knowledge graph cards

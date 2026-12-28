@@ -168,28 +168,20 @@ def hero(eyebrow, h1, intro, ctas=None, visual=None, crumbs=None, note=None, hom
 </div></div></section>'''
 
 
-def _pause():
-    return (f'<div class="stage__controls"><button class="icon-btn lg" type="button" data-pause aria-label="Pause animation">'
-            f'{icon("pause")}</button></div>')
-
-
 def mascot_stage(say_meta, say_text):
     """Scout, the 3D mascot, saying one line from the Daily Brief."""
-    return f'''<div class="stage" data-mascot>
+    return f'''<div class="stage stage--hero" data-mascot>
 <div class="stage__floor" aria-hidden="true"></div>
-<div class="stage__art" role="img" aria-label="Scout, the mascot: a friendly violet assistant bot">{mascot_svg("hero", cls="stage__poster")}</div>
-<div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div><p>{say_text}</p></div>
+<div class="stage__art" role="img" aria-label="Scout, the mascot, gathering context from glass cards for email, calendar, CRM, calls and service tickets">{mascot_svg("hero", cls="stage__poster")}</div>
+<div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div><p><span class="sr-only">{say_text}</span><span data-say-text aria-hidden="true">{say_text}</span></p></div>
 <button class="stage__hit" type="button" aria-label="Wave hello to Scout" data-wave></button>
-{_pause()}
 </div>'''
 
 
-def graph_stage(labels):
-    chips = "".join(f'<span class="chip-label lg" data-node="{k}">{icon(ic)}{lab}</span>' for k, (lab, ic) in enumerate(labels))
-    return f'''<div class="stage" data-graph>
-<div class="stage__art" role="img" aria-label="A 3D knowledge graph linking people, accounts and deals, conversations, commitments, rules and approvals, and content">
-{graph_poster()}<div class="stage__labels" aria-hidden="true">{chips}</div></div>
-{_pause()}
+def graph_stage(labels=None):
+    return f'''<div class="stage stage--hero" data-graph>
+<div class="stage__art" role="img" aria-label="A 3D Enterprise Knowledge Graph: a Harbourline renewal deal at the centre, linked to a person, an account, an email, a call, a commitment and content. A question travels from the deal to the playbook rule and on to the approver.">
+{graph_poster()}</div>
 </div>'''
 
 
@@ -206,7 +198,7 @@ def graph_poster():
 # ---------------------------------------------------------------- assemble: scattered context becomes one brief
 def assemble(window_html, label, frags, caption):
     fr = "".join(
-        f'<div class="frag lg" aria-hidden="true" data-frag><div class="frag__src">{icon(ic)}<span class="label">{src}</span></div><p>{txt}</p></div>'
+        f'<div class="frag lg-thick" aria-hidden="true" data-frag><span class="label eyebrow">{src}</span><p>{txt}</p></div>'
         for src, ic, txt in frags)
     return f'''<section class="assemble" aria-label="How Scout assembles a brief" data-assemble><div class="container">
 <div class="assemble__stage">{fr}<div class="assemble__window" data-assemble-window>{figure(window_html, label)}</div></div>
@@ -220,8 +212,7 @@ def cards(items, cols=3, icons=None, role=False, visuals=None):
         h3, text = it[0], it[1]
         link = it[2] if len(it) > 2 else None
         cls = "card lg" + (" card--link" if link else "") + (" card--role" if role else "")
-        ic = icon(icons[k]) if icons and icons[k] else ""
-        top = f'<div class="card__top"><span class="label">{k + 1:02d}</span>{ic}</div>'
+        top = f'<div class="card__top"><span class="label">{k + 1:02d}</span></div>'
         vis = f'<div class="card__visual shot">{visuals[k]}</div>' if visuals and visuals[k] else ""
         if vis:
             top = ""
@@ -253,7 +244,7 @@ def table(caption, headers, rows, row_header=True, scout_col=None, note=None, ch
             cells += f'<th scope="row"{c}>{v}</th>' if (k == 0 and row_header) else f"<td{c}>{v}</td>"
         body += f"<tr>{cells}</tr>"
     n = f'<p class="table-note">{note}</p>' if note else ""
-    return (f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade">'
+    return (f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
             f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{n}')
 
 
@@ -314,29 +305,68 @@ def metrics(caption, items, link=None):
 
 
 # ---------------------------------------------------------------- knowledge graph story (home)
+def _kg_node(id_, typ, text, x, y, cls="", w=None):
+    w = w or max(len(text), len(typ)) * 7.1 + 30
+    return (f'<g class="kgn {cls}" data-node="{id_}" transform="translate({x} {y})"><rect width="{w:.0f}" height="46" rx="13"/>'
+            f'<text class="kgn-t" x="14" y="18">{typ}</text><text class="kgn-v" x="14" y="35">{text}</text></g>'), (x, y, w)
+
+
 def kg_story(items, link):
+    """Home: how the graph works. 1 entities and relationships form, 2 a question walks the graph to an answer, 3 it all sits in your cloud."""
+    N = {}
+    out_nodes = []
+    def node(id_, typ, text, x, y, cls=""):
+        html, box = _kg_node(id_, typ, text, x, y, cls); N[id_] = box; out_nodes.append(html)
+    node("maya", "PERSON · YOU", "Maya Chen", 24, 70, "kgn--s1")
+    node("ana", "PERSON", "Ana Ruiz", 392, 66, "kgn--s1")
+    node("acct", "ACCOUNT", "Harbourline", 372, 166, "kgn--s1")
+    node("promise", "COMMITMENT", "Options by Monday", 14, 178, "kgn--s1")
+    node("email", "EMAIL", "Renewal pricing?", 22, 274, "kgn--s1")
+    node("call", "CALL", "Budget moves to April", 336, 296, "kgn--s1")
+    node("rule", "PLAYBOOK RULE", "Over 10% needs a director", 24, 404, "kgn--s2")
+    node("appr", "APPROVER", "Regional director", 372, 404, "kgn--s2")
+    deal = (265, 236)  # centre of the deal node
+
+    def c(id_):
+        x, y, w = N[id_]; return x + w / 2, y + 23
+
+    def edge(a, b, label, cls="", bend=0.0):
+        (x1, y1), (x2, y2) = (c(a) if a != "deal" else deal), (c(b) if b != "deal" else deal)
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        cx, cy = mx + (y2 - y1) * bend, my - (x2 - x1) * bend
+        d = f"M{x1:.0f} {y1:.0f} Q{cx:.0f} {cy:.0f} {x2:.0f} {y2:.0f}"
+        lx, ly = (mx + cx) / 2, (my + cy) / 2
+        return (f'<g class="kge {cls}"><path class="kge-p" d="{d}" pathLength="1"/><path class="kge-pulse" d="{d}" pathLength="1"/>'
+                f'<g class="kge-l" transform="translate({lx:.0f} {ly:.0f})"><rect x="{-len(label) * 3.3 - 8:.0f}" y="-10" width="{len(label) * 6.6 + 16:.0f}" height="20" rx="10"/>'
+                f'<text text-anchor="middle" y="4">{label}</text></g></g>')
+
+    edges = "".join([
+        edge("maya", "deal", "owns", "kge--s1", 0.12),
+        edge("ana", "acct", "works at", "kge--s1", -0.25),
+        edge("acct", "deal", "has deal", "kge--s1", 0.1),
+        edge("promise", "deal", "for", "kge--s1", -0.08),
+        edge("email", "deal", "mentions", "kge--s1", 0.1),
+        edge("call", "deal", "changes timing", "kge--s1", -0.1),
+        edge("deal", "rule", "governed by", "kge--s2 kge--path", -0.12),
+        edge("rule", "appr", "approved by", "kge--s2 kge--path", -0.12),
+    ])
+    core = f'<g class="kgn-core" transform="translate({deal[0]} {deal[1]})"><circle r="44"/><circle class="kgn-ring" r="54"/><text class="kgn-t" y="-6" text-anchor="middle">DEAL</text><text y="13" text-anchor="middle">Renewal</text></g>'
+    ask = ('<g class="kgq kgq--ask" transform="translate(181 14)"><rect width="168" height="34" rx="17"/>'
+           '<text x="84" y="22" text-anchor="middle">Can I offer 12% off?</text></g>')
+    answer = ('<g class="kgq kgq--answer" transform="translate(262 472)"><rect width="266" height="34" rx="17"/>'
+              '<text x="133" y="22" text-anchor="middle">Needs director approval · request ready</text></g>')
+    wall = ('<g class="kgw"><rect class="kgw-r" x="2" y="2" width="526" height="520" rx="30" pathLength="1"/>'
+            '<g class="kgw-tag" transform="translate(18 474)"><rect width="196" height="30" rx="15"/><text x="98" y="20" text-anchor="middle">Your cloud · owned by you</text></g></g>')
+    svg = f'<svg viewBox="-6 -6 542 536" aria-hidden="true">{wall}{edges}{core}{"".join(out_nodes)}{ask}{answer}</svg>'
     lis = "".join(
         f'<li class="kg__item" data-kg-step="{k + 1}"><span class="label">{k + 1:02d}</span><h3>{h}</h3><p>{t}</p></li>'
         for k, (h, t) in enumerate(items))
-    nodes = [("PERSON", "Ana Ruiz", 16, 24), ("ACCOUNT", "Harbourline", 284, 24), ("EMAIL", "Renewal pricing?", 8, 250),
-             ("CALL", "Budget moves to April", 280, 262), ("COMMITMENT", "Options by Monday", 150, 330)]
-    CX, CY = 220, 236
-    edges, ng = "", ""
-    for k, lab, x, y in nodes:
-        cx, cy = x + 72, y + 24
-        edges += f'<path class="kgv-edge" d="M{CX} {CY} Q{(cx + CX) / 2:.0f} {cy:.0f} {cx} {cy}"/>'
-        ng += (f'<g class="kgv-node"><rect x="{x}" y="{y}" width="146" height="48" rx="14"/>'
-               f'<text class="kgv-k" x="{x + 14}" y="{y + 19}">{k}</text><text x="{x + 14}" y="{y + 36}">{lab}</text></g>')
-    rule = (f'<path class="kgv-edge kgv-edge--rule" d="M{CX} {CY - 34} L{CX} 166"/>'
-            '<g class="kgv-rule"><rect x="128" y="112" width="184" height="54" rx="14"/><text class="kgv-k" x="144" y="134">PLAYBOOK RULE</text>'
-            '<text x="144" y="153">Over 10% needs a director</text></g>')
-    wall = ('<rect class="kgv-wall" x="0" y="0" width="440" height="400" rx="28"/>'
-            '<g class="kgv-wall-tag"><rect x="306" y="385" width="120" height="30" rx="15"/><text x="366" y="405" text-anchor="middle">Your cloud</text></g>')
-    core = f'<g class="kgv-core"><circle cx="{CX}" cy="{CY}" r="34"/><text x="{CX}" y="{CY + 5}" text-anchor="middle">Deal</text></g>'
-    svg = f'<svg viewBox="-8 -8 456 432" aria-hidden="true">{wall}{edges}{rule}{ng}{core}</svg>'
+    alt = ("Illustrative example of the Enterprise Knowledge Graph: a renewal deal connected to its owner Maya Chen, the contact Ana Ruiz, "
+           "the account Harbourline, an email, a call and a commitment. Asked whether 12% off is allowed, the graph follows the playbook rule "
+           "to the regional director and prepares the request. Everything sits inside your cloud.")
     return f'''<div class="kg"><div><ol class="kg__list" role="list">{lis}</ol>
-<div style="margin-top:var(--s-5)">{link_arrow(*link)}</div></div>
-<div class="kg__viz lg" data-kg-viz data-state="3" role="img" aria-label="Illustrative example: a deal connected to a contact, an account, an email, a call and a commitment, with a playbook rule applied and everything kept inside your cloud">{svg}</div></div>'''
+<div class="kg__link">{link_arrow(*link)}</div></div>
+<div class="kg__viz lg" data-kg-viz data-state="3" role="img" aria-label="{alt}">{svg}</div></div>'''
 
 
 def define(term, body_html):
@@ -347,17 +377,29 @@ def define(term, body_html):
 def statement(h2, text, steps=None, side=""):
     s = ""
     if steps:
-        lis = "".join(f'<li class="lg" data-pop><span class="tick" aria-hidden="true">{icon(ic)}</span><span>{t}</span></li>' for t, ic in steps)
+        lis = "".join(f'<li class="lg-thick" data-pop><span class="tick" aria-hidden="true">{k + 1:02d}</span><span>{t}</span></li>' for k, (t, ic) in enumerate(steps))
         s = f'<ol class="steps-mini" role="list" aria-hidden="true">{lis}</ol>'
     return (f'<div class="statement lg" data-reveal="scale"><span class="pool" style="width:60%;height:90%;right:-10%;top:5%" aria-hidden="true"></span>'
             f'<div><h2 class="t-title-1" data-reveal="words">{h2}</h2><p class="t-body-lg" data-reveal="fade">{text}</p></div><div>{s}{side}</div></div>')
 
 
+LAYER_CONTENT = [
+    ["Harbourline renewal", "Email from Ana", "Options by Monday"],
+    ["Discounts over 10% need a director", "Multi-year renewals up to 8%"],
+    ["No sends without approval", "Runs in your cloud"],
+]
+
+
 def layers(items):
-    panes = "".join(f'<div class="stackviz__pane lg" data-pane="{k}"><span>{h}</span></div>' for k, (h, _) in enumerate(items))
-    lis = "".join(f'<li class="lg" data-reveal="card" data-layer="{k}"><span class="layer__n" aria-hidden="true">{k + 1:02d}</span><div><h3>{h}</h3><p>{t}</p></div></li>'
+    """Nested planes: company guardrails hold the team playbook, which holds each seller's own work."""
+    panes = ""
+    for k in reversed(range(len(items))):
+        h = items[k][0]
+        chips = "".join(f'<span>{c}</span>' for c in LAYER_CONTENT[k])
+        panes += f'<div class="sv-pane sv-pane--{k}" data-pane="{k}"><b>{h}</b><div class="sv-chips">{chips}</div></div>'
+    lis = "".join(f'<li class="lg" data-reveal="card" data-layer="{k}" tabindex="-1"><span class="layer__n" aria-hidden="true">{k + 1:02d}</span><div><h3>{h}</h3><p>{t}</p></div></li>'
                   for k, (h, t) in enumerate(items))
-    return f'<div class="layers"><div class="stackviz" aria-hidden="true" data-stackviz>{panes}</div><ol class="layer-list" role="list">{lis}</ol></div>'
+    return f'<div class="layers"><div class="stackviz" aria-hidden="true" data-stackviz><div class="sv-stack">{panes}</div></div><ol class="layer-list" role="list">{lis}</ol></div>'
 
 
 def faq(items):
@@ -365,26 +407,33 @@ def faq(items):
     return f'<div class="faq">{out}</div>'
 
 
+CTA_STEPS = [("We reply", "Within one business day."), ("A working session", "See Scout on a sales day like yours."),
+             ("A pilot", "One team, a baseline and agreed measures.")]
+
+
 def cta(h2, ctas):
+    steps = "".join(f'<li class="lg-thick" data-pop><span class="cta__n" aria-hidden="true">{k + 1:02d}</span><div><b>{t}</b><span>{d}</span></div></li>'
+                    for k, (t, d) in enumerate(CTA_STEPS))
     return f'''<section class="cta" data-cta><div class="container"><div class="cta__slab lg">
 <span class="pool" aria-hidden="true"></span>
-<div class="cta__mascot" aria-hidden="true" data-cta-mascot>{mascot_svg("cta")}</div>
-<h2 class="t-title-1" data-reveal="words">{h2}</h2>{actions(ctas, center=True, lg=True)}</div></div></section>'''
+<div class="cta__copy"><div class="cta__mascot" aria-hidden="true" data-cta-mascot>{mascot_svg("cta")}</div><p class="label eyebrow">Next step</p><h2 class="t-title-1" data-reveal="words">{h2}</h2>{actions(ctas, lg=True)}</div>
+<div class="cta__side"><p class="label">What happens next</p><ol class="cta__steps" role="list">{steps}</ol></div>
+</div></div></section>'''
 
 
 def figure(mock_html, label, cls="", attrs=""):
-    cap = '<figcaption>Illustrative example with fictional data</figcaption>'
-    return f'<figure class="shot {cls}"{attrs}><div role="img" aria-label="{label}">{mock_html}</div>{cap}</figure>'
+    return f'<figure class="shot {cls}"{attrs}><div role="img" aria-label="{label}">{mock_html}</div></figure>'
 
 
 def cloud_viz():
     """Your cloud boundary: data stays at source, Scout and the model service run inside, a person approves."""
+    n = iter(range(1, 4))
     def node(t, sub, ic, mod=""):
-        return f'<div class="cv-node lg{mod}" data-pop>{icon(ic)}<div><b>{t}</b><span>{sub}</span></div></div>'
+        return f'<div class="cv-node lg-thick{mod}" data-pop><span class="cv-n">{next(n):02d}</span><div><b>{t}</b><span>{sub}</span></div></div>'
     arrow = f'<span class="cv-arrow" aria-hidden="true">{icon("arrow")}</span>'
     return f'''<div class="cloudviz" role="img" aria-label="Illustration: your systems, Scout and the model service all sit inside your cloud, and your user reviews and approves">
-<div class="cv-wall"><span class="cv-tag">{icon("cloud")}Your cloud · AWS, Google Cloud or Azure</span>
+<div class="cv-wall"><span class="cv-tag">Your cloud · AWS, Google Cloud or Azure</span>
 {node("Your systems", "CRM, email, calls, content", "database")}{arrow}
 {node("Scout", "Gathers context with the user's permissions", "graph", " cv-node--scout")}{arrow}
 {node("Model service", "Bedrock, Vertex AI or Foundry", "cpu")}</div>
-<div class="cv-user lg" data-pop><span class="tick">{icon("check")}</span>Your user reviews and approves</div></div>'''
+<div class="cv-user lg-thick" data-pop><span class="tick">{icon("check")}</span>Your user reviews and approves</div></div>'''

@@ -14,7 +14,7 @@ t.click();r.push('open:'+!m().hidden);
 t.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));r.push('firstItem:'+document.activeElement.textContent);
 document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));r.push('escClosed:'+m().hidden+' focusBack:'+(document.activeElement===t));
 t.click();document.body.click();r.push('outsideClosed:'+m().hidden);
-const small=[...document.querySelectorAll('a,button,input,select,summary')].filter(e=>e.offsetParent&&!e.closest('.prose,.hero__intro,.section-head p,.table-note,.faq__a,.m'))
+const small=[...document.querySelectorAll('a,button,input,select,summary')].filter(e=>e.offsetParent&&!e.closest('.prose,.define__body,.hero__intro,.section-head p,.table-note,.faq__a,.m'))
  .map(e=>{const b=e.getBoundingClientRect();return [Math.round(b.height),Math.round(b.width),e.textContent.trim().slice(0,30)]}).filter(([h,w])=>h<44||w<44);
 r.push('targets<44:'+JSON.stringify(small));
 r.push('h1s:'+document.querySelectorAll('h1').length+' title:'+document.title);return r.join('\n')})()"""),

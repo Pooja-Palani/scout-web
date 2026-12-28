@@ -70,7 +70,7 @@ def header(path):
 <div class="nav-cta"><a class="btn btn--primary" href="/book-a-demo/">Book a demo</a>
 <button class="btn btn--secondary btn--icon nav-toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-sheet-toggle>{icon("menu")}</button></div>
 </nav>
-<div class="sheet lg-thick" id="sheet" hidden><nav aria-label="Main, mobile">{sheet}<a class="btn btn--primary btn--lg" href="/book-a-demo/">Book a demo</a></nav></div>
+<div class="sheet lg-thick" id="sheet" hidden data-lenis-prevent><nav aria-label="Main, mobile">{sheet}<a class="btn btn--primary btn--lg" href="/book-a-demo/">Book a demo</a></nav></div>
 </header>'''
 
 
@@ -135,7 +135,7 @@ def render(p):
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>{HEAD_SCRIPT}</script>
-<link rel="preload" href="/assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/scout.css">
 <link rel="stylesheet" href="/assets/css/mock.css">
@@ -144,6 +144,7 @@ def render(p):
 <script defer src="/assets/vendor/gsap.min.js"></script>
 <script defer src="/assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="/assets/vendor/SplitText.min.js"></script>
+<script defer src="/assets/vendor/lenis.min.js"></script>
 <script defer src="/assets/js/motion.js"></script>
 <script type="module" src="/assets/js/main.js"></script>
 {ld_html}

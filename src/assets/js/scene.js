@@ -1,8 +1,8 @@
 // Scout 3D scenes (three.js).
-// - mascot: Scout, a glossy violet scout bot whose eyes follow the pointer, linked to the systems it reads.
-// - graph: the Enterprise Knowledge Graph as six connected clusters.
-// Rules (ui.md 10, 12): loaded after the page is interactive, static SVG poster first, pause control,
-// stops when off screen or the tab is hidden, single still frame under reduced motion, no WebGL means poster only.
+// - mascot: Scout surrounded by liquid-glass source cards (email, calendar, CRM, call, service) that feed it context.
+// - graph: the Enterprise Knowledge Graph as typed glass entity cards joined by light, with a question walking the graph.
+// Motion rules (ui.md 10.1): loaded after the page is interactive, SVG poster first, no pause button needed because
+// motion only runs while the visitor interacts and settles within 5 s (WCAG 2.2.2). Reduced motion renders one still frame.
 import * as THREE from 'three';
 import { RoomEnvironment } from '/assets/vendor/RoomEnvironment.js';
 
@@ -10,11 +10,13 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { violet: 0x7629F7, violetLight: 0xA97BFF, lilac: 0xD9C6FF, glow: 0xF1E9FF, ink: 0x090521 };
 const clamp = THREE.MathUtils.clamp;
 const damp = THREE.MathUtils.damp;
+const SETTLE_MS = 4500;
 
 function webgl() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
 
+/* ------------------------------------------------------------------ shared helpers */
 let glowTex;
 function glowTexture() {
   if (glowTex) return glowTex;
@@ -30,6 +32,55 @@ function glow(color, size, opacity = 1, additive = false) {
   s.scale.setScalar(size); return s;
 }
 
+const glassMat = () => new THREE.MeshPhysicalMaterial({
+  color: 0xFFFFFF, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+  iridescence: 0.55, iridescenceIOR: 1.3, sheen: 0.6, sheenColor: new THREE.Color(C.lilac),
+  transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.4,
+});
+
+/** A liquid-glass card in 3D with two lines of text: a mono type label and a value. */
+function glassCard({ type, text, w = 1.9, h = 0.7, solid = false }) {
+  const g = new THREE.Group();
+  const mat = solid
+    ? new THREE.MeshPhysicalMaterial({ color: 0x5A14D6, emissive: 0x3A0C9A, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 })
+    : glassMat();
+  const r = Math.min(h, w) * 0.3;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2 + r, -h / 2); shape.lineTo(w / 2 - r, -h / 2); shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  shape.lineTo(w / 2, h / 2 - r); shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); shape.lineTo(-w / 2 + r, h / 2);
+  shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); shape.lineTo(-w / 2, -h / 2 + r); shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 6, curveSegments: 20 });
+  geo.translate(0, 0, -0.02);
+  const box = new THREE.Mesh(geo, mat);
+  box.renderOrder = 2; g.add(box);
+
+  const px = 256; // texture pixels per world unit
+  const c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px);
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const draw = () => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pad = 0.16 * px;
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `500 ${Math.round(0.105 * px)}px "Geist Mono", ui-monospace, monospace`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(0.012 * px)}px`;
+    ctx.fillStyle = solid ? 'rgba(255,255,255,.82)' : '#6A1FE0';
+    ctx.fillText(type.toUpperCase(), pad, c.height * 0.42);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.font = `600 ${Math.round(0.155 * px)}px "Geist", system-ui, sans-serif`;
+    ctx.fillStyle = solid ? '#FFFFFF' : '#14121F';
+    let t = text; while (ctx.measureText(t).width > c.width - pad * 2 && t.length > 4) t = t.slice(0, -2) + '…';
+    ctx.fillText(t, pad, c.height * 0.74);
+    tex.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.ready.then(draw);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  label.position.z = 0.062; label.renderOrder = 3; g.add(label);
+  g.userData = { box, label, mat, w, h };
+  return g;
+}
+
 /* ------------------------------------------------------------------ mount */
 export function mount(host) {
   if (!webgl()) { host.dataset.static = ''; return; }
@@ -40,9 +91,8 @@ export function mount(host) {
   art.prepend(canvas);
 
   let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch { canvas.remove(); host.dataset.static = ''; return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch { canvas.remove(); host.dataset.static = ''; return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -53,62 +103,60 @@ export function mount(host) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  const app = kind === 'mascot' ? buildMascot(scene, camera) : buildGraph(scene, camera);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  const app = kind === 'mascot' ? buildMascot(scene) : buildGraph(scene);
 
-  const labels = [...host.querySelectorAll('[data-node]')];
   const size = { w: 1, h: 1 };
   const resize = () => {
     const r = art.getBoundingClientRect();
     size.w = Math.max(1, r.width); size.h = Math.max(1, r.height);
     renderer.setSize(size.w, size.h, false);
     camera.aspect = size.w / size.h;
-    app.fit?.(camera, size);
+    app.fit(camera, size);
     camera.updateProjectionMatrix();
-    if (!running || REDUCE) frame(0);
+    frame(0);
   };
 
+  // Motion runs while the visitor interacts, then settles (WCAG 2.2.2 without a pause button).
+  let awakeUntil = REDUCE ? 0 : performance.now() + SETTLE_MS;
+  let energy = REDUCE ? 0 : 1;
+  const wake = (ms = SETTLE_MS) => { if (REDUCE) return; awakeUntil = Math.max(awakeUntil, performance.now() + ms); start(); };
+
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const zone = host.closest('section') || host;
   if (!REDUCE) {
-    addEventListener('pointermove', (e) => {
+    zone.addEventListener('pointermove', (e) => {
       const r = art.getBoundingClientRect();
       pointer.tx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * 0.75), -1, 1);
       pointer.ty = clamp((e.clientY - (r.top + r.height / 2)) / (r.height * 0.75), -1, 1);
+      wake();
     }, { passive: true });
+    addEventListener('scroll', () => { if (visible) wake(2500); }, { passive: true });
   }
 
-  const v = new THREE.Vector3();
   const timer = new THREE.Timer();
   let t = 0;
   function frame(dt) {
-    t += dt;
+    const awake = performance.now() < awakeUntil;
+    energy = damp(energy, awake ? 1 : 0, 2.2, dt);
+    t += dt * (0.25 + energy * 0.75);
     pointer.x = damp(pointer.x, pointer.tx, 4, dt);
     pointer.y = damp(pointer.y, pointer.ty, 4, dt);
     const r = host.getBoundingClientRect();
-    const scroll = clamp(-r.top / Math.max(1, r.height), 0, 1);
-    app.update(t, dt, pointer, scroll);
+    const scroll = clamp(-r.top / Math.max(1, r.height * 0.9), 0, 1);
+    app.update(t, dt, pointer, scroll, energy);
     renderer.render(scene, camera);
-    for (let i = 0; i < labels.length; i++) {
-      const info = app.label(i, v);
-      if (!info) continue;
-      v.project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.w;
-      const y = (-v.y * 0.5 + 0.5) * size.h;
-      labels[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -140%) scale(${info.scale.toFixed(3)})`;
-      labels[i].style.opacity = info.opacity.toFixed(3);
-      labels[i].style.zIndex = info.front ? 2 : 0;
-    }
   }
 
-  let running = !REDUCE, visible = true, raf = 0, burstUntil = 0;
-  const active = () => (running || performance.now() < burstUntil) && visible && !document.hidden;
+  let visible = true, raf = 0;
   const loop = () => {
     raf = 0;
-    if (!active()) return;
-    timer.update(); frame(Math.min(timer.getDelta(), 1 / 20));
-    raf = requestAnimationFrame(loop);
+    if (!visible || document.hidden) return;
+    timer.update();
+    frame(Math.min(timer.getDelta(), 1 / 20));
+    if (performance.now() < awakeUntil || energy > 0.01) raf = requestAnimationFrame(loop);
   };
-  const start = () => { if (!raf && active()) { timer.update(); raf = requestAnimationFrame(loop); } };
+  const start = () => { if (!raf && visible && !document.hidden) { timer.update(); raf = requestAnimationFrame(loop); } };
 
   new ResizeObserver(resize).observe(art);
   resize();
@@ -117,27 +165,26 @@ export function mount(host) {
   if (REDUCE) host.dataset.static = '';
   start();
 
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { rootMargin: '80px' }).observe(host);
-  document.addEventListener('visibilitychange', start);
-
-  const pause = host.querySelector('[data-pause]');
-  pause?.addEventListener('click', () => {
-    running = !running;
-    pause.setAttribute('aria-label', running ? 'Pause animation' : 'Play animation');
-    pause.querySelector('use').setAttribute('href', running ? '#i-pause' : '#i-play');
-    start();
-  });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(2500); }, { rootMargin: '80px' }).observe(host);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(2000); });
 
   host.querySelector('[data-wave]')?.addEventListener('click', () => {
     app.wave?.();
     if (REDUCE) { frame(0.6); setTimeout(() => frame(2), 1600); return; }
-    burstUntil = performance.now() + 1800;
-    start();
+    wake(2200);
   });
 }
 
-/* ------------------------------------------------------------------ Scout mascot */
-function buildMascot(scene, camera) {
+/* ------------------------------------------------------------------ Scout and the glass source cards */
+const SOURCES = [
+  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.35, 0.35, -0.4] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [2.3, 1.45, -0.6] },
+  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [1.95, 0.05, 0.5] },
+  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.05, -1.55, 0.7] },
+  { type: 'ServiceNow', text: '2 open P1 cases', pos: [1.75, -1.7, 0.2] },
+];
+
+function buildMascot(scene) {
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.1));
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 6); scene.add(key);
   const rimL = new THREE.PointLight(C.violetLight, 40, 14); rimL.position.set(-3.5, 1.8, -2.5); scene.add(rimL);
@@ -153,84 +200,81 @@ function buildMascot(scene, camera) {
   const lit = new THREE.MeshBasicMaterial({ color: C.glow, toneMapped: false });
 
   const root = new THREE.Group(); scene.add(root);
-  const bot = new THREE.Group(); root.add(bot);
+  const bot = new THREE.Group(); bot.scale.setScalar(0.92); root.add(bot);
   const head = new THREE.Group(); head.position.y = 0.55; bot.add(head);
-
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 72), shell);
-  headMesh.scale.set(1.18, 0.98, 1.02); head.add(headMesh);
-
-  const visor = new THREE.Mesh(new THREE.SphereGeometry(1, 80, 60), visorMat);
-  visor.scale.set(0.84, 0.56, 0.36); visor.position.set(0, -0.02, 0.72); head.add(visor);
-
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 72), shell); headMesh.scale.set(1.18, 0.98, 1.02); head.add(headMesh);
+  const visor = new THREE.Mesh(new THREE.SphereGeometry(1, 80, 60), visorMat); visor.scale.set(0.84, 0.56, 0.36); visor.position.set(0, -0.02, 0.72); head.add(visor);
   const face = new THREE.Group(); face.position.set(0, -0.02, 0); head.add(face);
   const eyes = [];
   for (const sx of [-1, 1]) {
     const eye = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.17, 8, 20), lit);
-    eye.add(m);
+    eye.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.17, 8, 20), lit));
     const g = glow(C.violetLight, 0.6, 0.35, true); g.position.z = -0.05; eye.add(g);
-    eye.position.set(sx * 0.3, 0.06, 1.05);
-    eye.rotation.y = sx * 0.28;
+    eye.position.set(sx * 0.3, 0.06, 1.05); eye.rotation.y = sx * 0.28;
     face.add(eye); eyes.push(eye);
   }
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 10, 40, Math.PI), lit);
   mouth.rotation.z = Math.PI; mouth.position.set(0, -0.2, 1.035); face.add(mouth);
-
   for (const sx of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 48), lilac);
-    ear.rotation.z = Math.PI / 2; ear.position.set(sx * 1.16, 0.02, 0); head.add(ear);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.028, 10, 40), lit);
-    ring.rotation.y = Math.PI / 2; ring.position.set(sx * 1.27, 0.02, 0); head.add(ring);
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 48), lilac); ear.rotation.z = Math.PI / 2; ear.position.set(sx * 1.16, 0.02, 0); head.add(ear);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.028, 10, 40), lit); ring.rotation.y = Math.PI / 2; ring.position.set(sx * 1.27, 0.02, 0); head.add(ring);
   }
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.46, 16), lilac);
-  stalk.position.y = 1.15; head.add(stalk);
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.46, 16), lilac); stalk.position.y = 1.15; head.add(stalk);
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 24), lit); tip.position.y = 1.43; head.add(tip);
   const tipGlow = glow(C.violetLight, 0.8, 0.55); tipGlow.position.y = 1.43; head.add(tipGlow);
-
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.68, 72, 56), shell);
-  body.scale.set(1, 1.04, 0.92); body.position.y = -1.0; bot.add(body);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.68, 72, 56), shell); body.scale.set(1, 1.04, 0.92); body.position.y = -1.0; bot.add(body);
   const badge = chevronBadge(); badge.position.set(0, -0.95, 0.64); bot.add(badge);
-
   const arms = [];
   for (const sx of [-1, 1]) {
     const pivot = new THREE.Group(); pivot.position.set(sx * 0.6, -0.72, 0);
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.36, 8, 20), shell);
-    arm.position.y = -0.26; pivot.add(arm);
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.36, 8, 20), shell); arm.position.y = -0.26; pivot.add(arm);
     pivot.rotation.z = sx * 0.45; bot.add(pivot); arms.push(pivot);
   }
 
-  let blinkAt = 1.5, blinkT = -1, wave = -1, happy = 0;
-  let headRy = 0, headRx = 0;
+  // Glass source cards with threads of light into Scout
+  const cards = SOURCES.map((s, i) => {
+    const card = glassCard({ type: s.type, text: s.text, w: 2.15, h: 0.68 });
+    card.userData.base = new THREE.Vector3(...s.pos);
+    card.userData.phase = i * 1.3;
+    root.add(card);
+    const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 24 }, () => new THREE.Vector3()));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.22 }));
+    root.add(line);
+    const pulse = glow(C.violet, 0.22, 0.9); root.add(pulse);
+    return { card, line, pulse, off: i / SOURCES.length };
+  });
+  const target = new THREE.Vector3(0, 0.45, 0.3);
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), target);
+
+  let blinkAt = 1.5, blinkT = -1, wave = -1, happy = 0, headRy = 0, headRx = 0;
 
   return {
     fit(cam, size) {
       const portrait = size.h > size.w * 1.05;
-      cam.position.set(0, 0.2, portrait ? 11.5 : 10);
-      cam.lookAt(0, 0.05, 0);
+      cam.position.set(0, 0.15, portrait ? 13.5 : 11.2);
+      cam.lookAt(0, 0, 0);
     },
     wave() { wave = 0; happy = 1.6; },
-    update(t, dt, p, scroll) {
-      bot.position.y = Math.sin(t * 1.3) * 0.08;
-      bot.rotation.z = Math.sin(t * 0.8) * 0.025;
+    update(t, dt, p, scroll, energy) {
+      bot.position.y = Math.sin(t * 1.3) * 0.08 * energy;
+      bot.rotation.z = Math.sin(t * 0.8) * 0.025 * energy;
       headRy = damp(headRy, p.x * 0.55, 6, dt);
       headRx = damp(headRx, p.y * 0.3, 6, dt);
       head.rotation.set(headRx, headRy, -p.x * 0.05);
       bot.rotation.y = p.x * 0.18;
       face.position.x = p.x * 0.05; face.position.y = -0.02 - p.y * 0.03;
 
-      // blink
-      if (t > blinkAt && blinkT < 0) blinkT = 0;
+      if (energy > 0.5 && t > blinkAt && blinkT < 0) blinkT = 0;
       let eyeY = 1;
       if (blinkT >= 0) {
         blinkT += dt / 0.18;
         eyeY = 1 - Math.sin(Math.min(1, blinkT) * Math.PI) * 0.9;
-        if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.5 + Math.random() * 3; }
+        if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.5 + Math.random() * 2.5; }
       }
       if (happy > 0) { happy -= dt; eyeY = Math.min(eyeY, 0.38); }
       eyes.forEach((e) => (e.scale.y = eyeY));
       mouth.scale.setScalar(happy > 0 ? 1.45 : 1);
 
-      // wave the right arm
       let armR = -0.45;
       if (wave >= 0) {
         wave += dt;
@@ -239,17 +283,38 @@ function buildMascot(scene, camera) {
         if (wave > 1.6) wave = -1;
       }
       arms[1].rotation.z = armR;
-      arms[0].rotation.z = 0.45 + Math.sin(t * 1.3) * 0.05;
+      arms[0].rotation.z = 0.45 + Math.sin(t * 1.3) * 0.05 * energy;
+      tipGlow.scale.setScalar(0.8 + Math.sin(t * 3) * 0.12 * energy);
 
-      const pulse = 0.85 + Math.sin(t * 3) * 0.2;
-      tipGlow.scale.setScalar(0.9 * pulse);
+      // Cards drift, face the visitor a little, and are pulled into Scout as the hero scrolls away
+      const pull = THREE.MathUtils.smoothstep(scroll, 0.05, 0.85);
+      for (const c of cards) {
+        const { card, line, pulse } = c;
+        const b = card.userData.base, ph = card.userData.phase;
+        const bob = Math.sin(t * 0.9 + ph) * 0.07 * energy;
+        card.position.set(
+          THREE.MathUtils.lerp(b.x + p.x * 0.12 * b.z, target.x, pull),
+          THREE.MathUtils.lerp(b.y + bob - p.y * 0.08 * b.z, target.y, pull),
+          THREE.MathUtils.lerp(b.z, target.z, pull));
+        card.rotation.y = -b.x * 0.07 + p.x * 0.18 + Math.sin(t * 0.6 + ph) * 0.05 * energy;
+        card.rotation.x = p.y * 0.12 + Math.cos(t * 0.7 + ph) * 0.04 * energy;
+        card.scale.setScalar(1 - pull * 0.75);
+        const fade = 1 - pull;
+        card.userData.mat.opacity = 0.5 * fade;
+        card.userData.label.material.opacity = fade;
 
-      // scroll: Scout turns and lifts away as the hero leaves the screen
-      root.rotation.y = scroll * 0.9;
-      root.position.y = scroll * 1.1;
-      root.scale.setScalar(1 - scroll * 0.12);
+        // thread from the card to Scout's head
+        curve.v0.copy(card.position);
+        curve.v1.set(card.position.x * 0.45, card.position.y * 0.2 + 0.9, card.position.z + 0.6);
+        const pts = curve.getPoints(23);
+        line.geometry.setFromPoints(pts);
+        line.material.opacity = 0.22 * fade;
+        const f = (t * 0.32 + c.off) % 1;
+        curve.getPoint(f, pulse.position);
+        pulse.material.opacity = Math.sin(f * Math.PI) * 0.9 * fade * (0.35 + energy * 0.65);
+      }
+      root.position.y = scroll * 0.6;
     },
-    label() { return null; },
   };
 }
 
@@ -261,86 +326,82 @@ function chevronBadge() {
   g.globalAlpha = 0.6;
   g.beginPath(); g.moveTo(56, 146); g.lineTo(128, 196); g.lineTo(200, 146); g.stroke();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
-  return m;
+  return new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
 }
 
-/* ------------------------------------------------------------------ Knowledge graph */
-function buildGraph(scene, camera) {
+/* ------------------------------------------------------------------ Knowledge graph: typed entities joined by light */
+const ENTITIES = [
+  { id: 'deal', type: 'Deal', text: 'Harbourline renewal', pos: [0, 0.05, 0.3], solid: true, w: 2.2 },
+  { id: 'ana', type: 'Person', text: 'Ana Ruiz', pos: [-2.25, 1.95, -0.3] },
+  { id: 'acct', type: 'Account', text: 'Harbourline', pos: [0.05, 2.3, -0.5] },
+  { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.3, 1.7, 0] },
+  { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.4, -0.15, 0.1], w: 2.15 },
+  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.4, 0.05, 0.2] },
+  { id: 'content', type: 'Content', text: 'Renewal deck', pos: [-2.25, -2.0, -0.2] },
+  { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [-0.15, -1.95, 0.35], w: 2.1 },
+  { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.55, -1.2, 0] },
+];
+const RELATIONS = [['ana', 'acct'], ['acct', 'deal'], ['ana', 'deal'], ['email', 'deal'], ['call', 'deal'], ['promise', 'deal'],
+  ['content', 'deal'], ['email', 'ana'], ['deal', 'rule'], ['rule', 'appr']];
+const QUERY = ['deal', 'rule', 'appr'];
+
+function buildGraph(scene) {
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xC9B2FF, 1.2));
   const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(3, 4, 6); scene.add(key);
   const rim = new THREE.PointLight(C.violetLight, 30, 14); rim.position.set(-4, 2, -3); scene.add(rim);
 
   const root = new THREE.Group(); scene.add(root);
-  const rand = mulberry(7);
-  const hubMat = new THREE.MeshPhysicalMaterial({ color: 0x7B34F8, roughness: 0.2, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color(C.lilac), iridescence: 0.3 });
-  const leafMat = new THREE.MeshPhysicalMaterial({ color: 0xB99BFF, roughness: 0.2, clearcoat: 1 });
-  const coreMat = new THREE.MeshBasicMaterial({ color: C.glow, toneMapped: false });
+  const nodes = {};
+  ENTITIES.forEach((e, i) => {
+    const card = glassCard({ type: e.type, text: e.text, w: e.w || 1.95, h: 0.68, solid: e.solid });
+    card.position.set(...e.pos); card.userData.base = new THREE.Vector3(...e.pos); card.userData.phase = i * 0.9;
+    root.add(card); nodes[e.id] = card;
+  });
+  const halo = glow(C.violetLight, 3.4, 0.22); halo.position.copy(nodes.deal.position); halo.position.z -= 0.8; root.add(halo);
 
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 48, 32), hubMat); root.add(core);
-  const coreGlow = glow(C.violetLight, 2.4, 0.45); root.add(coreGlow);
-  const coreDot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), coreMat); coreDot.position.z = 0.27; core.add(coreDot);
-
-  const hubs = [], edges = [], leaves = [];
-  const H = 6;
-  for (let i = 0; i < H; i++) {
-    // Fibonacci-ish spread on a sphere, flattened for a wide frame
-    const y = 1 - (i / (H - 1)) * 2; const r = Math.sqrt(1 - y * y); const phi = i * 2.399963;
-    const pos = new THREE.Vector3(Math.cos(phi) * r * 2.5, y * 1.35, Math.sin(phi) * r * 1.8);
-    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 24), hubMat);
-    hub.position.copy(pos); root.add(hub); hubs.push(hub);
-    hub.add(glow(C.violetLight, 0.9, 0.35));
-    edges.push([new THREE.Vector3(), pos]);
-    for (let k = 0; k < 7; k++) {
-      const d = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize().multiplyScalar(0.45 + rand() * 0.45);
-      const lp = pos.clone().add(d);
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05 + rand() * 0.04, 16, 12), leafMat);
-      leaf.position.copy(lp); root.add(leaf); leaves.push({ m: leaf, base: lp.clone(), ph: rand() * 6.28 });
-      edges.push([pos, lp]);
-    }
-  }
-  for (let i = 0; i < H; i++) edges.push([hubs[i].position, hubs[(i + 1) % H].position]);
-  edges.push([hubs[0].position, hubs[3].position], [hubs[1].position, hubs[4].position]);
-
-  const lg = new THREE.BufferGeometry();
-  const arr = new Float32Array(edges.length * 6);
-  edges.forEach(([a, b], i) => { arr.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6); });
-  lg.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  root.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.32 })));
-
-  const pulses = [];
-  for (let i = 0; i < 14; i++) {
-    const s = glow(C.violet, 0.2, 0.8); root.add(s);
-    pulses.push({ s, e: edges[Math.floor(rand() * edges.length)], off: rand() });
-  }
-  const tmp = new THREE.Vector3();
-  let ry = 0, rx = 0;
+  // Relations as tubes of light; the query path is brighter
+  const tubes = RELATIONS.map(([a, b]) => {
+    const isQ = QUERY.includes(a) && QUERY.includes(b);
+    const mat = new THREE.MeshBasicMaterial({ color: isQ ? C.violet : C.violetLight, transparent: true, opacity: isQ ? 0.75 : 0.4, toneMapped: false, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.renderOrder = 1; root.add(mesh);
+    const pulse = glow(isQ ? C.violet : C.violetLight, isQ ? 0.34 : 0.22, 0.9); root.add(pulse);
+    return { a, b, mesh, pulse, isQ, curve: new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()), off: Math.random() };
+  });
+  const tmp = new THREE.Vector3(), pa = new THREE.Vector3(), pb = new THREE.Vector3();
+  // Point where the line from card n toward point o leaves the card's edge, so light joins cards instead of crossing them
+  const edge = (n, o, out) => {
+    const c = n.position, dx = o.x - c.x, dy = o.y - c.y;
+    const hw = n.userData.w / 2 + 0.05, hh = n.userData.h / 2 + 0.05;
+    const k = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity, 1);
+    return out.set(c.x + dx * k, c.y + dy * k, c.z);
+  };
+  let spin = 0, rebuild = 0;
 
   return {
-    fit(cam, size) { cam.position.set(0, 0, size.h > size.w * 1.05 ? 12.5 : 10); cam.lookAt(0, 0, 0); },
-    update(t, dt, p) {
-      ry = damp(ry, p.x * 0.5, 3, dt); rx = damp(rx, p.y * 0.25, 3, dt);
-      root.rotation.y = t * 0.12 + ry;
-      root.rotation.x = 0.15 + rx;
-      coreGlow.scale.setScalar(2.2 + Math.sin(t * 2) * 0.2);
-      for (const l of leaves) l.m.position.set(l.base.x, l.base.y + Math.sin(t * 1.2 + l.ph) * 0.04, l.base.z);
-      for (const q of pulses) {
-        const f = (t * 0.35 + q.off) % 1;
-        q.s.position.lerpVectors(q.e[0], q.e[1], f);
-        q.s.material.opacity = Math.sin(f * Math.PI) * 0.9;
-        if (f < 0.01) q.e = edges[Math.floor(Math.random() * edges.length)];
+    fit(cam, size) { cam.position.set(0, 0.1, size.h > size.w * 1.05 ? 14 : 11.6); cam.lookAt(0, 0, 0); },
+    update(t, dt, p, scroll, energy) {
+      spin += dt * 0.12 * energy;
+      root.rotation.y = Math.sin(spin) * 0.16 + p.x * 0.16;
+      root.rotation.x = p.y * 0.1;
+      for (const id in nodes) {
+        const n = nodes[id], b = n.userData.base, ph = n.userData.phase;
+        n.position.set(b.x, b.y + Math.sin(t * 0.9 + ph) * 0.06 * energy, b.z);
+        n.rotation.y = -root.rotation.y * 0.7;
+        n.rotation.x = -root.rotation.x * 0.7;
+      }
+      halo.scale.setScalar(3.2 + Math.sin(t * 2) * 0.15 * energy);
+      rebuild = (rebuild + 1) % 2;
+      for (const e of tubes) {
+        const A = edge(nodes[e.a], nodes[e.b].position, pa), B = edge(nodes[e.b], nodes[e.a].position, pb);
+        tmp.addVectors(A, B).multiplyScalar(0.5); tmp.z += 0.35;
+        e.curve.v0.copy(A); e.curve.v1.copy(tmp); e.curve.v2.copy(B);
+        if (rebuild === 0 || energy < 0.05) { e.mesh.geometry.dispose(); e.mesh.geometry = new THREE.TubeGeometry(e.curve, 24, e.isQ ? 0.022 : 0.012, 6, false); }
+        // Query path: the light walks deal → rule → approver, then everything else flows into the deal
+        const speed = e.isQ ? 0.45 : 0.28;
+        const f = (t * speed + e.off) % 1;
+        e.curve.getPoint(e.isQ ? f : 1 - f, e.pulse.position);
+        e.pulse.material.opacity = Math.sin(f * Math.PI) * (e.isQ ? 1 : 0.75) * (0.35 + energy * 0.65);
       }
     },
-    label(i, out) {
-      const h = hubs[i]; if (!h) return null;
-      h.getWorldPosition(out);
-      tmp.copy(out).applyMatrix4(camera.matrixWorldInverse);
-      const depth = clamp((tmp.z + camera.position.z + 2.5) / 5, 0, 1);
-      return { opacity: 0.4 + depth * 0.6, scale: 0.86 + depth * 0.14, front: depth > 0.5 };
-    },
   };
-}
-
-function mulberry(a) {
-  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }

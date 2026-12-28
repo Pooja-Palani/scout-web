@@ -20,7 +20,7 @@ Reference images (`ui-reference/`) and the Dribbble shot are inspiration for mot
 
 ## 1. Principles (Apple)
 
-- **Clarity.** One primary action per view. Text is legible at every size. Icons are plain and always paired with a label unless they are universally understood.
+- **Clarity.** One primary action per view. Text is legible at every size. Icons are functional, plain and paired with a label unless they are universally understood.
 - **Deference.** The interface steps back for the content. Chrome is quiet, content is the focus.
 - **Depth.** Layers show hierarchy: content at the bottom, controls and navigation floating above it in glass.
 - **Consistency.** Same control, same look, same behavior everywhere. Use system conventions (back, search, close, menu).
@@ -72,7 +72,7 @@ Rules:
 ### 2.2 Typography
 
 - Fonts (self-hosted from `src/assets/fonts`, SIL Open Font License):
-  - Display (`--font-display`): **Bricolage Grotesque**, weight 600, tight tracking. H1, H2, big numbers, feature taglines.
+  - Display (`--font-display`): **Funnel Display**, weight 600, tight tracking. H1, H2, big numbers, feature taglines.
   - Text and UI (`--font`): **Geist**, weights 400 to 600. Body, buttons, nav, tables, forms.
   - Labels and data (`--font-mono`): **Geist Mono**, weight 500, uppercase with 0.06em tracking. Eyebrows, table headers, metadata, step numbers.
 - Never use the system font or Inter as the visible face. Never add a fourth family.
@@ -258,7 +258,7 @@ Rules:
 
 ### 7.2 Cards
 
-- Cards are `.lg` glass, `--r-lg`, `24px` padding. Top row: a mono index (`01`) on the left and a 22px line icon on the right. No filled icon tiles.
+- Cards are `.lg` glass, `--r-lg`, `24px` padding. Top row: a mono index (`01`). No decorative icons and no filled icon tiles. Keep padding tight so cards never look empty.
 - Then the H3 (`1.25rem`, Geist 600) and text in `--ink-2`. One link at the bottom at most.
 - Role cards (`.card--role`) use the display font for the title.
 - An entire card is clickable only if it contains one link. Use a stretched pseudo-element on that link and `data-sheen` for the pointer light.
@@ -301,6 +301,7 @@ Rules:
 ### 7.7 Icons and images
 
 - Icons are SVG, `20px` or `24px`, `1.5px` stroke, rounded caps, `currentColor`. One icon family.
+- Icons are functional only (arrow, check, alert, plus, menu, close, chevron). No decorative icons on cards, steps, fragments, chips or diagrams. Use mono numbers (`01`, `02`) or type labels instead.
 - Decorative icons have `aria-hidden="true"`. Meaningful icons have a text label or `aria-label`.
 - Informative images and screenshots get alt text describing what they show. Complex product visuals get a caption and a text alternative for the data inside them. Decorative images use `alt=""`.
 - Product UI shown on marketing pages is built as HTML where it holds data, so text zooms and screen readers read it, or it is `aria-hidden` with an adjacent text description.
@@ -312,7 +313,7 @@ Rules:
 ### 8.1 Hero
 
 - Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
-- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot with a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: the 3D graph. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
+- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: typed 3D glass entity cards (person, account, deal, email, call, commitment, content, playbook rule, approver) joined by tubes of light, with a brighter deal → rule → approver path. Lines join card edges, never cross card faces. Security and AI leaders: the "Your cloud" boundary diagram (`cloud_viz`).
 - No notch, no dark panel, no dot grid.
 
 ### 8.2 Section head
@@ -324,16 +325,16 @@ Rules:
 Every claim that can be drawn is drawn. Current patterns:
 - **Assemble** (Home): source fragments (email, calendar, CRM, call, service, playbook) in glass float around the Daily Brief window and fly into it as you scroll.
 - **Metrics**: each result has its own drawing. 80% is a 200-dot grid with 160 lit, about 3 hours is a before and after bar with the hours returned, 30% is a rising line. The number text is always in the DOM.
-- **Knowledge graph story** (Home): three statements on the left, a diagram on the right that builds per statement (connections, then the playbook rule, then the "Your cloud" boundary).
+- **Knowledge graph story** (Home): three statements on the left, an SVG graph on the right that shows how the graph works, one step per statement. 1: typed entities appear with named relationships ("owns", "works at", "governed by") and pulses flow into the deal. 2: other nodes dim, a question appears ("Can I offer 12% off?"), a pulse walks deal → playbook rule → approver, and the answer pill appears. 3: a "Your cloud · owned by you" boundary draws around everything.
 - **Definition**: term on the left, the definition set large on the right.
 - **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
 - **Flow**: numbered glass steps on a track that fills as it enters.
-- **Layers**: three stacked glass panes in 3D beside the list. Hovering a row lights its pane.
+- **Layers**: three nested glass planes in 3D (guardrails contain playbook, which contains your work), each with content chips, beside the list. Planes light in turn as they enter, and hovering a row lights its plane.
 - Case-study numbers keep the "early results" label and the handoff's confirmation gate.
 
 ### 8.4 Closing call to action
 
-- One large `.lg` slab with a light pool, the static Scout mascot, the H2 and the buttons. Centered.
+- One large `.lg` slab with a light pool, in two columns on desktop. Left: the static Scout mascot, a "Next step" eyebrow, the H2 and the buttons. Right: a "What happens next" list of three numbered `.lg-thick` steps. Stacks under `900px`.
 
 ### 8.5 Product UI frames
 
@@ -377,7 +378,8 @@ Follows `motion-guide.md`, filtered through these rules.
 - Headline word reveal: put the full headline in `aria-label` on the heading, mark the split spans `aria-hidden="true"`, or use a visually hidden copy. Do not break words across elements for screen readers.
 - Count-up numbers: the final value sits in the DOM. Animation is on an `aria-hidden` copy.
 - Loops (glow pulse, background video): maximum `5s` of continuous motion, or provide a visible Pause control (WCAG 2.2.2). Pause when the tab is hidden.
-- No parallax, no scroll-jacking, no smooth-scroll library. Native scroll only.
+- Illustration scenes (Daily Brief, Meeting Prep, Inbox and the other mocks) play a scripted timeline under `5s` when they enter view, then rest. They replay only when they re-enter view.
+- Smooth scroll uses Lenis (vendored, driven by the GSAP ticker) only. No other smooth-scroll library, no parallax, no scroll-jacking. Lenis is off under reduced motion, stops while the mobile sheet is open, and anchor links still land below the nav.
 - No flashing more than three times per second.
 - `prefers-reduced-motion: reduce`: no reveal transforms, no loops, no count-ups, no sliding indicators. State changes become instant or a `150ms` opacity fade. Everything is visible at once.
 
@@ -399,7 +401,7 @@ Follows `motion-guide.md`, filtered through these rules.
 - A static SVG poster renders first and stays if WebGL is missing. The canvas fades in over it.
 - Load `scene.js` after the page is interactive (`requestIdleCallback`). It must never delay LCP.
 - The scene is wrapped in `role="img"` with an `aria-label`. Canvas and floating labels are `aria-hidden`.
-- The loop stops when the stage is off screen or the tab is hidden. Every 3D stage has an icon-only glass pause button (`44px`, no visible text) whose `aria-label` switches between "Pause animation" and "Play animation".
+- The loop stops when the stage is off screen or the tab is hidden. There is no pause button. To meet WCAG 2.2.2, 3D motion runs only while the visitor moves the pointer or scrolls, then settles to a still frame within `4.5s` (`SETTLE_MS` in `scene.js`).
 - Reduced motion: render one still frame, no pointer tracking, no loop. The wave interaction plays a single pose change.
 - Pixel ratio is capped at 2. Materials use `MeshPhysicalMaterial` with the violet palette only.
 
@@ -407,7 +409,7 @@ Follows `motion-guide.md`, filtered through these rules.
 
 - Product UI on marketing pages is HTML in `build/mocks.py`, styled by `src/assets/css/mock.css`, using the same tokens as the site.
 - Use fictional data only (Maya Chen, Harbourline Logistics, Northwind Freight). Never real names, emails or customer data.
-- Every illustration is labeled as an example: a visible caption ("Illustrative example with fictional data") under figures, or an "Illustrative" tag inside small cards. Invented numbers (discounts, SLA, dates) are allowed only with that label.
+- Illustrations have no visible caption (the owner removed "Illustrative example with fictional data"). Their `aria-label` still describes them as examples. Invented numbers (discounts, SLA, dates) stay inside illustrations and are never stated as results in page copy.
 - Supporting text around the written copy (hero buttons, pills, labels, step counters, form messages) may be added. The written copy in `Scout website copy.md` is never reworded, and `python3 tools/copycheck.py` must report 0 missing lines.
 - Each illustration sits in a `figure` with a `role="img"` wrapper and an `aria-label` that describes what it shows. Text inside is decorative and may be smaller than 12px at small widths. The minimum text size rule (2.2) applies to everything outside illustrations.
 - Inside illustrations, use `div` with `.h4`, `.h5`, `.h6` classes, not heading elements, so the page outline stays clean.
@@ -467,5 +469,5 @@ The signature is the light itself: violet aura behind Liquid Glass, with the spe
 | Signature | Aura plus Liquid Glass (section 12). No notch |
 | Dark hero | Off. All heroes are light |
 | Dark mode for marketing site | Not planned. Product UI has a dark mode |
-| Framework | Python static generator (`build/build.py`, no Node on this machine) with GSAP and three.js vendored in `src/assets/vendor`. Can move to Astro later without changing tokens or markup |
+| Framework | Python static generator (`build/build.py`, no Node on this machine) with GSAP, three.js and Lenis vendored in `src/assets/vendor`. Can move to Astro later without changing tokens or markup |
 | Accent | Violet `#7629F7` only. Text variant `--accent-text`, dark variant `--accent-on-dark` |

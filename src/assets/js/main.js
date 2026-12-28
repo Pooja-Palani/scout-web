@@ -56,6 +56,7 @@ function initSheet() {
     btn.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu');
     sheet.hidden = !open;
     outside.forEach((el) => el && (el.inert = open));
+    if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
     if (open) $('a', sheet)?.focus();
   };
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));

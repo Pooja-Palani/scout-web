@@ -110,7 +110,7 @@ def home():
 def feature(name, tag, text, visual, alt, ic):
     return f'''<article class="feature"><div class="feature__copy" data-reveal="card">
 <h3 class="label eyebrow">{name}</h3><p class="feature__tag">{tag}</p><p class="t-body-lg">{text}</p></div>
-<div data-reveal="mock">{figure(visual, "Screenshot: " + name + ". " + alt, attrs=' data-tilt')}</div></article>'''
+<div class="feature__viz" data-reveal="mock">{figure(visual, "Screenshot: " + name + ". " + alt, attrs=' data-tilt')}</div></article>'''
 
 
 def product():
@@ -227,7 +227,7 @@ def demo_tabs():
                  f'<span class="steps__n" aria-hidden="true">{k+1}</span><span>{name}<small>{feat}</small></span></button>')
         nxt = STEPS[(k + 1) % n][0]
         panels += f'''<div class="demo__panel lg" role="tabpanel" id="panel-{k+1}" aria-labelledby="step-{k+1}" tabindex="0"{hid}>
-<div class="demo__meta"><span class="pill">{icon(ic)}{feat}</span><span class="t-caption muted">Step {k+1} of {n}</span></div>
+<div class="demo__meta"><span class="pill">{feat}</span><span class="t-caption muted">Step {k+1} of {n}</span></div>
 <h3 class="t-title-2">{name}</h3><p class="demo__line" data-demo-line>{line}</p>
 <div class="chat"><div class="bubble bubble--user" data-demo-bubble><span class="bubble__who">Maya asks</span>{ask}</div>
 <div class="bubble bubble--scout" data-demo-bubble><span class="bubble__who">{logo(18)}Scout answers (illustrative)</span>{ans}</div></div>
