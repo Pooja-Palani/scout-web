@@ -590,7 +590,10 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
 /* ---------- 21. Demo ---------- */
 .demo { display: grid; gap: var(--s-5); }
 /* Scroll-driven steps (main.js adds .is-on on wide, tall screens): the card sticks while the page scrolls through the runway */
-.demo-runway.is-on > .demo { position: sticky; top: calc(var(--nav-h) + var(--s-5)); }
+.demo-runway.is-on > .demo { position: sticky; top: var(--demo-top, calc(var(--nav-h) + var(--s-5))); align-items: stretch; }
+/* One fixed card height for all six steps, so the card never jumps or re-centres when the text changes */
+.demo-runway.is-on .demo__panel { min-height: var(--demo-h); align-content: space-between; }
+.demo-runway.is-on .steps { align-self: start; }
 @media (min-width: 960px) { .demo { grid-template-columns: 300px 1fr; align-items: start; } }
 .steps { display: grid; gap: 4px; padding: 6px; border-radius: var(--r-xl); }
 .steps [role="tab"] { position: relative; z-index: 1; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: var(--s-3); text-align: left; min-height: 58px; padding: var(--s-2) var(--s-3); border: 0; border-radius: 20px; background: transparent; color: var(--ink-2); font-weight: 500; cursor: pointer; transition: color var(--t-control) var(--ease), background-color var(--t-control) var(--ease), box-shadow var(--t-control) var(--ease); }

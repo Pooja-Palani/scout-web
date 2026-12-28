@@ -189,7 +189,7 @@ function initDemo() {
   };
   /* Scroll-driven steps: on wide, tall screens the card sticks and each stretch of scroll shows the next step.
      Normal scrolling is never intercepted. Clicks, arrow keys and Next scroll to the step's stretch, so scroll and selection stay in sync. */
-  const NAV = 84;               // sticky top offset: nav height + gap (matches the CSS)
+  let NAV = 84;                 // sticky top offset: set in measure() so the card sits in the middle of the screen
   const PER = 0.5;              // viewport heights of scrolling per step
   let on = false, cardH = 0, runH = 0, lock = null, lockTimer = 0;
   const wideQ = matchMedia('(min-width: 980px) and (min-height: 700px)');
@@ -200,7 +200,14 @@ function initDemo() {
     runway.classList.toggle('is-on', on);
     if (!on) { runway.style.height = ''; return; }
     runway.style.height = '';
+    runway.style.removeProperty('--demo-h');
+    // Tallest step decides the card height for all six
     cardH = Math.max(...$$('.demo__panel', root).map((p) => { const h = p.hidden; p.hidden = false; const v = p.offsetHeight; p.hidden = h; return v; }), $('.steps', root).offsetHeight);
+    runway.style.setProperty('--demo-h', cardH + 'px');
+    // Centre the card in the space below the nav (never closer to the top than the nav allows)
+    const navBottom = 84;
+    NAV = Math.max(navBottom, Math.round((innerHeight - cardH) / 2));
+    runway.style.setProperty('--demo-top', NAV + 'px');
     runH = Math.round(cardH + tabs.length * PER * innerHeight);
     runway.style.height = runH + 'px';
   };
@@ -226,11 +233,15 @@ function initDemo() {
     wideQ.addEventListener('change', measure);
     addEventListener('resize', measure);
     addEventListener('load', measure);
+    let raf = 0;
     addEventListener('scroll', () => {
-      if (!on) return;
-      const i = stepAt();
-      if (lock !== null) { if (i === lock) lock = null; return; }
-      if (i !== current) select(i, false, false);
+      if (!on || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const i = stepAt();
+        if (lock !== null) { if (i === lock) lock = null; return; }
+        if (i !== current) select(i, false, false);
+      });
     }, { passive: true });
   }
   tabs.forEach((t, k) => {

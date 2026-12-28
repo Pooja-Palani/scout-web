@@ -421,8 +421,10 @@
   /* ---------- Demo step switch ---------- */
   document.addEventListener('scout:tab', function (e) {
     var p = e.detail.panel;
-    gsap.fromTo(p, { opacity: 0, x: e.detail.dir >= 0 ? 28 : -28 }, { opacity: 1, x: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform' });
-    gsap.fromTo($$('[data-demo-line], [data-demo-bubble]', p), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, delay: 0.1 });
+    var kids = $$('[data-demo-line], [data-demo-bubble]', p);
+    gsap.killTweensOf([p].concat(kids));   // fast scrolling: stop the previous step's animation first
+    gsap.fromTo(p, { opacity: 0, x: e.detail.dir >= 0 ? 36 : -36 }, { opacity: 1, x: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform' });
+    gsap.fromTo(kids, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, delay: 0.08, ease: 'power3.out', clearProps: 'transform' });
   });
 
   /* ---------- Safety net (ui.md 10): anything still hidden 2 s after it is on screen is shown ---------- */
