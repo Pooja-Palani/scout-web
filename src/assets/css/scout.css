@@ -50,7 +50,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-micro: 120ms; --t-control: 240ms;
 
-  /* Liquid Glass levels (ui.md 4.3) */
+  /* Liquid Glass variants (ui.md 4.1) */
   /* Liquid Glass, after Apple's HIG (Materials) and "Meet Liquid Glass" (WWDC25). Three variants:
      regular: blurs and brightens what is behind it so text stays legible (most glass)
      clear:   highly translucent, only for small chips over rich visuals
