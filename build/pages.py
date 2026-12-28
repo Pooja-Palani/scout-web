@@ -94,7 +94,7 @@ def home():
 
     body = (h + show + st + kg + hidden + what + why + people + now + how + diff
             + cta("See Scout on your sales motion", [BOOK, ("Read the results", "/customers/financial-technology/")]))
-    ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Scout", "url": "{SITE}/", "logo": "{SITE}/assets/img/favicon.svg"},
+    ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Scout", "legalName": "LaunchScout AI", "url": "{SITE}/", "logo": "{SITE}/assets/img/icon-512.png"},
           {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Scout", "applicationCategory": "BusinessApplication",
            "operatingSystem": "Web",
            "description": "Scout is an AI sales assistant powered by an Enterprise Knowledge Graph. It gathers what sellers need before every meeting, email and call."}]

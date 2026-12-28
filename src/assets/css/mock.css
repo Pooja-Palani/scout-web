@@ -32,7 +32,7 @@
 /* Sidebar */
 .m-side { background: var(--surface-sunken); padding: 1.1em 0.8em; display: flex; flex-direction: column; gap: 0.25em; border-right: 1px solid var(--line); min-width: 0; }
 .m-brand { display: flex; align-items: center; gap: 0.55em; font-weight: 700; font-size: 1.05em; padding: 0 0.4em 0.9em; }
-.m-brand svg { width: 1.6em; height: 1.6em; }
+.m-brand .logo-mark { width: 1.6em; height: 1.6em; }
 .m-lab { font-size: 0.72em; color: var(--ink-3); font-weight: 600; padding: 0.9em 0.6em 0.35em; }
 .m-nav { display: flex; align-items: center; gap: 0.6em; padding: 0.5em 0.7em; border-radius: 0.6em; font-size: 0.85em; color: var(--ink-2); position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-nav.is-on { background: var(--accent-tint); color: var(--ink); font-weight: 600; }
@@ -175,7 +175,7 @@
 .m-ubub { align-self: flex-end; max-width: 70%; padding: 0.75em 1em; border-radius: 1.1em 1.1em 0.3em 1.1em; background: var(--accent); color: #FFFFFF; font-size: 0.82em; }
 .m-sbub { display: grid; gap: 0.6em; max-width: 86%; }
 .m-sbub__who { display: flex; align-items: center; gap: 0.4em; font-size: 0.75em; color: var(--ink-3); font-weight: 600; }
-.m-sbub__who svg { width: 1.3em; height: 1.3em; }
+.m-sbub__who .logo-mark { width: 1.3em; height: 1.3em; }
 .m-sbub .h5 { font-size: 1.05em; margin: 0; font-weight: 600; }
 .m-sbub ul { margin: 0; padding-left: 1.1em; font-size: 0.78em; display: grid; gap: 0.25em; color: var(--ink-2); }
 .m-sbub li::marker { color: var(--accent); }

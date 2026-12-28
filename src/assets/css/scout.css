@@ -258,7 +258,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .site-header[data-theme="dark"] .nav { color: var(--on-dark); }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-right: var(--s-3); margin-right: auto; color: inherit; text-decoration: none; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
-.brand svg { width: 30px; height: 30px; }
+.logo-mark { display: block; flex: none; object-fit: contain; }
 .nav-list { display: flex; align-items: center; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
 .nav-link {
   display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px;
@@ -526,7 +526,7 @@ thead .col-scout { background: var(--accent-tint); color: var(--accent-text); }
 .bubble--user .bubble__who { color: rgb(255 255 255 / 86%); }
 .bubble--scout { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: var(--s-1); box-shadow: var(--sh-1); }
 .bubble__who { font-size: 0.875rem; font-weight: 600; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
-.bubble__who svg { width: 18px; height: 18px; }
+.bubble__who .logo-mark { width: 18px; height: 18px; }
 .demo__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .no-js .demo__panel[hidden] { display: grid; }
 .video-ph > div { display: grid; justify-items: center; gap: var(--s-3); }

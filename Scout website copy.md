@@ -1155,4 +1155,4 @@ Footer, Product: AI sales assistant features (/product), Enterprise Knowledge Gr
 Footer, Solutions: For revenue leaders (/solutions/revenue-leaders), For AI and IT leaders (/solutions/ai-it-leaders), For revenue enablement (/solutions/revenue-enablement), Security (/security)  
 Footer, Learn: Case study (/customers/financial-technology), Compare sales AI tools (/compare), FAQ (/faq), Guides (/resources)  
 Footer, Company: About us (/about), Book a demo (/book-a-demo)  
-Footer legal line: Scout, the AI sales chief of staff · [COMPANY LEGAL NAME] · Contact: [CONTACT EMAIL] · Security: [SECURITY EMAIL] · Privacy, terms and cookie policies [TO DRAFT]
+Footer legal line: Scout, the AI sales chief of staff · LaunchScout AI · Contact: [CONTACT EMAIL] · Security: [SECURITY EMAIL] · Privacy, terms and cookie policies [TO DRAFT]

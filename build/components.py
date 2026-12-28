@@ -58,18 +58,7 @@ ICONS = {
 
 def sprite():
     syms = "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items())
-    logo = (
-        '<symbol id="logo" viewBox="0 0 32 32">'
-        '<defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#A97BFF"/><stop offset=".55" stop-color="#7629F7"/><stop offset="1" stop-color="#5212C4"/></linearGradient>'
-        '<linearGradient id="lg-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
-        '<rect width="32" height="32" rx="9.5" fill="url(#lg-a)"/>'
-        '<rect x=".5" y=".5" width="31" height="15" rx="9" fill="url(#lg-b)" opacity=".5"/>'
-        '<path d="M9 10.5l7 5 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<path d="M9 16.5l7 5 7-5" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-        '</symbol>'
-    )
-    return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{logo}{syms}</svg>'
+    return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{syms}</svg>'
 
 
 def icon(name, cls="icon"):
@@ -81,7 +70,7 @@ def micon(name):
 
 
 def logo(size=30):
-    return f'<svg width="{size}" height="{size}" aria-hidden="true" focusable="false"><use href="#logo"/></svg>'
+    return f'<img class="logo-mark" src="/assets/img/logo-96.png" width="{size}" height="{size}" alt="" decoding="async">'
 
 
 _PH = re.compile(r"\[([A-Z][A-Z0-9 ,'\u2019&;:\-]{2,})\]")

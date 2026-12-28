@@ -82,7 +82,7 @@ def footer(path):
     return f'''<footer class="site-footer"><div class="container">
 <div class="footer-grid"><div class="footer-brand" data-reveal="footer"><a class="brand" href="/" aria-label="Scout home">{logo(30)}<span>Scout</span></a>
 <p>Scout, the AI sales chief of staff</p></div>{cols}</div>
-<div class="footer-legal"><span>Scout, the AI sales chief of staff</span><span aria-hidden="true">·</span><span>[COMPANY LEGAL NAME]</span><span aria-hidden="true">·</span>
+<div class="footer-legal"><span>Scout, the AI sales chief of staff</span><span aria-hidden="true">·</span><span>LaunchScout AI</span><span aria-hidden="true">·</span>
 <span>Contact: [CONTACT EMAIL]</span><span aria-hidden="true">·</span><span>Security: [SECURITY EMAIL]</span><span aria-hidden="true">·</span>
 <span id="privacy">Privacy, terms and cookie policies [TO DRAFT]</span></div>
 </div></footer>'''
@@ -124,11 +124,16 @@ def render(p):
 <meta property="og:title" content="{p["title"]}">
 <meta property="og:description" content="{p["desc"]}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}/assets/img/og.svg">
+<meta property="og:image" content="{SITE}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scout: less time gathering information, more time moving deals forward">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#020112">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>{HEAD_SCRIPT}</script>
 <link rel="stylesheet" href="/assets/css/scout.css">
 <link rel="stylesheet" href="/assets/css/mock.css">
