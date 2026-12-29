@@ -326,12 +326,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip-label .icon { width: 15px; height: 15px; color: var(--accent-text); }
 .stage.is-live .chip-label { opacity: 1; }
 .stage__hit { position: absolute; inset: 20% 24%; border-radius: 40%; border: 0; background: transparent; cursor: pointer; }
-@media (min-width: 980px) { .stage--hero { width: 118%; max-width: 700px; margin-left: -4%; } }
+/* the hero stage reaches a little past its column on the right, but never past the viewport edge */
+@media (min-width: 980px) { .stage--hero { width: calc(104% + min(14%, (100vw - min(1120px, 100vw - 48px)) / 2 - 16px)); max-width: 700px; margin-left: -4%; } }
 
 /* Scout fetches: the Daily Brief the facts land in. Without JS or WebGL, or with reduced motion, it shows complete. */
 /* The Daily Brief card is thick glass: it holds the most text in the hero and sits over the moving scene */
-.say { position: absolute; right: 0; bottom: 2%; z-index: 2; width: min(300px, 56%); padding: var(--s-4); border-radius: var(--r-lg); display: grid; gap: var(--s-3); }
+/* a wide, low card that spans the arc of system cards: the lead item on the left, the rest of the morning on the right */
+.say { position: absolute; left: 3%; right: 3%; bottom: -2%; z-index: 2; padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); row-gap: var(--s-3); align-items: start; }
+.say__meta { grid-column: 1; grid-row: 1; align-self: center; }
+.say__foot { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+.say__body { grid-column: 1; grid-row: 2; }
+.say__list { grid-column: 2; grid-row: 2; }
+.say__src { grid-column: 1 / -1; grid-row: 3; }
+.stage--fetch { container-type: inline-size; }
+@container (max-width: 600px) { .say { left: 0; right: 0; column-gap: var(--s-4); padding-inline: var(--s-4); } }
+/* the chip that floats off a card: under the canvas, so Scout passes in front of it, and under the brief it drops into */
+.stage__drops { position: absolute; inset: 0; pointer-events: none; }
+.say__ghost { position: absolute; left: 0; top: 0; font-size: 0.75rem; font-weight: 600; line-height: 1.3; padding: 3px 8px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-text); box-shadow: var(--lg-rim), var(--sh-1); white-space: nowrap; will-change: transform; }
 .say__meta { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.say__lead { display: grid; gap: 4px; justify-items: start; }
+.say__tag { font-size: var(--t-caption); font-weight: 600; line-height: 1.3; padding: 3px 10px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-text); }
+/* the rest of the morning: short rows under the lead item, each with a time or topic */
+.say__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.say__list li { position: relative; display: grid; grid-template-columns: 4.5rem auto; white-space: nowrap; gap: var(--s-2); padding: var(--s-1) 0 var(--s-2); border-bottom: 1px solid var(--line); font-size: var(--t-caption); line-height: 1.45; color: var(--ink-2); }
+.say__list li > * { transition: opacity var(--t-control) var(--ease); }
+.say__when { font-weight: 600; color: var(--accent-text); white-space: nowrap; }
+.say__list li:last-child { border-bottom: 0; }
 .say__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(118 41 247 / 16%); }
 .say__body, .say__foot { display: grid; align-items: start; }
 .say__body > *, .say__foot > * { grid-area: 1 / 1; transition: opacity var(--t-control) var(--ease), transform var(--t-control) var(--ease); }
@@ -339,22 +359,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* loading skeleton while Scout fetches (ui.md 9, Loading): three bars in the space the answer will fill */
 .say__skel { display: grid; gap: 9px; padding-top: 5px; opacity: 0; }
 .say__skel i { display: block; height: 12px; border-radius: var(--r-pill); background: rgb(20 18 31 / 9%); }
-.say__skel i:nth-child(2) { width: 88%; } .say__skel i:nth-child(3) { width: 55%; }
-.say__wait { justify-self: start; opacity: 0; font-size: 0.875rem; line-height: 1.45; padding: 2px 10px; border-radius: var(--r-pill); background: rgb(255 255 255 / 70%); box-shadow: var(--lg-rim); color: var(--ink-2); }
+.say__skel i:nth-child(1) { width: 46%; height: 18px; } .say__skel i:nth-child(2) { width: 96%; } .say__skel i:nth-child(3) { width: 72%; }
+.say__wait { justify-self: end; white-space: nowrap; opacity: 0; font-size: 0.875rem; line-height: 1.45; padding: 2px 10px; border-radius: var(--r-pill); background: rgb(255 255 255 / 70%); box-shadow: var(--lg-rim); color: var(--ink-2); }
 .say__src { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .say__src li { font-size: 0.75rem; font-weight: 600; line-height: 1.3; padding: 3px 8px; border-radius: var(--r-pill); background: rgb(255 255 255 / 70%); box-shadow: var(--lg-rim); color: var(--ink-2); transition: opacity var(--t-control) var(--ease), transform var(--t-control) var(--ease), background-color var(--t-control) var(--ease); }
-.say__pill { justify-self: start; font-size: 0.875rem; font-weight: 600; line-height: 1.45; padding: 2px 10px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-text); }
+.say__pill { justify-self: end; white-space: nowrap; font-size: 0.875rem; font-weight: 600; line-height: 1.45; padding: 2px 10px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-text); }
 /* while Scout fetches: the answer and the draft wait, and each source chip appears as its fact lands */
 .is-fetching .say__wait, .is-fetching .say__skel { opacity: 1; }
 .is-fetching .stage__poster { opacity: 0; }
-.is-fetching .say__text, .is-fetching .say__pill { opacity: 0; transform: translateY(6px); }
+.is-fetching .say__lead, .is-fetching .say__pill { opacity: 0; transform: translateY(6px); }
+.is-fetching .say__list li > * { opacity: 0; }
+.is-fetching .say__list li::before { content: ""; position: absolute; left: 0; top: 50%; width: 72%; height: 10px; margin-top: -5px; border-radius: var(--r-pill); background: rgb(20 18 31 / 9%); }
 .is-fetching .say__src li:not(.is-in) { opacity: 0; transform: scale(0.8); }
 .say__src li.is-in { background: var(--accent-tint); color: var(--accent-text); }
 /* later rounds: the chip whose fact just landed lights once */
 .say__src li.is-ping { animation: say-ping 900ms var(--ease) 1; }
 @keyframes say-ping { 0% { box-shadow: 0 0 0 0 rgb(118 41 247 / 0%); } 30% { box-shadow: 0 0 0 4px rgb(118 41 247 / 28%); } 100% { box-shadow: 0 0 0 0 rgb(118 41 247 / 0%); } }
 @media (prefers-reduced-motion: reduce) { .say__src li.is-ping { animation: none; } }
-.say__ghost { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; font-size: 0.75rem; font-weight: 600; line-height: 1.3; padding: 3px 8px; border-radius: var(--r-pill); background: var(--lg-thick); color: var(--accent-text-glass); border: 1px solid var(--accent); box-shadow: var(--lg-rim), var(--sh-1); white-space: nowrap; will-change: transform; }
 /* The Pause control stays out of sight until it gets keyboard focus (the owner asked for no visible button) */
 .stage__ctl { position: absolute; left: 0; bottom: 4%; z-index: 2; }
 .stage__ctl:not(:focus) { clip-path: inset(50%); width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; overflow: hidden; white-space: nowrap; border: 0; }
@@ -365,8 +386,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* phones: the brief and the control sit below the scene instead of over it */
 @media (max-width: 640px) {
   .stage--fetch { aspect-ratio: auto; display: grid; justify-items: start; }
-  .stage--fetch .stage__art { position: relative; inset: auto; width: 100%; aspect-ratio: 5 / 4; }
-  .stage--fetch .say { position: relative; right: auto; bottom: auto; width: 100%; margin-top: -6%; }
+  .stage--fetch .stage__art { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; }
+  .stage--fetch .say { position: relative; left: auto; right: auto; bottom: auto; width: 100%; margin-top: -6%; grid-template-columns: minmax(0, 1fr); }
+  .stage--fetch .say > * { grid-column: 1; grid-row: auto; justify-self: start; }
+  .stage--fetch .say__foot > * { justify-self: start; }
   .stage--fetch .stage__hit { inset: 25% 25% auto 10%; height: 45%; }
 }
 /* Cloud boundary visual (Security, AI and IT leaders) */

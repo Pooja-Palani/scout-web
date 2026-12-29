@@ -207,26 +207,32 @@ export function mount(host) {
 // leans in and sniffs it with its nose; the card leans toward the touch, glows violet and its fact flies to the Daily Brief.
 // When the last one lands, the brief names the one customer to answer first and Scout turns to the visitor.
 // The floor is y = 0 and Scout faces +z at rest. Cards never fall, collide or overlap.
-const SOURCES = [   // the systems, named by kind, in the order Scout visits them: an even arc above Scout's head, so it sniffs them from below and never walks through one, spaced so no two overlap on screen
-  { type: 'Service management', text: '2 open P1 cases', pos: [2.3, 2.12, -0.75] },
-  { type: 'CRM', text: 'Renewal · Proposal', pos: [1.22, 2.17, -1.35] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0.02, 2.2, -1.78] },
-  { type: 'Email', text: 'Ana: renewal pricing?', pos: [-1.2, 2.17, -1.35] },
-  { type: 'Call monitoring', text: 'Budget moves to April', pos: [-2.3, 2.12, -0.75] },
+// The systems, named by kind, in the order Scout visits them (right to left). They sit on a circular arc around the
+// stage, higher in the middle like a rainbow, each turned partly toward the visitor and partly toward the centre.
+// The lower edges stay above Scout's head, so it sniffs them from below and never walks or reaches through one.
+const ARC = { cz: 0.9, r: 3.0 };
+const SOURCES = [
+  { type: 'Service management', text: '2 open P1 cases', deg: 54, y: 2.1 },
+  { type: 'CRM', text: 'Renewal · Proposal', deg: 27, y: 2.2 },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', deg: 0, y: 2.26 },
+  { type: 'Email', text: 'Ana: renewal pricing?', deg: -27, y: 2.2 },
+  { type: 'Call monitoring', text: 'Budget moves to April', deg: -54, y: 2.1 },
 ];
-for (const s of SOURCES) s.yaw = Math.atan2(-s.pos[0], 10.8 - s.pos[2]) * 0.85;   // each card turns most of the way toward the visitor
 const CARD_W = 1.14, CARD_H = 0.8;
 const NOSE = 1.4;   // how far Scout's nose reaches from its body when it leans in (world units)
-const ENTER = [4.6, 0.9], REST = [-0.2, 0.75];
-// Scout sniffs the lower front edge of each card from slightly below, so its head sits under the text and the visitor
-// sees the nose meet the card. It comes at an angle from the side nearer the middle, so it is seen three-quarter on
+const ENTER = [4.6, 0.9], REST = [-0.8, 0.6];
 for (const s of SOURCES) {
-  const side = s.pos[0] > 0 ? -1 : 1, a = s.yaw + side * 1.05;
+  const th = s.deg * Math.PI / 180;
+  s.pos = [Math.sin(th) * ARC.r, s.y, ARC.cz - Math.cos(th) * ARC.r];
+  s.yaw = -th * 0.55;
+  // Scout's nose meets the lower front edge. It stands on a smaller arc inside the cards, a touch to the side it came
+  // from, so it goes straight from one card to the next in one direction
+  s.lift = 0.95 + (s.y - CARD_H / 2 - 1.72) / 0.38;   // raise the head further for higher cards
   s.touch = [s.pos[0] + Math.sin(s.yaw) * 0.06, s.pos[2] + Math.cos(s.yaw) * 0.06];
-  s.stand = [s.touch[0] + Math.sin(a) * NOSE, s.touch[1] + Math.cos(a) * NOSE];
+  const ph = th + 0.12, reach = NOSE - 0.07 - (s.lift - 0.9) * 0.42;   // the reach shortens as the head lifts (measured)
+  s.stand = [s.touch[0] - Math.sin(ph) * reach, s.touch[1] + Math.cos(ph) * reach];
 }
 const standAt = (s) => s.stand;
-const LIFT = 0.95;   // how far Scout raises its head to sniff a card from below
 
 // Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
 const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, blush: 0xF7A9A8 };
@@ -242,21 +248,6 @@ function canvasTexture(w, h, draw) {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
-/** The fact a card drops: a small white tab with the system's name. */
-function factToken(type) {
-  const px = 256, h = 0.26, pad = 4;
-  const m0 = document.createElement('canvas').getContext('2d'); m0.font = `600 ${Math.round(0.12 * px)}px "Geist", system-ui, sans-serif`;
-  const w = Math.max(0.78, m0.measureText(type).width / px + 0.3);   // the pill grows to fit its label
-  const tex = canvasTexture(Math.round(w * px) + pad * 2, Math.round(h * px) + pad * 2, (ctx, W, H) => {
-    const r = 0.13 * px;
-    ctx.beginPath(); ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, r); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#7629F7'; ctx.stroke();
-    ctx.font = `600 ${Math.round(0.12 * px)}px "Geist", system-ui, sans-serif`; ctx.fillStyle = '#6A1FE0';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(type, W / 2, H / 2 + 1);
-  });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
-  m.renderOrder = 5; m.visible = false; return m;   // drawn on top, so the tab never hides behind the card or Scout's head
-}
 
 function buildMascot(scene, host) {
   // Studio light: a warm key that casts a soft shadow, a gentle fill, and a lilac rim that draws Scout's outline
@@ -411,8 +402,7 @@ function buildMascot(scene, host) {
     // a soft shadow on the floor, cast away from the key light, fading with the card
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W * 1.25, CARD_W * 0.62), cardShadowMat.clone());
     sh.rotation.x = -Math.PI / 2; sh.rotation.z = -s.yaw; sh.position.set(s.pos[0] - 0.3, 0.004, s.pos[2] - 0.5); root.add(sh);
-    const token = factToken(s.type); root.add(token);
-    return { card, sh, token, held: false, at: new THREE.Vector3() };
+    return { card, sh };
   });
   const dotTex = canvasTexture(64, 64, (ctx) => { ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); });
   const prints = Array.from({ length: 28 }, () => {
@@ -438,20 +428,24 @@ function buildMascot(scene, host) {
   let gaitAmt = 0;
   const smooth = THREE.MathUtils.smoothstep;
 
-  function send(i) {   // the held fact flies, as an HTML tab, into its slot in the brief
-    const c = cards[i]; c.held = false;
-    if (!camera || !say || !chips[i]) { c.token.visible = false; chips[i]?.classList.add('is-in'); return; }
-    c.token.getWorldPosition(v3).project(camera);
-    c.token.visible = false;
-    const r = host.getBoundingClientRect(), cr = chips[i].getBoundingClientRect();
-    const g = document.createElement('span'); g.className = 'say__ghost'; g.setAttribute('aria-hidden', 'true'); g.textContent = SOURCES[i].type;
-    host.appendChild(g);
+  // The chip floats off the card and drops into the brief. It lives in a layer under the canvas, so it passes behind
+  // Scout (never over it), and it falls behind the brief's top edge, as if into the box, where its chip appears.
+  const art = host.querySelector('.stage__art'), drops = document.createElement('div');
+  drops.className = 'stage__drops'; drops.setAttribute('aria-hidden', 'true'); art?.prepend(drops);
+  const cardPoint = new THREE.Vector3();
+  function send(i) {
+    const c = cards[i], s = SOURCES[i];
+    if (!camera || !art || !say || !chips[i]) { ping(chips[i]); return; }
+    cardPoint.set(-CARD_W * 0.28, -CARD_H / 2, 0.01); c.card.localToWorld(cardPoint).project(camera);   // the card's lower left
+    const r = art.getBoundingClientRect(), cr = chips[i].getBoundingClientRect(), br = say.getBoundingClientRect();
+    const g = document.createElement('span'); g.className = 'say__ghost'; g.textContent = s.type; drops.appendChild(g);
     const w = g.offsetWidth, h = g.offsetHeight;
-    gsap.set(g, { x: (v3.x + 1) / 2 * r.width - w / 2, y: (1 - v3.y) / 2 * r.height - h / 2, scale: 0.8 });
+    const x0 = (cardPoint.x + 1) / 2 * r.width - w / 2, y0 = (1 - cardPoint.y) / 2 * r.height - h / 2;
+    gsap.set(g, { x: x0, y: y0, scale: 0.6, opacity: 0 });
     gsap.timeline({ onComplete: () => { g.remove(); ping(chips[i]); } })
-      .to(g, { x: cr.left - r.left + cr.width / 2 - w / 2, duration: 1.1, ease: 'sine.inOut' }, 0)
-      .to(g, { y: cr.top - r.top + cr.height / 2 - h / 2, duration: 1.1, ease: 'power1.in' }, 0)
-      .to(g, { scale: 1, duration: 1.1, ease: 'sine.out' }, 0);
+      .to(g, { scale: 1, opacity: 1, y: y0 - 12, duration: 0.4, ease: 'back.out(2)' })              // floats off the card
+      .to(g, { x: x0 + (cr.left - r.left + cr.width / 2 - w / 2 - x0) * 0.15, duration: 0.75, ease: 'sine.inOut' }, 0.5)
+      .to(g, { y: br.top - r.top + 24, duration: 0.75, ease: 'power2.in' }, 0.5);                     // and drops straight down behind the brief's top edge
   }
   function ping(ch) {   // first pass: the chip appears; later passes: it lights briefly
     if (!ch) return;
@@ -461,9 +455,9 @@ function buildMascot(scene, host) {
   function reset() {
     S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.reach = 0; S.look = 0; S.sit = 0; S.fx = 0; S.fz = 4;
     prevX = S.x; prevZ = S.z; heading = -Math.PI / 2; speed = 0;
-    cards.forEach((c) => { c.held = false; c.token.visible = false; c.card.userData.setOn(false); Object.assign(c.card.userData, { nudge: 0, op: 0, rise: 1 }); });
+    cards.forEach((c) => { c.card.userData.setOn(false); Object.assign(c.card.userData, { nudge: 0, op: 0, rise: 1 }); });
     chips.forEach((ch) => ch.classList.remove('is-in'));
-    host.querySelectorAll('.say__ghost').forEach((g) => g.remove());
+    drops.replaceChildren();
     host.classList.remove('is-done'); host.classList.add('is-fetching');
   }
   function finish() {
@@ -487,22 +481,18 @@ function buildMascot(scene, host) {
     SOURCES.forEach((s, i) => {
       const c = cards[i], ud = c.card.userData;
       tl.call(() => { S.fx = s.touch[0]; S.fz = s.touch[1]; S.tilt = i % 2 ? -1 : 1; }, null, at)
-        .to(S, { look: 1, duration: 0.5, ease: 'sine.inOut' }, at);                                  // glance at the next card first
-      walk(standAt(s));
-      tl.to(S, { curious: 1, lookUp: LIFT, duration: 0.5, ease: 'sine.inOut' }, at - 0.35)          // head tilts with interest on arrival
-        .to(S, { reach: 1, duration: 0.65, ease: 'power2.inOut' }, at + 0.05)                        // lean in, neck stretching, nose first
-        .call(() => {                                                                                // the nose touches the card
-          noseTip.getWorldPosition(c.at); sniffing = 0.6;
-          ud.dir.set(S.x - s.pos[0], 0, S.z - s.pos[2]).normalize(); ud.setOn(true);
-          c.held = true; c.token.scale.setScalar(0.4); c.token.visible = true;
-        }, null, at + 0.62)
-        .to(ud, { nudge: 1, duration: 0.2, ease: 'power2.out' }, at + 0.62)                          // the card leans toward the touch
-        .to(ud, { nudge: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)' }, at + 0.82)               // and settles back with a soft bounce
-        .to(S, { reach: 0, duration: 0.6, ease: 'power2.inOut' }, at + 1.15)                         // Scout draws its head back
-        .to(S, { curious: 0, lookUp: 0, duration: 0.5, ease: 'sine.inOut' }, at + 1.3)
-        .call(() => send(i), null, at + 1.2)                                                         // the fact flies on to the brief
+        .to(S, { look: 1, duration: 0.5, ease: 'sine.inOut' }, at);                                  // look at the card it is going to
+      walk(standAt(s), 1.8);
+      tl.to(S, { curious: 1, lookUp: s.lift, duration: 0.5, ease: 'sine.inOut' }, at - 0.35)          // head tilts up with interest on arrival
+        .to(S, { reach: 1, duration: 0.6, ease: 'power2.inOut' }, at + 0.05)                         // lean in, neck stretching
+        .call(() => { sniffing = 0.5; ud.dir.set(S.x - s.pos[0], 0, S.z - s.pos[2]).normalize(); ud.setOn(true); }, null, at + 0.6)
+        .to(ud, { nudge: 1, duration: 0.18, ease: 'power2.out' }, at + 0.6)                          // the card leans toward Scout
+        .to(ud, { nudge: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)' }, at + 0.78)               // and settles back with a soft bounce
+        .call(() => send(i), null, at + 0.75)                                                        // its chip floats off and drops into the brief
+        .to(S, { reach: 0, duration: 0.6, ease: 'power2.inOut' }, at + 0.95)                         // Scout draws back
+        .to(S, { curious: 0, lookUp: 0, duration: 0.5, ease: 'sine.inOut' }, at + 1.05)
         .call(() => ud.setOn(false), null, at + 2.1);
-      at += 1.6;
+      at += 1.5;
     });
     tl.to(S, { look: 0, duration: 0.6, ease: 'sine.inOut' }, at);
     walk(REST, 1.5);
@@ -527,7 +517,7 @@ function buildMascot(scene, host) {
         s.pos[0] + Math.sin(ph * 0.6) * 0.015 * energy + ud.dir.x * push,
         s.pos[1] + Math.sin(ph) * 0.035 * energy - ud.rise * 0.18,
         s.pos[2] + ud.dir.z * push);
-      c.card.rotation.x = Math.sin(ph * 0.8) * 0.02 * energy - n * 0.07;
+      c.card.rotation.y = s.yaw; c.card.rotation.x = Math.sin(ph * 0.8) * 0.02 * energy - n * 0.07;
       c.card.rotation.z = Math.sin(ph * 0.5) * 0.012 * energy;
       c.card.scale.setScalar(1 + n * 0.03);
       ud.mat.opacity = ud.op; c.card.visible = ud.op > 0.01;
@@ -540,7 +530,7 @@ function buildMascot(scene, host) {
     fit(cam, size) {
       camera = cam;
       cam.position.set(0, 3.3, 10.8);
-      cam.lookAt(0.1, 0.45, -0.7);
+      cam.lookAt(0.1, 0.05, -0.7);   // the scene sits high in the stage, clear of the Daily Brief
     },
     play() { if (tl.time() === 0) tl.restart(); else tl.play(); },
     pause() { tl.pause(); },
@@ -556,7 +546,7 @@ function buildMascot(scene, host) {
       speed = damp(speed, Math.hypot(vx, vz), 10, dt);
       for (const key in Q) Q[key] = damp(Q[key], S[key], 7, dt);
       // heading blends from where Scout is looking to where it is going as it picks up speed, then eases round
-      const look = Math.atan2(S.fx - S.x, S.fz - S.z), go = smooth(speed, 0.12, 0.7);
+      const look = Math.atan2(S.fx - S.x, S.fz - S.z), go = smooth(speed, 0.5, 1.4);
       const want = look + wrapAngle(Math.atan2(vx, vz) - look) * go;
       heading += wrapAngle(want - heading) * (1 - Math.exp(-5.5 * dt));
       dog.position.set(S.x, 0, S.z); dog.rotation.y = heading;
@@ -650,13 +640,6 @@ function buildMascot(scene, host) {
         e.upper.rotation.x = THREE.MathUtils.lerp(OPEN + Q.curious * 0.12, Math.PI / 2 - 0.05, blink);
         e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.5, Math.max(joyF * 0.9, smileUp * 0.25));
       }
-      // the fact appears where the nose touched the card, facing the visitor, until it flies to the brief
-      cards.forEach((c) => {
-        if (!c.held) return;
-        c.token.position.set(c.at.x, c.at.y - 0.04, c.at.z + 0.15);   // just under the card, so it never hides the card text
-        if (camera) c.token.quaternion.copy(camera.quaternion);
-        c.token.scale.setScalar(damp(c.token.scale.x, 1, 12, dt));
-      });
     },
   };
   return api;

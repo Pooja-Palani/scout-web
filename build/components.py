@@ -145,10 +145,11 @@ def mascot_stage(say_meta, say_text):
     src = "".join(f'<li data-src="{i}">{n}</li>' for i, n in enumerate(MASCOT_SOURCES))
     return f'''<div class="stage stage--hero stage--fetch" data-mascot>
 <div class="stage__floor" aria-hidden="true"></div>
-<div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, goes to each of your systems (service management, CRM, calendar, email and call monitoring), sniffs each floating card, fetches one fact from each and brings them to the Daily Brief, then sits facing you">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
+<div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, goes to each of your systems (service management, CRM, calendar, email and call monitoring), looks up at each floating card while a chip floats off it and drops into the Daily Brief, then sits facing you">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
 <button class="stage__hit" type="button" aria-label="Say hello to Scout" data-wave></button>
 <div class="say lg-thick" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div>
-<div class="say__body"><span class="say__skel" aria-hidden="true"><i></i><i></i><i></i></span><p class="say__text">{say_text}</p></div>
+<div class="say__body"><span class="say__skel" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="say__lead"><p class="say__tag">Needs your action</p><p class="say__text">{say_text}</p></div></div>
+<ul class="say__list" aria-label="Also today"><li><span class="say__when">10:00</span><span>Meridian check-in</span></li><li><span class="say__when">Thu 2:00</span><span>Pricing follow-up</span></li></ul>
 <ul class="say__src" aria-label="Sources">{src}</ul>
 <div class="say__foot"><span class="say__wait" aria-hidden="true">Fetching context from your systems</span><p class="say__pill">Draft reply ready for your approval</p></div></div>
 <button class="btn btn--outline stage__ctl" type="button" data-ctl hidden>Pause</button>
