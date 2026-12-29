@@ -96,8 +96,8 @@ export const COLLAR = { c: [0, 0.86, 0.44], axis: [0, 0.864, 0.504], r: 0.034 };
 }
 // ears: long, soft, teardrop flaps that hang beside the cheeks, sculpted into the head at the root so there is no seam
 for (const sx of [-1, 1]) {
-  const A = [sx * 0.535, 1.31, 0.5], Ar = [0.05, 0.17, 0.13];
-  const Bc = [sx * 0.585, 1.08, 0.53], Br = [0.062, 0.21, 0.175];
+  const A = [sx * 0.49, 1.31, 0.5], Ar = [0.05, 0.17, 0.13];   // the flap hangs close against the cheek
+  const Bc = [sx * 0.515, 1.08, 0.53], Br = [0.062, 0.21, 0.175];
   const R = [sx * 0.43, 1.45, 0.48], Rr = [0.085, 0.07, 0.12];
   mixed((x, y, z) => smin(smin(sdEllipsoid(x, y, z, A, Ar), sdEllipsoid(x, y, z, Bc, Br), 0.12), sdEllipsoid(x, y, z, R, Rr), 0.09),
     [[B[`ear${sx}`], 1]], 0.035, 'ear');
