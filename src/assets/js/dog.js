@@ -37,8 +37,8 @@ export const BONES = [
   { name: 'body', pos: [0, 0.62, 0], parent: -1 },
   { name: 'neck', pos: [0, 0.8, 0.4], parent: 0 },
   { name: 'head', pos: [0, 1.04, 0.52], parent: 1 },
-  { name: 'tail1', pos: [0, 0.78, -0.6], parent: 0 },
-  { name: 'tail2', pos: [0, 1.02, -0.8], parent: 3 },
+  { name: 'tail1', pos: [0, 0.76, -0.56], parent: 0 },
+  { name: 'tail2', pos: [0, 1.0, -0.8], parent: 3 },
 ];
 for (const [sx, f] of LEGS) {
   const z = f ? 0.32 : -0.38;
@@ -48,11 +48,13 @@ for (const [sx, f] of LEGS) {
 // face: brows and cheeks are skinned too, so expressions move the sculpted surface itself
 for (const sx of [-1, 1]) BONES.push({ name: `brow${sx}`, pos: [sx * 0.15, 1.37, 0.84], parent: 2 });
 for (const sx of [-1, 1]) BONES.push({ name: `cheek${sx}`, pos: [sx * 0.19, 1.11, 0.8], parent: 2 });
+for (const sx of [-1, 1]) BONES.push({ name: `ear${sx}`, pos: [sx * 0.42, 1.47, 0.48], parent: 2 });
 const B = Object.fromEntries(BONES.map((b, i) => [b.name, i]));
 
 // ------------------------------------------------------------ the body volumes; each moves with one bone
 const P = [];
 const ell = (c, r, bone, k = 0.12, tag = '') => P.push({ f: (x, y, z) => sdEllipsoid(x, y, z, c, r), bone, k, tag });
+const mixed = (f, mix, k, tag) => P.push({ f, bone: mix[0][0], mix, k, tag });
 const cone = (a, b, r1, r2, bone, k = 0.1, tag = '') => P.push({ f: (x, y, z) => sdCone(x, y, z, a, b, r1, r2), bone, k, tag });
 // body: a soft barrel with a deeper chest and round haunches
 ell([0, 0.64, -0.04], [0.32, 0.3, 0.5], B.body, 0.12, 'torso');
@@ -80,9 +82,26 @@ for (const [sx, f] of LEGS) {
 }
 // collar: where the violet band sits on the neck; scene.js wraps it around the sculpted surface so it hugs from every angle
 export const COLLAR = { c: [0, 0.86, 0.44], axis: [0, 0.864, 0.504], r: 0.034 };
-// tail: up and gently curved, ending in the white tip
-cone([0, 0.74, -0.56], [0, 1.02, -0.8], 0.078, 0.062, B.tail1, 0.08, 'tail');
-cone([0, 1.02, -0.8], [0, 1.38, -0.84], 0.062, 0.046, B.tail2, 0.05, 'tip');
+// tail: one smooth, tapering curve (a beagle's sabre-shaped stern) that sweeps up and back to the white tip.
+// It is a chain of short segments blended together, skinned across two bones so a wag bends it like a whip.
+{
+  const q = (t) => { const u = 1 - t; return [0, u * u * 0.74 + 2 * u * t * 0.98 + t * t * 1.4, u * u * -0.55 + 2 * u * t * -0.98 + t * t * -0.86]; };
+  const N = 9;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, a = q(t0), b = q(t1);
+    const r0 = 0.082 - 0.036 * t0, r1 = 0.082 - 0.036 * t1;
+    const w = smoothstep(0.25, 0.75, (t0 + t1) / 2);
+    mixed((x, y, z) => sdCone(x, y, z, a, b, r0, r1), [[B.tail1, 1 - w], [B.tail2, w]], i ? 0.05 : 0.09, t0 > 0.72 ? 'tip' : 'tail');
+  }
+}
+// ears: long, soft, teardrop flaps that hang beside the cheeks, sculpted into the head at the root so there is no seam
+for (const sx of [-1, 1]) {
+  const A = [sx * 0.535, 1.31, 0.5], Ar = [0.05, 0.17, 0.13];
+  const Bc = [sx * 0.585, 1.08, 0.53], Br = [0.062, 0.21, 0.175];
+  const R = [sx * 0.43, 1.45, 0.48], Rr = [0.085, 0.07, 0.12];
+  mixed((x, y, z) => smin(smin(sdEllipsoid(x, y, z, A, Ar), sdEllipsoid(x, y, z, Bc, Br), 0.12), sdEllipsoid(x, y, z, R, Rr), 0.09),
+    [[B[`ear${sx}`], 1]], 0.035, 'ear');
+}
 
 // eye sockets, found on the head before they are carved
 const NO_SOCKETS = { on: false };
@@ -148,12 +167,16 @@ function paint(x, y, z, near, nrm) {
   const C = DOG_COLORS;
   const topShade = smoothstep(1.3, 1.66, y) * (1 - smoothstep(0.02, 0.08, tagD('head'))) * 0.6;
   const fur = 0.985 + noise(x * 30, y * 30, z * 30) * 0.03;
+  const earM = 1 - smoothstep(0.004, 0.02, tagD('ear'));
+  const earTip = smoothstep(1.1, 0.88, y);
   const out = [0, 0, 0];
   for (let i = 0; i < 3; i++) {
     let c = C.tan[i] + (C.tanDeep[i] - C.tan[i]) * topShade;
     c = c + (C.saddle[i] - c) * sad;
     c = c + (C.white[i] - c) * white;
-    out[i] = c * (white > 0.5 ? 1 : fur) / 255;
+    const ec = C.ear[i] + (C.saddle[i] - C.ear[i]) * earTip * 0.45;
+    c = c + (ec - c) * earM;
+    out[i] = c * (white > 0.5 && earM < 0.5 ? 1 : fur) / 255;
   }
   return out;
 }
@@ -204,7 +227,7 @@ function polygonize(F, bmin, bmax, cell) {
 
 /** Sculpt the body. cell is the grid size in dog units (0.018 is smooth on a 700px stage). */
 export function sculptDog(cell = 0.018) {
-  const { pos, idx } = polygonize(sdf, [-0.5, -0.02, -0.96], [0.5, 1.72, 1.12], cell);
+  const { pos, idx } = polygonize(sdf, [-0.7, -0.02, -1.0], [0.7, 1.72, 1.12], cell);
   const n = pos.length / 3;
   const normals = new Float32Array(n * 3), colors = new Float32Array(n * 3), skinIndex = new Uint16Array(n * 4), skinWeight = new Float32Array(n * 4);
   const near = new Float32Array(P.length);
@@ -221,7 +244,11 @@ export function sculptDog(cell = 0.018) {
     // skin weights: bones of the volumes closest to this vertex, smoothly blended across joints
     acc.fill(0);
     let dmin = 1e9; for (let i = 0; i < P.length; i++) dmin = Math.min(dmin, near[i]);
-    for (let i = 0; i < P.length; i++) { const e = near[i] - dmin; if (e < 0.18) acc[P[i].bone] += Math.exp(-e / 0.04); }
+    for (let i = 0; i < P.length; i++) {
+      const e = near[i] - dmin; if (e >= 0.18) continue;
+      const w = Math.exp(-e / 0.04);
+      if (P[i].mix) for (const [b, m] of P[i].mix) acc[b] += w * m; else acc[P[i].bone] += w;
+    }
     const top = [...acc.keys()].sort((a, b) => acc[b] - acc[a]).slice(0, 4);
     const sum = top.reduce((s, b) => s + acc[b], 0) || 1;
     top.forEach((b, j) => { skinIndex[v * 4 + j] = b; skinWeight[v * 4 + j] = acc[b] / sum; });
@@ -231,26 +258,6 @@ export function sculptDog(cell = 0.018) {
     field(...up.p, near); return { p, n, lid: paint(...up.p, near, up.n) };
   });
   return { positions: new Float32Array(pos), normals, colors, index: idx.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), skinIndex, skinWeight, eyes };
-}
-
-/** A beagle ear: a soft, slightly cupped flap that hangs from its root (ear space: root at 0, hanging down -y, thin in x). */
-export function sculptEar(cell = 0.014) {
-  const F = (x, y, z) => {
-    const flap = sdEllipsoid(x, y, z, [0, -0.26, 0.01], [0.058, 0.3, 0.2]);
-    const cup = sdEllipsoid(x, y, z, [-0.064, -0.26, 0.01], [0.045, 0.24, 0.15]);
-    return Math.max(smin(flap, sdEllipsoid(x, y, z, [0, -0.02, 0], [0.07, 0.06, 0.11]), 0.06), -cup);
-  };
-  const { pos, idx } = polygonize(F, [-0.1, -0.6, -0.24], [0.1, 0.1, 0.25], cell);
-  const n = pos.length / 3, normals = new Float32Array(n * 3), colors = new Float32Array(n * 3);
-  const g3 = (x, y, z, e = 0.002) => { const gx = F(x + e, y, z) - F(x - e, y, z), gy = F(x, y + e, z) - F(x, y - e, z), gz = F(x, y, z + e) - F(x, y, z - e); const l = len3(gx, gy, gz) || 1; return [gx / l, gy / l, gz / l]; };
-  for (let v = 0; v < n; v++) {
-    let x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
-    let g = g3(x, y, z); const d = F(x, y, z); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
-    pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z; g = g3(x, y, z); normals.set(g, v * 3);
-    const tip = smoothstep(-0.3, -0.5, y), inner = x < -0.02 ? 0.12 : 0;
-    for (let i = 0; i < 3; i++) colors[v * 3 + i] = (DOG_COLORS.ear[i] + (DOG_COLORS.saddle[i] - DOG_COLORS.ear[i]) * tip * 0.55) / 255 * (1 - inner);
-  }
-  return { positions: new Float32Array(pos), normals, colors, index: new Uint16Array(idx) };
 }
 
 /** A point on the sculpted surface, for placing the nose, smile, blush and collar. */

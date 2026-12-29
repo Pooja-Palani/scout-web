@@ -220,7 +220,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: 44px; min-width: 44px; padding: 0 20px;
-  border-radius: var(--r-sm); border: 1px solid var(--btn-bd);
+  border-radius: var(--r-pill); border: 1px solid var(--btn-bd);
   background: var(--btn-bg); color: var(--btn-fg);
   font-size: 0.9375rem; font-weight: 550; line-height: 1; letter-spacing: -0.005em; white-space: nowrap; text-decoration: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -264,13 +264,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- 7. Site nav ---------- */
 .site-header { position: fixed; inset: var(--s-3) 0 auto; z-index: 50; padding-inline: var(--s-3); pointer-events: none; }
-.nav { pointer-events: auto; max-width: var(--max); margin-inline: auto; height: var(--nav-h); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4); border-radius: var(--r-md); position: relative; isolation: isolate; }
+.nav { pointer-events: auto; max-width: var(--max); margin-inline: auto; height: var(--nav-h); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4); border-radius: var(--r-pill); position: relative; isolation: isolate; }
 /* The nav surface is its own layer behind the nav content */
 .nav > .nav__glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-right: var(--s-3); margin-right: auto; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
 .logo-mark { display: block; flex: none; object-fit: contain; }
 .nav-list { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.nav-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--t-control) var(--ease); }
+.nav-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--t-control) var(--ease); }
 .nav-link:hover { background: rgb(118 41 247 / 8%); }
 .nav-link[aria-current="page"], .nav-link[data-active="true"] { background: rgb(118 41 247 / 10%); color: var(--accent-text); }
 .nav-link .icon { width: 14px; height: 14px; transition: transform var(--t-control) var(--ease); }
@@ -330,7 +330,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Scout fetches: the Daily Brief the facts land in. Without JS or WebGL, or with reduced motion, it shows complete. */
 /* The Daily Brief card is thick glass: it holds the most text in the hero and sits over the moving scene */
-.say { position: absolute; right: 0; bottom: 4%; z-index: 2; width: min(300px, 56%); padding: var(--s-4); border-radius: var(--r-lg); display: grid; gap: var(--s-3); }
+.say { position: absolute; right: 0; bottom: 2%; z-index: 2; width: min(300px, 56%); padding: var(--s-4); border-radius: var(--r-lg); display: grid; gap: var(--s-3); }
 .say__meta { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
 .say__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(118 41 247 / 16%); }
 .say__body, .say__foot { display: grid; align-items: start; }
@@ -350,6 +350,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .is-fetching .say__text, .is-fetching .say__pill { opacity: 0; transform: translateY(6px); }
 .is-fetching .say__src li:not(.is-in) { opacity: 0; transform: scale(0.8); }
 .say__src li.is-in { background: var(--accent-tint); color: var(--accent-text); }
+/* later rounds: the chip whose fact just landed lights once */
+.say__src li.is-ping { animation: say-ping 900ms var(--ease) 1; }
+@keyframes say-ping { 0% { box-shadow: 0 0 0 0 rgb(118 41 247 / 0%); } 30% { box-shadow: 0 0 0 4px rgb(118 41 247 / 28%); } 100% { box-shadow: 0 0 0 0 rgb(118 41 247 / 0%); } }
+@media (prefers-reduced-motion: reduce) { .say__src li.is-ping { animation: none; } }
 .say__ghost { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; font-size: 0.75rem; font-weight: 600; line-height: 1.3; padding: 3px 8px; border-radius: var(--r-pill); background: var(--lg-thick); color: var(--accent-text-glass); border: 1px solid var(--accent); box-shadow: var(--lg-rim), var(--sh-1); white-space: nowrap; will-change: transform; }
 .stage__ctl { position: absolute; left: 0; bottom: 4%; z-index: 2; }
 .stage__ctl[hidden] { display: none; }

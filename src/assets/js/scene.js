@@ -6,7 +6,7 @@
 // within 4.5 s. Reduced motion renders the finished scene as one still frame.
 import * as THREE from 'three';
 import { RoomEnvironment } from '/assets/vendor/RoomEnvironment.js';
-import { BONES, COLLAR, DOG_COLORS, sculptDog, sculptEar, surface } from '/assets/js/dog.js';
+import { BONES, COLLAR, DOG_COLORS, sculptDog, surface } from '/assets/js/dog.js';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { violet: 0x7629F7, violetLight: 0xA97BFF, lilac: 0xD9C6FF, glow: 0xF1E9FF, ink: 0x090521 };
@@ -50,15 +50,27 @@ function sourceCard({ type, text, w = 1.86, h = 0.58 }) {
     ctx.save(); ctx.shadowColor = 'rgba(20,18,31,.08)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
     rr(pad, pad, W, H, r); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
     rr(pad + 1.5, pad + 1.5, W - 3, H - 3, r); ctx.lineWidth = on ? 3 : 2; ctx.strokeStyle = on ? '#7629F7' : '#DDDBE4'; ctx.stroke();
-    const x = pad + 0.16 * px;
+    const x = pad + 0.12 * px;
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `600 ${Math.round(0.115 * px)}px "Geist", system-ui, sans-serif`;
-    ctx.fillStyle = '#6A1FE0';
-    ctx.fillText(type, x, pad + H * 0.42);
-    ctx.font = `600 ${Math.round(0.142 * px)}px "Geist", system-ui, sans-serif`;
-    ctx.fillStyle = '#14121F';
-    let t = text; while (ctx.measureText(t).width > W - 0.32 * px && t.length > 4) t = t.slice(0, -2) + '…';
-    ctx.fillText(t, x, pad + H * 0.74);
+    const room = W - 0.24 * px;
+    // label and value share one size on every card; each wraps onto a second line when it needs to, never cut off
+    const font = (f) => { ctx.font = `600 ${Math.round(f * px)}px "Geist", system-ui, sans-serif`; };
+    const wrap = (str) => {
+      const words = str.split(' '), lines = []; let line = '';
+      for (const w of words) { const t = (line + ' ' + w).trim(); if (line && ctx.measureText(t).width > room) { lines.push(line); line = w; } else line = t; }
+      lines.push(line); return lines;
+    };
+    let size = 0.13, lab, val;
+    for (;;) {
+      font(size); lab = wrap(type); val = wrap(text);
+      const widest = Math.max(...lab.concat(val).map((l) => ctx.measureText(l).width));
+      if ((lab.length + val.length <= 4 && widest <= room) || size < 0.09) break;
+      size -= 0.004;
+    }
+    const lh = size * px * 1.22, top = pad + 0.13 * px + size * px * 0.85;
+    lab.forEach((l, i) => { ctx.fillStyle = '#6A1FE0'; ctx.fillText(l, x, top + i * lh); });
+    const vTop = top + lab.length * lh + 0.05 * px;
+    val.forEach((l, i) => { ctx.fillStyle = '#14121F'; ctx.fillText(l, x, vTop + i * lh); });
     tex.needsUpdate = true;
   };
   draw();
@@ -163,7 +175,7 @@ export function mount(host) {
   // The mascot's fetch plays once, pauses off screen or in a hidden tab, and has a visible Pause / Replay control
   const ctl = host.querySelector('[data-ctl]');
   let userPaused = false;
-  const label = () => { if (ctl) ctl.textContent = app.done() ? 'Replay' : userPaused ? 'Play' : 'Pause'; };
+  const label = () => { if (ctl) { ctl.textContent = userPaused ? 'Play' : 'Pause'; ctl.setAttribute('aria-label', userPaused ? 'Play the animation' : 'Pause the animation'); } };
   const run = () => { if (app.play && app.isReady() && !userPaused && !app.done() && visible && !document.hidden) { app.play(); start(); } label(); };
   if (app.play) {
     if (REDUCE || !window.gsap) app.ready.then(() => { app.skip(); frame(0.016); frame(1.2); });
@@ -171,8 +183,7 @@ export function mount(host) {
       app.ready.then(() => { if (ctl) ctl.hidden = false; setTimeout(run, 250); });
       app.onDone = label;
       ctl?.addEventListener('click', () => {
-        if (app.done()) { userPaused = false; app.play(); start(); }
-        else if (userPaused) { userPaused = false; run(); }
+        if (userPaused) { userPaused = false; run(); }
         else { userPaused = true; app.pause(); }
         label();
       });
@@ -194,14 +205,15 @@ export function mount(host) {
 // The story the hero tells (ui.md 8.1, 10.1): your systems float as flat cards. Scout trots in, follows the scent from card to card,
 // catches the fact each one drops and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
 // answer first, with a draft waiting for approval, and Scout turns to the visitor. The floor is y = 0 and Scout faces +z at rest.
-const SOURCES = [   // visiting order. A tidy 3-over-2 wall of systems behind Scout, all facing the visitor
-  { type: 'ServiceNow', text: '2 open P1 cases', pos: [1.0, 2.45, -2.4], stop: [0.85, -1.2] },
-  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 3.2, -2.4], stop: [1.75, -1.35] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 3.2, -2.4], stop: [0, -1.35] },
-  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 3.2, -2.4], stop: [-1.75, -1.35] },
-  { type: 'Gong call', text: 'Budget moves to April', pos: [-1.0, 2.45, -2.4], stop: [-0.85, -1.2] },
+const SOURCES = [   // the systems, named by kind, in the order Scout visits them: a low arc of cards it can reach with a paw
+  { type: 'Service management', text: '2 open P1 cases', pos: [2.64, 0.46, -1.4] },
+  { type: 'CRM', text: 'Renewal · Proposal', pos: [1.32, 0.46, -0.72] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 0.46, -0.45] },
+  { type: 'Email', text: 'Ana: renewal pricing?', pos: [-1.32, 0.46, -0.72] },
+  { type: 'Call monitoring', text: 'Budget moves to April', pos: [-2.64, 0.46, -1.4] },
 ];
-const ENTER = [4.8, -0.4], REST = [-1.1, 1.0];
+const REACH = 1.1;   // Scout stands this far behind a card, so its paw lands on the card's top edge
+const ENTER = [4.9, -2.4], REST = [-0.3, -1.5];
 
 // Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
 const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, blush: 0xF7A9A8 };
@@ -219,7 +231,9 @@ function canvasTexture(w, h, draw) {
 
 /** The fact a card drops: a small white tab with the system's name. */
 function factToken(type) {
-  const px = 256, w = 0.78, h = 0.26, pad = 4;
+  const px = 256, h = 0.26, pad = 4;
+  const m0 = document.createElement('canvas').getContext('2d'); m0.font = `600 ${Math.round(0.12 * px)}px "Geist", system-ui, sans-serif`;
+  const w = Math.max(0.78, m0.measureText(type).width / px + 0.3);   // the pill grows to fit its label
   const tex = canvasTexture(Math.round(w * px) + pad * 2, Math.round(h * px) + pad * 2, (ctx, W, H) => {
     const r = 0.13 * px;
     ctx.beginPath(); ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, r); ctx.fillStyle = '#FFFFFF'; ctx.fill();
@@ -275,10 +289,9 @@ function buildMascot(scene, host) {
   const along = (obj, n) => obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...n));
   const sp = (from, to) => surface.point(from, to);
 
-  function assemble(d, ear) {
+  function assemble(d) {
     const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);   // vertex colours are painted in sRGB
     for (let i = 0; i < d.colors.length; i++) d.colors[i] = toLin(d.colors[i]);
-    for (let i = 0; i < ear.colors.length; i++) ear.colors[i] = toLin(ear.colors[i]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(d.positions, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(d.normals, 3));
@@ -340,30 +353,19 @@ function buildMascot(scene, host) {
       const b = sp([sx * 0.42, 1.17, 1.4], [sx * 0.22, 1.12, 0.7]);
       const m = ball(M.blush, 1, 0.075, 0.045, 0.01, 0, 0, 0, 20); m.position.copy(local(H, b.p.map((v, i) => v + b.n[i] * 0.004))); along(m, b.n); head.add(m);
     }
-    // ears: separately sculpted flaps that hang from the head and swing on springs
-    const earGeo = new THREE.BufferGeometry();
-    earGeo.setAttribute('position', new THREE.BufferAttribute(ear.positions, 3));
-    earGeo.setAttribute('normal', new THREE.BufferAttribute(ear.normals, 3));
-    earGeo.setAttribute('color', new THREE.BufferAttribute(ear.colors, 3));
-    earGeo.setIndex(new THREE.BufferAttribute(ear.index, 1));
-    const earMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.78, sheen: 0.9, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xE8B88A) });
-    for (const sx of [-1, 1]) {
-      const r = sp([sx * 0.9, 1.43, 0.5], [0, 1.43, 0.5]);
-      const pivot = new THREE.Group(); pivot.position.copy(local(H, [r.p[0] + sx * 0.01, r.p[1], r.p[2] - 0.02])); head.add(pivot);
-      const flap = new THREE.Mesh(earGeo, earMat); flap.scale.x = sx; flap.castShadow = true; pivot.add(flap);
-      ears.push({ pivot, sx, z: spring(70, 7), x: spring(70, 7) });
-    }
+    // ears are part of the sculpt, on their own bones, so they swing from a seamless root
+    for (const sx of [-1, 1]) ears.push({ pivot: bones.find((b) => b.name === `ear${sx}`), sx, z: spring(55, 6), x: spring(55, 6) });
     // violet collar: a band traced around the sculpted neck surface, so it hugs it from every angle; the Scout tag hangs in front
     const { c: cc, axis: ca, r: cr } = COLLAR, cu = [1, 0, 0], cv = [0, ca[2], -ca[1]];
     const ring = [];
     for (let i = 0; i < 48; i++) {
       const th = (i / 48) * Math.PI * 2, dir = [0, 1, 2].map((j) => Math.cos(th) * cu[j] + Math.sin(th) * cv[j]);
-      const hit = sp(dir.map((v, j) => cc[j] + v * 0.7), cc);
+      const hit = sp(dir.map((v, j) => cc[j] + v * 0.45), cc);
       ring.push(local(1, hit.p.map((v, j) => v + hit.n[j] * cr * 0.55)));
     }
     const collar = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true, 'centripetal'), 96, cr, 12, true), M.collar);
     collar.castShadow = true; neck.add(collar);
-    const frontHit = sp([cc[0], cc[1] - cv[1] * 0.7, cc[2] - cv[2] * 0.7], cc);
+    const frontHit = sp([cc[0], cc[1] - cv[1] * 0.45, cc[2] - cv[2] * 0.45], cc);
     tagPivot = new THREE.Group(); tagPivot.position.copy(local(1, frontHit.p.map((v, j) => v + frontHit.n[j] * cr * 1.6))); neck.add(tagPivot);
     const tag = new THREE.Group(); tag.position.y = -0.07; tag.rotation.x = -0.25; tagPivot.add(tag);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 32), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
@@ -373,11 +375,11 @@ function buildMascot(scene, host) {
   }
   const readyP = new Promise((resolve) => {
     const cell = innerWidth >= 640 && (navigator.hardwareConcurrency || 4) >= 4 ? 0.02 : 0.026;
-    const done = (d, ear) => { assemble(d, ear); resolve(); };
-    const sync = () => done(sculptDog(cell), sculptEar());
+    const done = (d) => { assemble(d); resolve(); };
+    const sync = () => done(sculptDog(cell));
     try {
       const w = new Worker('/assets/js/dog-worker.js', { type: 'module' });
-      w.onmessage = (e) => { w.terminate(); done(e.data.d, e.data.ear); };
+      w.onmessage = (e) => { w.terminate(); done(e.data.d); };
       w.onerror = () => { w.terminate(); sync(); };
       w.postMessage({ cell });
     } catch { sync(); }
@@ -387,8 +389,8 @@ function buildMascot(scene, host) {
 
   /* ---- The systems, the facts they drop, paw prints and scent ---- */
   const cards = SOURCES.map((s, i) => {
-    const card = sourceCard({ type: s.type, text: s.text, w: 1.86, h: 0.56 });
-    card.position.set(...s.pos); card.userData.phase = i * 1.3;
+    const card = sourceCard({ type: s.type, text: s.text, w: 1.3, h: 0.9 });
+    card.position.set(...s.pos); card.rotation.set(-0.1, -s.pos[0] * 0.22, 0); card.userData.phase = i * 1.3; card.userData.press = 0;
     root.add(card);
     const token = factToken(s.type); root.add(token);
     return { card, token, k: 0, held: false };
@@ -407,7 +409,7 @@ function buildMascot(scene, host) {
   const v3 = new THREE.Vector3(), v3b = new THREE.Vector3(), q = new THREE.Quaternion();
 
   // State the GSAP timeline animates; the frame loop turns it into a walk
-  const S = { x: ENTER[0], z: ENTER[1], lookUp: 0, curious: 0, fx: 0, fz: 4, idle: 0, happy: 0 };
+  const S = { x: ENTER[0], z: ENTER[1], lookUp: 0, curious: 0, fx: 0, fz: 4, idle: 0, happy: 0, tap: 0, paw: 1, rear: 0 };
   let heading = -Math.PI / 2, speed = 0, gait = 0, prevX = S.x, prevZ = S.z, lastSin = 0, sniffing = 0;
   let blinkAt = 1.5, blinkT = -1, hello = -1, prevHeadRy = 0, browUp = 0, smileUp = 0, gazeX = 0, gazeY = 0, wagPhase = 0;
   const OPEN = -Math.PI / 2 + 0.05;
@@ -423,10 +425,15 @@ function buildMascot(scene, host) {
     host.appendChild(g);
     const w = g.offsetWidth, h = g.offsetHeight;
     gsap.set(g, { x: (v3.x + 1) / 2 * r.width - w / 2, y: (1 - v3.y) / 2 * r.height - h / 2, scale: 0.8 });
-    gsap.timeline({ onComplete: () => { g.remove(); chips[i].classList.add('is-in'); } })
+    gsap.timeline({ onComplete: () => { g.remove(); ping(chips[i]); } })
       .to(g, { x: cr.left - r.left + cr.width / 2 - w / 2, duration: 1.1, ease: 'sine.inOut' }, 0)
       .to(g, { y: cr.top - r.top + cr.height / 2 - h / 2, duration: 1.1, ease: 'power1.in' }, 0)
       .to(g, { scale: 1, duration: 1.1, ease: 'sine.out' }, 0);
+  }
+  function ping(ch) {   // first pass: the chip appears; later passes: it lights briefly
+    if (!ch) return;
+    if (!ch.classList.contains('is-in')) { ch.classList.add('is-in'); return; }
+    ch.classList.remove('is-ping'); void ch.offsetWidth; ch.classList.add('is-ping');
   }
   function reset() {
     S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.fx = 0; S.fz = 4;
@@ -440,49 +447,63 @@ function buildMascot(scene, host) {
     host.classList.remove('is-fetching'); host.classList.add('is-done');
     chips.forEach((ch) => ch.classList.add('is-in'));
   }
-  // One scripted fetch, about 14 s, paced so each card gets a calm beat. It plays once when the hero is in view; the stage has a Pause control (WCAG 2.2.2).
-  const tl = gsap.timeline({ paused: true, onStart: reset, onComplete: () => { S.idle = 1; api.onDone?.(); } });
-  let at = 0, from = ENTER;
-  const walk = (to, pace = 1.9) => {
-    const d = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.8, d / pace);
+  // The fetch loops. The first pass trots in and fills the brief; after that Scout rests behind the cards for a few
+  // seconds, then makes the round again. A Pause control stops it (WCAG 2.2.2), and it holds off screen and in hidden tabs.
+  const tl = gsap.timeline({ paused: true, onStart: reset });
+  let at = 0, from = ENTER, first = true;
+  const walk = (to, pace = 1.6) => {
+    const d = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.9, d / pace);
     tl.to(S, { x: to[0], z: to[1], duration: dur, ease: 'sine.inOut' }, at);
     at += dur; from = to;
   };
-  SOURCES.forEach((s, i) => {
-    walk(s.stop);
-    const c = cards[i];
-    tl.call(() => { S.fx = s.pos[0]; S.fz = s.pos[2]; }, null, at - 0.35)
-      .to(S, { lookUp: 1, curious: 1, duration: 0.6, ease: 'sine.inOut' }, at - 0.25)          // look up at the card
-      .call(() => { c.card.userData.setOn(true); sniffing = 0.5; }, null, at + 0.25)          // a short sniff
-      .call(() => { c.held = true; c.k = 0; c.token.visible = true; }, null, at + 0.55)
-      .to(c, { k: 1, duration: 0.55, ease: 'sine.inOut' }, at + 0.55)                         // the fact floats down to Scout
-      .to(S, { lookUp: 0, curious: 0, duration: 0.6, ease: 'sine.inOut' }, at + 1.05)
-      .call(() => c.card.userData.setOn(false), null, at + 1.2)
-      .call(() => send(i), null, at + 1.35);                                                   // and on to the brief
-    at += 1.1;
-  });
-  walk(REST, 1.6);
-  tl.call(() => { S.fx = -6; S.fz = 9; }, null, at - 0.8)   // a three-quarter turn toward the headline and buttons, so the wagging tail shows
-    .to(S, { lookUp: 0.25, duration: 0.6, ease: 'sine.inOut' }, at - 0.4)
-    .call(() => { finish(); hello = 0; S.happy = 2.4; }, null, at + 0.1);
+  const round = () => {
+    tl.to(S, { idle: 0, duration: 0.4 }, at);
+    SOURCES.forEach((s, i) => {
+      walk([s.pos[0] * 0.97, s.pos[2] - REACH]);
+      const c = cards[i], pawSide = i % 2 ? -1 : 1;
+      tl.call(() => { S.fx = s.pos[0]; S.fz = 8; S.paw = pawSide; }, null, at - 0.4)                 // face the card
+        .to(S, { lookUp: -0.45, curious: 1, duration: 0.5, ease: 'sine.inOut' }, at - 0.3)          // look down at it
+        .call(() => { sniffing = 0.45; }, null, at)
+        .to(S, { tap: 1, rear: 1, duration: 0.45, ease: 'sine.inOut' }, at + 0.2)                   // lift a paw onto the card
+        .to(c.card.userData, { press: 1, duration: 0.12, ease: 'power2.out' }, at + 0.6)            // tap: the card dips and lights
+        .call(() => { c.card.userData.setOn(true); c.held = true; c.k = 0; c.token.visible = true; }, null, at + 0.62)
+        .to(c, { k: 1, duration: 0.5, ease: 'sine.inOut' }, at + 0.7)                                // the fact rises to Scout's mouth
+        .to(c.card.userData, { press: 0, duration: 0.35, ease: 'sine.out' }, at + 0.75)
+        .to(S, { tap: 0, rear: 0, duration: 0.45, ease: 'sine.inOut' }, at + 0.8)
+        .to(S, { lookUp: 0, curious: 0, duration: 0.45, ease: 'sine.inOut' }, at + 1.0)
+        .call(() => c.card.userData.setOn(false), null, at + 1.4)
+        .call(() => send(i), null, at + 1.25);                                                       // and on to the brief
+      at += 1.45;
+    });
+    walk(REST, 1.5);
+    tl.call(() => { S.fx = -6; S.fz = 9; }, null, at - 0.7)        // a three-quarter turn toward the headline, so the wagging tail shows
+      .to(S, { lookUp: 0.2, duration: 0.6, ease: 'sine.inOut' }, at - 0.4)
+      .call(() => { finish(); hello = 0; S.happy = 2.6; }, null, at + 0.1)
+      .to(S, { idle: 1, duration: 0.6 }, at + 0.2);
+    at += 4.5;   // rest, follow the pointer, then go again
+  };
+  round();
+  const loopStart = at;   // later rounds start from the rest spot behind the cards
+  round();
+  tl.call(() => tl.seek(loopStart), null, at);
 
-  function floatCards(t, energy) {   // cards float gently
-    cards.forEach((c, i) => { c.card.position.y = SOURCES[i].pos[1] + Math.sin(t * 0.9 + c.card.userData.phase) * 0.05 * energy; });
+  function floatCards(t, energy) {   // cards float a little; a tapped card dips under the paw
+    cards.forEach((c, i) => { c.card.position.y = SOURCES[i].pos[1] + Math.sin(t * 0.9 + c.card.userData.phase) * 0.02 * energy - c.card.userData.press * 0.05; });
   }
   const api = {
     ready: readyP,
     isReady: () => ready,
     fit(cam, size) {
       camera = cam;
-      cam.position.set(0, 3.3, 10.4);
-      cam.lookAt(0, 0.8, -0.3);
+      cam.position.set(0, 3.3, 10.1);
+      cam.lookAt(0, 0.3, -0.8);
     },
-    play() { if (tl.progress() === 1 || tl.progress() === 0) tl.restart(); else tl.play(); },
+    play() { if (tl.time() === 0) tl.restart(); else tl.play(); },
     pause() { tl.pause(); },
     paused: () => tl.paused() || !tl.isActive(),
-    done: () => tl.progress() === 1,
+    done: () => false,   // it loops
     busy: () => tl.isActive(),
-    skip() { tl.progress(1, true); finish(); S.idle = 1; prevX = S.x; prevZ = S.z; S.fx = -6; S.fz = 9; heading = Math.atan2(S.fx - S.x, S.fz - S.z); },
+    skip() { tl.progress(0.999, true); finish(); S.idle = 1; prevX = S.x; prevZ = S.z; S.fx = -6; S.fz = 9; heading = Math.atan2(S.fx - S.x, S.fz - S.z); },
     wave() { hello = 0; S.happy = 1.8; },
     update(t, dt, p, scroll, energy) {
       dt = Math.max(dt, 1e-4);
@@ -502,10 +523,16 @@ function buildMascot(scene, host) {
         l.upper.rotation.x = Math.sin(ph) * 0.55 * a;
         l.lower.rotation.x = Math.max(0, -Math.cos(ph)) * (l.front ? 0.8 : 0.55) * a;
       }
+      // the tap: Scout rocks back a little and lifts one front paw onto the card
+      const tapLeg = legs[S.paw > 0 ? 1 : 0];
+      tapLeg.upper.rotation.x = THREE.MathUtils.lerp(tapLeg.upper.rotation.x, -1.35, S.tap);
+      tapLeg.lower.rotation.x = THREE.MathUtils.lerp(tapLeg.lower.rotation.x, 0.4, S.tap);
+      legs[2].upper.rotation.x += 0.2 * S.rear; legs[3].upper.rotation.x += 0.2 * S.rear;
       const breathe = Math.sin(t * 2.2) * 0.006 * energy;
       body.position.y = 0.62 + Math.abs(sg) * 0.045 * a + breathe;
       body.rotation.z = sg * 0.035 * a;
-      body.rotation.x = -0.04 * a;
+      body.rotation.x = -0.04 * a - 0.2 * S.rear;
+      body.position.y += 0.07 * S.rear;
       // paw prints: each time a diagonal pair lands
       if (a > 0.3 && Math.sign(sg) !== Math.sign(lastSin)) {
         for (const l of legs) if (Math.sin(gait + l.phase) < 0.1) {
@@ -569,7 +596,7 @@ function buildMascot(scene, host) {
         const base = SOURCES[i].pos;
         if (!c.held) return;
         mouth.getWorldPosition(v3);
-        v3b.set(base[0], base[1] - 0.3, base[2]);
+        v3b.set(base[0], base[1] + 0.45, base[2]);
         c.token.position.lerpVectors(v3b, v3, c.k);
         head.getWorldQuaternion(q); c.token.quaternion.copy(q);
         c.token.scale.setScalar(0.7 + c.k * 0.3);
