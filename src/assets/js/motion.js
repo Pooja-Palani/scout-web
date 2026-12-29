@@ -63,11 +63,13 @@
     if (vis) gsap.from(vis, { opacity: 0, y: 30, scale: 0.96, duration: 1.1, delay: 0.35 });
     var say = $('[data-say]', hero);
     if (say) {
-      var sayText = $('[data-say-text]', say);
-      var sw = SplitText.create(sayText, { type: 'words', aria: 'none' });
-      gsap.timeline({ delay: 1.1 })
-        .from(say, { opacity: 0, y: 14, scale: 0.9, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.6)' })
-        .from(sw.words, { opacity: 0, duration: 0.01, stagger: 0.05 }, 0.3);
+      // scene.js plays the fetch into the brief; if WebGL never starts it, the finished brief shows after 3 s (ui.md 10)
+      var fetchStage = say.closest('[data-mascot]');
+      if (fetchStage) {
+        fetchStage.classList.add('is-fetching');
+        setTimeout(function () { if (!fetchStage.classList.contains('is-live')) fetchStage.classList.remove('is-fetching'); }, 3000);
+      }
+      gsap.from(say, { opacity: 0, y: 14, duration: 0.7, delay: 0.5 });
     }
   }
   done();

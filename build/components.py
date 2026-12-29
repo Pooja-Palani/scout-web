@@ -76,9 +76,9 @@ def logo(size=30):
 
 
 # ---------------------------------------------------------------- mascot: Scout the beagle puppy (static SVG, also the WebGL fallback)
-def mascot_svg(uid="m", size=None, cls=""):
+def mascot_svg(uid="m", size=None, cls="", pose="face"):
     from mascot import puppy_svg
-    return puppy_svg("sit", cls)
+    return puppy_svg(pose, cls)
 
 
 # ---------------------------------------------------------------- primitives
@@ -139,16 +139,20 @@ def hero(eyebrow, h1, intro, ctas=None, visual=None, crumbs=None, note=None, hom
 </div></div></section>'''
 
 
+MASCOT_SOURCES = ["ServiceNow", "Salesforce", "Calendar", "Outlook", "Gong call"]   # the order Scout visits them (scene.js SOURCES)
 def mascot_stage(say_meta, say_text):
-    """Scout, the 3D puppy mascot, with one line from the Daily Brief."""
-    return f'''<div class="stage stage--hero" data-mascot>
+    """Scout, the 3D puppy, fetches one fact from each system and brings it to the Daily Brief (ui.md 8.1, 10.1)."""
+    src = "".join(f'<li data-src="{i}">{n}</li>' for i, n in enumerate(MASCOT_SOURCES))
+    return f'''<div class="stage stage--hero stage--fetch" data-mascot>
 <div class="stage__floor" aria-hidden="true"></div>
-<div class="stage__art" role="img" aria-label="Scout, a puppy mascot, gathering context from email, calendar, CRM, calls and service tickets">{mascot_svg("hero", cls="stage__poster")}</div>
-<div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div><p><span class="sr-only">{say_text}</span><span data-say-text aria-hidden="true">{say_text}</span></p></div>
+<div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, fetches one fact each from ServiceNow, Salesforce, Calendar, Outlook and a Gong call and brings them to the Daily Brief">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
 <button class="stage__hit" type="button" aria-label="Say hello to Scout" data-wave></button>
+<div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div>
+<div class="say__body"><span class="say__skel" aria-hidden="true"><i></i><i></i><i></i></span><p class="say__text">{say_text}</p></div>
+<ul class="say__src" aria-label="Sources">{src}</ul>
+<div class="say__foot"><span class="say__wait" aria-hidden="true">Fetching context from your systems</span><p class="say__pill">Draft reply ready for your approval</p></div></div>
+<button class="btn btn--outline stage__ctl" type="button" data-ctl hidden>Pause</button>
 </div>'''
-
-
 def graph_stage(labels=None):
     return f'''<div class="stage stage--hero" data-graph>
 <div class="stage__art" role="img" aria-label="A 3D Enterprise Knowledge Graph: a Meridian renewal deal at the centre, linked to a person, an account, an email, a call, a commitment and content. A question travels from the deal to the playbook rule and on to the approver.">

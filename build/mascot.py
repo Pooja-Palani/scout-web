@@ -20,9 +20,9 @@ def head(cx, cy, tilt=0, squint=False):
             f'<path d="M{cx-12} {cy-66}C{cx-6} {cy-20} {cx-18} {cy+2} {cx-40} {cy+22}C{cx-52} {cy+50} {cx-24} {cy+68} {cx} {cy+68}'
             f'C{cx+24} {cy+68} {cx+52} {cy+50} {cx+40} {cy+22}C{cx+18} {cy+2} {cx+6} {cy-20} {cx+12} {cy-66}Z" fill="{WHITE}"/>'
             f'{ear(-1)}{ear(1)}{eye(cx-32)}{eye(cx+32)}'
-            # open, happy smile with the tongue showing, under two cheeks; soft blush
-            f'<path d="M{cx-17} {cy+40}q17 30 34 0Z" fill="{BROWN_D}"/><path d="M{cx-9} {cy+52}q9 12 18 0q-9-6-18 0Z" fill="{TONGUE}"/>'
+            # calm closed smile: two white cheeks with a soft ω drawn under the nose
             f'<ellipse cx="{cx-12}" cy="{cy+38}" rx="14" ry="10" fill="{WHITE}"/><ellipse cx="{cx+12}" cy="{cy+38}" rx="14" ry="10" fill="{WHITE}"/>'
+            f'<path d="M{cx} {cy+30}v10M{cx-20} {cy+42}q10 9 20-2q10 11 20 2" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
             f'<path d="M{cx-13} {cy+18}q13-9 26 0q-3 14-13 15q-10-1-13-15Z" fill="{INK}"/><ellipse cx="{cx-4}" cy="{cy+20}" rx="4" ry="2" fill="#fff" opacity=".8"/>'
             f'<ellipse cx="{cx-50}" cy="{cy+20}" rx="11" ry="7" fill="{BLUSH}" opacity=".5"/><ellipse cx="{cx+50}" cy="{cy+20}" rx="11" ry="7" fill="{BLUSH}" opacity=".5"/></g>')
 
@@ -78,10 +78,19 @@ def scent():
             + leg(148, WHITE) + leg(264, WHITE) + head(136, 186, tilt=6, squint=True) + collar(142, 250))
 
 
-POSES = {"sit": sit, "tilt": tilt, "scent": scent}
+def face():
+    """The site mascot: Scout's head on a short neck (CTA art) with the violet collar and tag."""
+    return (shadow(386, 90) +
+            f'<path d="M156 300h88v40h-88Z" fill="{TAN}"/>'
+            + f'<g transform="translate(200 200) scale(1.6) translate(-200 -200)">' + head(200, 200) + '</g>'
+            + f'<path d="M136 332q64 30 128 0" fill="none" stroke="{VIOLET}" stroke-width="16" stroke-linecap="round"/>' + tag(200, 362))
 
 
-def puppy_svg(pose="sit", cls="", label=""):
+POSES = {"face": face, "sit": sit, "tilt": tilt, "scent": scent}
+
+
+def puppy_svg(pose="face", cls="", label=""):
     a11y = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true" focusable="false"'
     c = f' class="{cls}"' if cls else ""
-    return f'<svg{c} xmlns="http://www.w3.org/2000/svg" viewBox="40 60 320 340" {a11y}>{POSES[pose]()}</svg>'
+    vb = "40 40 320 360" if pose == "face" else "40 60 320 340"
+    return f'<svg{c} xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" {a11y}>{POSES[pose]()}</svg>'

@@ -1,8 +1,9 @@
 // Scout 3D scenes (three.js).
-// - mascot: Scout, a friendly matte 3D beagle puppy, with flat source cards (email, calendar, CRM, call, service) whose threads lead to it.
+// - mascot: Scout, a matte 3D beagle puppy that trots in and fetches one fact from each system card into the Daily Brief.
 // - graph: the Enterprise Knowledge Graph as round entities joined by light, with a question walking the graph.
-// Motion rules (ui.md 10.1): loaded after the page is interactive, SVG poster first, no pause button needed because
-// motion only runs while the visitor interacts and settles within 5 s (WCAG 2.2.2). Reduced motion renders one still frame.
+// Motion rules (ui.md 10.1): loaded after the page is interactive, SVG poster first. The mascot's fetch runs about 9 s once,
+// so the stage has a Pause / Replay button (WCAG 2.2.2); after it, motion only runs while the visitor interacts and settles
+// within 4.5 s. Reduced motion renders the finished scene as one still frame.
 import * as THREE from 'three';
 import { RoomEnvironment } from '/assets/vendor/RoomEnvironment.js';
 
@@ -41,12 +42,13 @@ function sourceCard({ type, text, w = 1.86, h = 0.58 }) {
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const rr = (x, y, ww, hh, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + ww, y, x + ww, y + hh, r); ctx.arcTo(x + ww, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + ww, y, r); ctx.closePath(); };
+  let on = false;
   const draw = () => {
     ctx.clearRect(0, 0, c.width, c.height);
     const W = c.width - pad * 2, H = c.height - pad * 2, r = 0.12 * px;
     ctx.save(); ctx.shadowColor = 'rgba(20,18,31,.08)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
     rr(pad, pad, W, H, r); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
-    rr(pad + 1, pad + 1, W - 2, H - 2, r); ctx.lineWidth = 2; ctx.strokeStyle = '#DDDBE4'; ctx.stroke();
+    rr(pad + 1.5, pad + 1.5, W - 3, H - 3, r); ctx.lineWidth = on ? 3 : 2; ctx.strokeStyle = on ? '#7629F7' : '#DDDBE4'; ctx.stroke();
     const x = pad + 0.16 * px;
     ctx.textBaseline = 'alphabetic';
     ctx.font = `600 ${Math.round(0.115 * px)}px "Geist", system-ui, sans-serif`;
@@ -63,7 +65,7 @@ function sourceCard({ type, text, w = 1.86, h = 0.58 }) {
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
   const label = new THREE.Mesh(new THREE.PlaneGeometry(w * c.width / (c.width - pad * 2), h * c.height / (c.height - pad * 2)), mat);
   label.renderOrder = 3; g.add(label);
-  g.userData = { label, mat, w, h };
+  g.userData = { label, mat, w, h, setOn(v) { if (v !== on) { on = v; draw(); } } };
   return g;
 }
 
@@ -94,7 +96,7 @@ export function mount(host) {
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
     scene.environmentIntensity = 0.35;
   }
-  const app = kind === 'mascot' ? buildMascot(scene) : buildGraph(scene);
+  const app = kind === 'mascot' ? buildMascot(scene, host) : buildGraph(scene);
 
   const size = { w: 1, h: 1 };
   const resize = () => {
@@ -127,6 +129,7 @@ export function mount(host) {
   const timer = new THREE.Timer();
   let t = 0;
   function frame(dt) {
+    if (app.busy?.()) awakeUntil = Math.max(awakeUntil, performance.now() + 1500);
     const awake = performance.now() < awakeUntil;
     energy = damp(energy, awake ? 1 : 0, 2.2, dt);
     t += dt * (0.25 + energy * 0.75);
@@ -155,8 +158,29 @@ export function mount(host) {
   if (REDUCE) host.dataset.static = '';
   start();
 
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(2500); }, { rootMargin: '80px' }).observe(host);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(2000); });
+  // The mascot's fetch plays once, pauses off screen or in a hidden tab, and has a visible Pause / Replay control
+  const ctl = host.querySelector('[data-ctl]');
+  let userPaused = false;
+  const label = () => { if (ctl) ctl.textContent = app.done() ? 'Replay' : userPaused ? 'Play' : 'Pause'; };
+  const run = () => { if (app.play && !userPaused && !app.done() && visible && !document.hidden) { app.play(); start(); } label(); };
+  if (app.play) {
+    if (REDUCE || !window.gsap) { app.skip(); frame(0.016); }
+    else {
+      if (ctl) ctl.hidden = false;
+      setTimeout(run, 350);
+      app.onDone = label;
+      ctl?.addEventListener('click', () => {
+        if (app.done()) { userPaused = false; app.play(); start(); }
+        else if (userPaused) { userPaused = false; run(); }
+        else { userPaused = true; app.pause(); }
+        label();
+      });
+    }
+  }
+  const hold = () => { if (app.pause && !app.done()) app.pause(); };
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { wake(2500); run(); } else hold(); }, { rootMargin: '80px' }).observe(host);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(2000); run(); } else hold(); });
 
   host.querySelector('[data-wave]')?.addEventListener('click', () => {
     app.wave?.();
@@ -165,194 +189,337 @@ export function mount(host) {
   });
 }
 
-/* ------------------------------------------------------------------ Scout the beagle puppy and the source cards */
-const SOURCES = [   // two columns either side of Scout, clear of its ears
-  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.28, 0.45, 0] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [2.28, 1.2, 0] },
-  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.32, -0.15, 0] },
-  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.3, -1.35, 0] },
-  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.28, -1.5, 0] },
-]
+/* ------------------------------------------------------------------ Scout the beagle: fetches context from each system into the Daily Brief */
+// The story the hero tells (ui.md 8.1, 10.1): your systems float as flat cards. Scout trots in, follows the scent from card to card,
+// catches the fact each one drops and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
+// answer first, with a draft waiting for approval, and Scout turns to the visitor. The floor is y = 0 and Scout faces +z at rest.
+const SOURCES = [   // visiting order, right to left; stop = where Scout stands under the card
+  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.2, 2.05, -0.9], stop: [1.8, -0.05] },
+  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 2.75, -2.6], stop: [1.6, -1.45] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 2.75, -2.6], stop: [0, -1.45] },
+  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 2.75, -2.6], stop: [-1.6, -1.45] },
+  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.2, 2.05, -0.9], stop: [-1.8, -0.05] },
+];
+const ENTER = [4.8, -0.3], REST = [-1.25, 1.2];
 
 // Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
-const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, mouth: 0x5A2430, tongue: 0xF2899A, blush: 0xF7A9A8 };
+const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, blush: 0xF7A9A8 };
 
-function buildMascot(scene) {
-  // Bright, soft studio light with a faint violet bounce from below, so the puppy belongs to the site's palette
+/** A damped spring: x follows a target with a little overshoot, like a floppy ear. */
+function spring(k = 90, c = 9) {
+  return { x: 0, v: 0, step(target, dt) { this.v += ((target - this.x) * k - this.v * c) * dt; this.x += this.v * dt; return this.x; } };
+}
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'); draw(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+
+/** The fact a card drops: a small white tab with the system's name. */
+function factToken(type) {
+  const px = 256, w = 0.78, h = 0.26, pad = 4;
+  const tex = canvasTexture(Math.round(w * px) + pad * 2, Math.round(h * px) + pad * 2, (ctx, W, H) => {
+    const r = 0.13 * px;
+    ctx.beginPath(); ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, r); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#7629F7'; ctx.stroke();
+    ctx.font = `600 ${Math.round(0.12 * px)}px "Geist", system-ui, sans-serif`; ctx.fillStyle = '#6A1FE0';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(type, W / 2, H / 2 + 1);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 5; m.visible = false; return m;
+}
+
+function buildMascot(scene, host) {
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xE9E0FA, 1.25));
-  const key = new THREE.DirectionalLight(0xFFFFFF, 1.6); key.position.set(2, 4, 6); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xFFF6EC, 0.6); fill.position.set(-4, 1.5, 4); scene.add(fill);
-  const back = new THREE.DirectionalLight(0xE6DAFF, 0.8); back.position.set(0, 3, -5); scene.add(back);
+  const key = new THREE.DirectionalLight(0xFFFFFF, 1.6); key.position.set(2, 5, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xFFF6EC, 0.6); fill.position.set(-4, 2, 4); scene.add(fill);
+  const back = new THREE.DirectionalLight(0xE6DAFF, 0.9); back.position.set(0, 4, -5); scene.add(back);
 
   const fur = (color, sheen = 0.2) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, metalness: 0, sheen, sheenRoughness: 0.8, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xFFFFFF), 0.6) });
   const M = {
     tan: fur(DOG.tan), tanDeep: fur(DOG.tanDeep), cream: fur(DOG.cream, 0.1), ear: fur(DOG.ear, 0.25),
     nose: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.25 }),
-    eye: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    eye: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    line: new THREE.MeshStandardMaterial({ color: DOG.ink, roughness: 0.6 }),
     shine: new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }),
-    mouth: new THREE.MeshStandardMaterial({ color: DOG.mouth, roughness: 0.75 }),
-    tongue: new THREE.MeshStandardMaterial({ color: DOG.tongue, roughness: 0.55 }),
-    blush: new THREE.MeshBasicMaterial({ color: DOG.blush, transparent: true, opacity: 0.45, depthWrite: false }),
+    blush: new THREE.MeshBasicMaterial({ color: DOG.blush, transparent: true, opacity: 0.4, depthWrite: false }),
     collar: new THREE.MeshStandardMaterial({ color: C.violet, roughness: 0.55 }),
     tag: new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }),
   };
-  const ball = (mat, r, sx, sy, sz, x, y, z, seg = 48) => {
+  const ball = (mat, r, sx, sy, sz, x, y, z, seg = 40) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75)), mat);
     m.scale.set(sx, sy, sz); m.position.set(x, y, z); return m;
   };
-
   const root = new THREE.Group(); scene.add(root);
-  // Chibi proportions: a big round head on a small sitting body
-  const dog = new THREE.Group(); dog.scale.setScalar(0.86); dog.position.y = 0.12; root.add(dog);
 
-  const body = new THREE.Group(); dog.add(body);
-  body.add(ball(M.tan, 1, 0.66, 0.72, 0.6, 0, -1.28, -0.05));
-  const chest = ball(M.cream, 1, 0.4, 0.56, 0.36, 0, -1.22, 0.3); body.add(chest);
-  for (const sx of [-1, 1]) body.add(ball(M.tanDeep, 0.36, 1, 0.78, 1.15, sx * 0.44, -1.72, 0.04));
+  /* ---- Scout: a chibi beagle on four legs. A big round head, a small body, a tail that wags. ---- */
+  const dog = new THREE.Group(); root.add(dog);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+    map: canvasTexture(128, 128, (ctx) => { const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(20,18,31,.22)'); g.addColorStop(1, 'rgba(20,18,31,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); }) }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; dog.add(shadow);
 
+  const body = new THREE.Group(); body.position.y = 0.62; dog.add(body);
+  body.add(ball(M.tan, 1, 0.4, 0.36, 0.6, 0, 0, -0.02, 48));
+  body.add(ball(M.tanDeep, 1, 0.34, 0.2, 0.42, 0, 0.17, -0.12, 40));      // the beagle saddle
+  body.add(ball(M.cream, 1, 0.3, 0.22, 0.46, 0, -0.14, 0.04, 40));       // belly
+  body.add(ball(M.cream, 1, 0.27, 0.3, 0.2, 0, 0.0, 0.42, 40));          // chest
+  for (const sx of [-1, 1]) body.add(ball(M.tan, 0.2, 0.9, 1.1, 1.2, sx * 0.21, -0.08, -0.36, 32));   // haunches
   const legs = [];
-  for (const sx of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.22, -1.42, 0.36);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.26, 8, 20), M.cream); leg.position.y = -0.22; pivot.add(leg);
-    pivot.add(ball(M.cream, 0.18, 1, 0.66, 1.25, 0, -0.46, 0.08));
-    dog.add(pivot); legs.push(pivot);
+  for (const [sx, front] of [[-1, 1], [1, 1], [-1, 0], [1, 0]]) {
+    const pivot = new THREE.Group(); pivot.position.set(sx * 0.2, -0.16, front ? 0.34 : -0.36);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 8, 16), front ? M.cream : M.tan); leg.position.y = -0.2; pivot.add(leg);
+    const paw = ball(M.cream, 0.11, 1, 0.62, 1.25, 0, -0.38, 0.03, 24); pivot.add(paw);
+    body.add(pivot); legs.push({ pivot, paw, phase: (sx > 0) === !!front ? Math.PI : 0 });   // trot: diagonal pairs move together
   }
+  const tail = new THREE.Group(); tail.position.set(0, 0.12, -0.56); body.add(tail);
+  const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.18, -0.12), new THREE.Vector3(0, 0.4, -0.16), new THREE.Vector3(0, 0.55, -0.1)]);
+  tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, 0.06, 10, false), M.tan));
+  tail.add(ball(M.cream, 0.08, 1, 1.3, 1, 0, 0.58, -0.09, 16));
 
-  const tail = new THREE.Group(); tail.position.set(0.1, -1.6, -0.5); dog.add(tail);
-  const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.18, 0.3, -0.18), new THREE.Vector3(0.26, 0.66, -0.22), new THREE.Vector3(0.2, 0.92, -0.12)]);
-  tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 32, 0.08, 12, false), M.tan));
-  tail.add(ball(M.cream, 0.11, 1, 1.2, 1, 0.2, 0.96, -0.12, 24));
+  // Neck, collar and tag; the head sits on a pivot so it can look up at a card, dip to sniff and turn to the visitor
+  const neck = new THREE.Group(); neck.position.set(0, 0.2, 0.42); body.add(neck);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.045, 12, 48), M.collar);
+  collar.rotation.x = Math.PI / 2 - 0.55; collar.position.set(0, 0.04, 0.02); neck.add(collar);
+  const tagPivot = new THREE.Group(); tagPivot.position.set(0, -0.08, 0.2); neck.add(tagPivot);
+  const tag = new THREE.Group(); tag.position.y = -0.1; tag.scale.setScalar(0.8); tagPivot.add(tag);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 32), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
+  tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.01, 6, 32), M.collar));
+  const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.3); mark.position.z = 0.015; tag.add(mark);
 
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.065, 16, 64), M.collar);
-  collar.rotation.x = Math.PI / 2 - 0.3; collar.position.set(0, -0.62, 0.06); dog.add(collar);
-  const tag = new THREE.Group(); tag.position.set(0, -0.86, 0.6); tag.rotation.x = -0.2; dog.add(tag);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 40), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
-  tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.016, 8, 40), M.collar));
-  const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.54); mark.position.z = 0.028; tag.add(mark);
+  const head = new THREE.Group(); head.position.set(0, 0.36, 0.12); head.scale.setScalar(0.5); neck.add(head);
+  head.add(ball(M.tan, 1, 1.1, 0.96, 1.0, 0, 0, 0, 64));
+  for (const sx of [-1, 1]) head.add(ball(M.tan, 0.55, 1, 0.9, 1, sx * 0.5, -0.36, 0.32, 40));
+  const blaze = ball(M.cream, 1, 0.2, 0.62, 0.22, 0, 0.3, 0.86); blaze.rotation.x = -0.22; head.add(blaze);
+  const MUZZLE = [[0, -0.42, 0.7, 0.62, 0.46, 0.52], [0, -0.84, 0.86, 0.22, 0.176, 0.198], [-0.15, -0.5, 1.1, 0.23, 0.18, 0.19], [0.15, -0.5, 1.1, 0.23, 0.18, 0.19]];
+  for (const [x, y, z, rx, ry, rz] of MUZZLE) head.add(ball(M.cream, 1, rx, ry, rz, x, y, z, 40));
+  // A calm, closed smile drawn on the muzzle surface (a soft ω under the nose)
+  const surfZ = (x, y) => Math.max(...MUZZLE.map(([cx, cy, cz, rx, ry, rz]) => {
+    const q = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2; return q > 0 ? cz + rz * Math.sqrt(q) : -9;
+  })) + 0.012;
+  const smilePts = [];
+  for (const sx of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const a = 3.8 + (5.95 - 3.8) * (i / 14);
+      const x = sx * (0.15 + 0.19 * Math.cos(a)), y = -0.52 + 0.15 * Math.sin(a);
+      pts.push(new THREE.Vector3(x, y, surfZ(x, y)));
+    }
+    if (sx < 0) pts.reverse(); smilePts.push(...(sx < 0 ? pts : pts.slice(1)));
+  }
+  head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smilePts, false, 'centripetal'), 48, 0.022, 8, false), M.line));
+  const philtrum = [0, 1, 2, 3].map((i) => { const y = -0.42 - i * 0.06; return new THREE.Vector3(0, y, surfZ(0, y)); });
+  head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(philtrum), 8, 0.02, 8, false), M.line));
+  const nose = ball(M.nose, 0.17, 1.3, 0.86, 0.9, 0, -0.29, 1.23, 32); head.add(nose);
+  head.add(ball(M.shine, 0.045, 1.4, 0.7, 0.5, -0.07, -0.22, 1.36, 12));
+  for (const sx of [-1, 1]) { const b = ball(M.blush, 1, 0.16, 0.1, 0.02, sx * 0.66, -0.3, 0.86, 24); b.rotation.y = sx * 0.66; head.add(b); }
+  const mouth = new THREE.Object3D(); mouth.position.set(0, -0.86, 1.12); head.add(mouth);   // where a fetched fact is held
+  const noseTip = new THREE.Object3D(); noseTip.position.set(0, -0.29, 1.42); head.add(noseTip);
 
-  // Head: big and round, white blaze and muzzle, glossy eyes with two highlights, an open smile and soft blush
-  const head = new THREE.Group(); head.position.y = 0.32; dog.add(head);
-  head.add(ball(M.tan, 1.08, 1.06, 0.94, 0.96, 0, 0, 0, 64));
-  head.add(ball(M.cream, 1, 0.17, 0.5, 0.2, 0, 0.32, 0.86));
-  head.add(ball(M.cream, 1, 0.58, 0.44, 0.48, 0, -0.38, 0.7, 56));
-  // open smile: the mouth sits under two puffy cheeks, so only its lower half shows, with the tongue inside
-  const mouthG = new THREE.Group(); mouthG.position.set(0, -0.6, 1.02); head.add(mouthG);
-  mouthG.add(ball(M.mouth, 1, 0.17, 0.14, 0.1, 0, 0, 0, 32));
-  const tongue = ball(M.tongue, 1, 0.1, 0.075, 0.08, 0, -0.06, 0.04, 24); mouthG.add(tongue);
-  for (const sx of [-1, 1]) head.add(ball(M.cream, 0.2, 1, 0.8, 0.85, sx * 0.13, -0.44, 1.03, 32));
-  head.add(ball(M.nose, 0.15, 1.3, 0.88, 0.9, 0, -0.24, 1.17, 32));
-  head.add(ball(M.shine, 0.04, 1.4, 0.7, 0.5, -0.06, -0.18, 1.29, 12));
-  for (const sx of [-1, 1]) { const b = ball(M.blush, 1, 0.15, 0.09, 0.02, sx * 0.6, -0.22, 0.82, 24); b.rotation.y = sx * 0.62; head.add(b); }
+  // Eyes: glossy, with upper and lower lids that rotate over the eye to blink and to smile
   const eyes = [];
   for (const sx of [-1, 1]) {
-    const eye = new THREE.Group(); eye.position.set(sx * 0.4, 0.02, 0.9); eye.rotation.y = sx * 0.38;
-    eye.add(ball(M.eye, 0.165, 1, 1.08, 0.62, 0, 0, 0, 36));
-    eye.add(ball(M.shine, 0.045, 1, 1, 0.6, 0.045, 0.06, 0.08, 14));
-    eye.add(ball(M.shine, 0.02, 1, 1, 0.6, -0.05, -0.05, 0.085, 10));
-    head.add(eye); eyes.push(eye);
+    const socket = new THREE.Group(); socket.position.set(sx * 0.42, 0.04, 0.9); socket.rotation.y = sx * 0.36; head.add(socket);
+    const eye = new THREE.Group(); eye.scale.set(1, 1.08, 0.62); socket.add(eye);
+    eye.add(ball(M.eye, 0.17, 1, 1, 1, 0, 0, 0, 32));
+    eye.add(ball(M.shine, 0.05, 1, 1, 0.8, 0.05, 0.065, 0.14, 12));
+    eye.add(ball(M.shine, 0.022, 1, 1, 0.8, -0.055, -0.055, 0.15, 10));
+    const cap = (bottom) => {
+      const g = new THREE.Mesh(new THREE.SphereGeometry(0.182, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.tan);
+      const pivot = new THREE.Group(); if (bottom) pivot.rotation.z = Math.PI; pivot.add(g); eye.add(pivot); return pivot;
+    };
+    eyes.push({ eye, upper: cap(false), lower: cap(true) });
   }
   const ears = [];
   for (const sx of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.84, 0.44, 0.1);
-    pivot.add(ball(M.ear, 1, 0.34, 0.66, 0.15, sx * 0.06, -0.52, 0, 40));
-    pivot.rotation.z = sx * 0.16; head.add(pivot); ears.push(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(sx * 0.9, 0.46, 0.06);
+    pivot.add(ball(M.ear, 1, 0.36, 0.78, 0.16, sx * 0.06, -0.6, 0, 36));
+    head.add(pivot); ears.push({ pivot, sx, z: spring(70, 7), x: spring(70, 7) });
   }
+  const tagSwing = spring(60, 5);
 
-  // Source cards with threads that end at Scout's outline; the dots fade out before they reach it
+  /* ---- The systems, the facts they drop, paw prints and scent ---- */
   const cards = SOURCES.map((s, i) => {
-    const card = sourceCard({ type: s.type, text: s.text });
-    card.userData.base = new THREE.Vector3(...s.pos);
-    card.userData.phase = i * 1.3;
+    const card = sourceCard({ type: s.type, text: s.text, w: 1.9, h: 0.56 });
+    card.position.set(...s.pos); card.userData.phase = i * 1.3;
+    card.rotation.y = -s.pos[0] * 0.08;
     root.add(card);
-    const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 24 }, () => new THREE.Vector3()));
-    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.25, depthWrite: false }));
-    line.renderOrder = 1; root.add(line);
-    const pulse = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, depthWrite: false, toneMapped: false }));
-    pulse.renderOrder = 2; root.add(pulse);
-    return { card, line, pulse, off: i / SOURCES.length, end: new THREE.Vector3() };
+    const token = factToken(s.type); root.add(token);
+    return { card, token, k: 0, held: false };
   });
-  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
-  const centre = new THREE.Vector3(0, 0.1, 0.3);
+  const dotTex = canvasTexture(64, 64, (ctx) => { ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); });
+  const prints = Array.from({ length: 28 }, () => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.055, 16), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.scale.y = 1.3; m.position.y = 0.003; root.add(m); return { m, life: 0 };
+  });
+  let nextPrint = 0;
+  const puffs = Array.from({ length: 14 }, () => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: C.violetLight, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    s.scale.setScalar(0.06); root.add(s); return { s, life: 0, v: new THREE.Vector3() };
+  });
+  let nextPuff = 0;
 
-  let blinkAt = 1.4, blinkT = -1, hello = -1, happy = 1.6, headRy = 0, headRx = 0, earLag = 0, earLagX = 0;
-  const easeInOut = (k) => k * k * (3 - 2 * k);
+  /* ---- The Daily Brief (HTML) that the facts land in ---- */
+  const say = host.querySelector('[data-say]');
+  const chips = say ? [...say.querySelectorAll('[data-src]')] : [];
+  let camera = null;
+  const v3 = new THREE.Vector3(), v3b = new THREE.Vector3(), q = new THREE.Quaternion();
+
+  // State the GSAP timeline animates; the frame loop turns it into a walk
+  const S = { x: ENTER[0], z: ENTER[1], lookUp: 0, sniff: 0, fx: 0, fz: 4, idle: 0, happy: 0 };
+  let heading = -Math.PI / 2, speed = 0, gait = 0, prevX = S.x, prevZ = S.z, lastSin = 0, sniffing = 0;
+  let blinkAt = 1.5, blinkT = -1, hello = -1, prevHeadRy = 0;
+  const OPEN = -Math.PI / 2 + 0.05;
   const smooth = THREE.MathUtils.smoothstep;
 
-  return {
+  function send(i) {   // the held fact flies, as an HTML tab, into its slot in the brief
+    const c = cards[i]; c.held = false;
+    if (!camera || !say || !chips[i]) { c.token.visible = false; chips[i]?.classList.add('is-in'); return; }
+    c.token.getWorldPosition(v3).project(camera);
+    c.token.visible = false;
+    const r = host.getBoundingClientRect(), cr = chips[i].getBoundingClientRect();
+    const g = document.createElement('span'); g.className = 'say__ghost'; g.setAttribute('aria-hidden', 'true'); g.textContent = SOURCES[i].type;
+    host.appendChild(g);
+    const w = g.offsetWidth, h = g.offsetHeight;
+    gsap.set(g, { x: (v3.x + 1) / 2 * r.width - w / 2, y: (1 - v3.y) / 2 * r.height - h / 2, scale: 0.8 });
+    gsap.timeline({ onComplete: () => { g.remove(); chips[i].classList.add('is-in'); } })
+      .to(g, { x: cr.left - r.left + cr.width / 2 - w / 2, duration: 0.7, ease: 'power1.inOut' }, 0)
+      .to(g, { y: cr.top - r.top + cr.height / 2 - h / 2, duration: 0.7, ease: 'back.in(1.4)' }, 0)
+      .to(g, { scale: 1, duration: 0.7, ease: 'power1.out' }, 0);
+  }
+  function reset() {
+    S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.idle = 0; S.fx = 0; S.fz = 4;
+    prevX = S.x; prevZ = S.z; heading = -Math.PI / 2; speed = 0;
+    cards.forEach((c) => { c.k = 0; c.held = false; c.token.visible = false; c.card.userData.setOn(false); });
+    chips.forEach((ch) => ch.classList.remove('is-in'));
+    host.querySelectorAll('.say__ghost').forEach((g) => g.remove());
+    host.classList.remove('is-done'); host.classList.add('is-fetching');
+  }
+  function finish() {
+    host.classList.remove('is-fetching'); host.classList.add('is-done');
+    chips.forEach((ch) => ch.classList.add('is-in'));
+  }
+  // One scripted fetch, about 9 s. It plays once when the hero is in view; the stage has a Pause control (WCAG 2.2.2).
+  const tl = gsap.timeline({ paused: true, onStart: reset, onComplete: () => { S.idle = 1; api.onDone?.(); } });
+  let at = 0, from = ENTER;
+  const walk = (to) => {
+    const d = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.55, d / 2.5);
+    tl.to(S, { x: to[0], z: to[1], duration: dur, ease: 'sine.inOut' }, at);
+    at += dur; from = to;
+  };
+  SOURCES.forEach((s, i) => {
+    walk(s.stop);
+    tl.call(() => { S.fx = s.pos[0]; S.fz = s.pos[2]; cards[i].card.userData.setOn(true); sniffing = 0.55; }, null, at - 0.1)
+      .to(S, { lookUp: 1, duration: 0.25, ease: 'power2.out' }, at - 0.1)
+      .call(() => { cards[i].held = true; cards[i].k = 0; cards[i].token.visible = true; }, null, at + 0.12)
+      .to(cards[i], { k: 1, duration: 0.32, ease: 'power2.in' }, at + 0.12)
+      .call(() => cards[i].card.userData.setOn(false), null, at + 0.6)
+      .to(S, { lookUp: 0, duration: 0.3, ease: 'power2.inOut' }, at + 0.5)
+      .call(() => send(i), null, at + 0.78);
+    at += 0.55;
+  });
+  walk(REST);
+  tl.call(() => { S.fx = 0; S.fz = 12; }, null, at - 0.5)
+    .to(S, { lookUp: 0.3, duration: 0.4 }, at - 0.2)
+    .call(() => { finish(); hello = 0; S.happy = 1.8; }, null, at + 0.1);
+
+  const api = {
     fit(cam, size) {
-      const portrait = size.h > size.w * 1.05;
-      cam.position.set(0, 0.15, portrait ? 13.5 : 11.2);
-      cam.lookAt(0, 0, 0);
+      camera = cam;
+      cam.position.set(0, 3.3, 10.4);
+      cam.lookAt(0, 0.8, -0.3);
     },
-    wave() { hello = 0; happy = 1.8; },
+    play() { if (tl.progress() === 1 || tl.progress() === 0) tl.restart(); else tl.play(); },
+    pause() { tl.pause(); },
+    paused: () => tl.paused() || !tl.isActive(),
+    done: () => tl.progress() === 1,
+    busy: () => tl.isActive(),
+    skip() { tl.progress(1, true); finish(); S.idle = 1; prevX = S.x; prevZ = S.z; heading = 0; S.fx = 0; S.fz = 12; },
+    wave() { hello = 0; S.happy = 1.8; },
     update(t, dt, p, scroll, energy) {
-      chest.scale.y = 0.56 * (1 + Math.sin(t * 2.2) * 0.015 * energy);
-      body.position.y = Math.sin(t * 2.2) * 0.008 * energy;
+      dt = Math.max(dt, 1e-4);
+      // walk: heading follows the direction of travel, or turns toward what Scout is looking at when it stops
+      const vx = (S.x - prevX) / dt, vz = (S.z - prevZ) / dt; prevX = S.x; prevZ = S.z;
+      speed = damp(speed, Math.hypot(vx, vz), 10, dt);
+      const want = speed > 0.35 ? Math.atan2(vx, vz) : Math.atan2(S.fx - S.x, S.fz - S.z);
+      heading += wrapAngle(want - heading) * (1 - Math.exp(-9 * dt));
+      dog.position.set(S.x, 0, S.z); dog.rotation.y = heading;
+      const a = clamp(speed / 2.2, 0, 1);
+      gait += speed * dt * 6.2;
+      const sg = Math.sin(gait);
+      for (const l of legs) l.pivot.rotation.x = Math.sin(gait + l.phase) * 0.62 * a;
+      const breathe = Math.sin(t * 2.2) * 0.006 * energy;
+      body.position.y = 0.62 + Math.abs(sg) * 0.045 * a + breathe;
+      body.rotation.z = sg * 0.035 * a;
+      body.rotation.x = -0.04 * a;
+      // paw prints: each time a diagonal pair lands
+      if (a > 0.3 && Math.sign(sg) !== Math.sign(lastSin)) {
+        for (const l of legs) if (Math.sin(gait + l.phase) < 0.1) {
+          const pr = prints[nextPrint++ % prints.length]; l.paw.getWorldPosition(v3);
+          pr.m.position.set(v3.x, 0.003, v3.z); pr.m.rotation.z = -heading; pr.life = 1;
+        }
+      }
+      lastSin = sg;
+      for (const pr of prints) { pr.life = Math.max(0, pr.life - dt / 1.6); pr.m.material.opacity = pr.life * 0.28; }
 
+      // head: looks up at a card, dips and twitches to sniff, then follows the pointer once the brief is ready
+      sniffing = Math.max(0, sniffing - dt);
+      const sn = sniffing > 0 ? Math.sin(t * 38) * 0.5 + 0.5 : 0;
+      nose.scale.set(1.3 * (1 + sn * 0.1), 0.86 * (1 - sn * 0.06), 0.9);
+      if (sniffing > 0 && Math.random() < dt * 22) {
+        const pf = puffs[nextPuff++ % puffs.length]; noseTip.getWorldPosition(pf.s.position);
+        v3b.set(S.fx - S.x, 0, S.fz - S.z).normalize();
+        pf.v.set(v3b.x * 0.35 + (Math.random() - 0.5) * 0.25, 0.7 + Math.random() * 0.4, v3b.z * 0.35); pf.life = 1;
+      }
+      for (const pf of puffs) {
+        if (pf.life <= 0) { pf.s.material.opacity = 0; continue; }
+        pf.life -= dt / 0.7; pf.s.position.addScaledVector(pf.v, dt);
+        pf.s.material.opacity = Math.max(0, pf.life) * 0.8; pf.s.scale.setScalar(0.05 + (1 - pf.life) * 0.04);
+      }
       let k = 0;
-      if (hello >= 0) {
-        hello += dt;
-        k = easeInOut(Math.min(1, hello / 0.4)) * easeInOut(Math.min(1, Math.max(0, (1.9 - hello) / 0.45)));
-        if (hello > 1.9) hello = -1;
+      if (hello >= 0) { hello += dt; k = smooth(hello, 0, 0.35) * (1 - smooth(hello, 1.5, 2)); if (hello > 2) hello = -1; }
+      const trotBob = Math.sin(gait * 2) * 0.05 * a;
+      const nod = k * Math.sin(hello * 14) * 0.08;
+      const yaw = S.idle * clamp(p.x * 0.6, -0.6, 0.6);
+      neck.rotation.set(-S.lookUp * 0.55 + sn * 0.04 + trotBob + nod - S.idle * p.y * 0.2 + 0.12 * a, yaw, k * 0.22 + S.idle * -p.x * 0.05);
+      // ears flop with the trot and the turn; the tag swings
+      const vy = (neck.rotation.y + heading - prevHeadRy) / dt; prevHeadRy = neck.rotation.y + heading;
+      for (const e of ears) {
+        e.pivot.rotation.z = e.sx * (0.08 + k * 0.1) - neck.rotation.z * 0.7 + clamp(e.z.step(clamp(-e.sx * vy * 0.05 + sg * 0.25 * a, -0.35, 0.35), dt), -0.4, 0.4);
+        e.pivot.rotation.x = clamp(e.x.step(S.lookUp * 0.35 - Math.abs(sg) * 0.2 * a, dt), -0.4, 0.45);
       }
-      legs[1].rotation.x = -k * 1.3 + Math.sin(hello * 9) * 0.08 * k;
-      legs[1].rotation.z = k * 0.15;
-
-      // a friendly default tilt; the head follows the pointer
-      headRy = damp(headRy, p.x * 0.45, 5, dt);
-      headRx = damp(headRx, p.y * 0.2, 5, dt);
-      head.rotation.set(headRx, headRy, 0.07 - p.x * 0.05 + k * 0.3);
-      dog.rotation.y = p.x * 0.12;
-
-      earLag = damp(earLag, -headRy * 0.5 - k * 0.25, 3.2, dt);
-      earLagX = damp(earLagX, -headRx * 0.6, 3.2, dt);
-      ears.forEach((e, i) => { const sx = i ? 1 : -1; e.rotation.z = sx * 0.16 + earLag * 0.35 + Math.sin(t * 2.2 + i) * 0.015 * energy; e.rotation.x = earLagX; });
-
-      if (energy > 0.5 && t > blinkAt && blinkT < 0) blinkT = 0;
-      let eyeY = 1;
+      tagPivot.rotation.z = clamp(tagSwing.step(clamp(-vy * 0.08 + sg * 0.3 * a, -0.3, 0.3), dt), -0.35, 0.35);
+      // tail: always a little wag, a big one when happy
+      S.happy = Math.max(0, S.happy - dt);
+      const joy = Math.min(1, S.happy / 0.5);
+      tail.rotation.z = Math.sin(t * (7 + joy * 9)) * (0.25 + joy * 0.35 + a * 0.15);
+      tail.rotation.x = -0.15 - joy * 0.15;
+      // eyes: blink, look where Scout looks, smile with the lower lids when happy
+      if (t > blinkAt && blinkT < 0) blinkT = 0;
+      let blink = 0;
       if (blinkT >= 0) {
-        blinkT += dt / 0.16;
-        eyeY = 1 - Math.sin(Math.min(1, blinkT) * Math.PI) * 0.92;
-        if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.6 + Math.random() * 2.4; }
+        blinkT += dt / 0.17; blink = Math.sin(Math.min(1, blinkT) * Math.PI);
+        if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.4 + Math.random() * 2.6; }
       }
-      let wag = 0;
-      if (happy > 0) { happy -= dt; wag = Math.min(1, happy / 0.4); eyeY = Math.min(eyeY, 0.32 + (1 - wag) * 0.68); }
-      eyes.forEach((e) => (e.scale.y = eyeY));
-      tongue.position.y = -0.06 - wag * 0.015;
-      // a happy dog: a little wag all the time, a big one on hello
-      tail.rotation.z = Math.sin(t * 15) * 0.55 * wag + Math.sin(t * 5) * 0.16 * energy;
-      tail.rotation.x = -0.1 * wag;
-
-      const pull = smooth(scroll, 0.05, 0.85);
-      for (const c of cards) {
-        const { card, line, pulse, end } = c;
-        const b = card.userData.base, ph = card.userData.phase;
-        const bob = Math.sin(t * 0.9 + ph) * 0.07 * energy;
-        card.position.set(
-          THREE.MathUtils.lerp(b.x + p.x * 0.08, centre.x, pull),
-          THREE.MathUtils.lerp(b.y + bob - p.y * 0.08 * b.z, centre.y, pull),
-          THREE.MathUtils.lerp(b.z, centre.z, pull));
-        card.rotation.y = -b.x * 0.06 + p.x * 0.14 + Math.sin(t * 0.6 + ph) * 0.04 * energy;
-        card.rotation.x = p.y * 0.1 + Math.cos(t * 0.7 + ph) * 0.03 * energy;
-        card.scale.setScalar(1 - pull * 0.75);
-        const fade = 1 - pull;
-        card.userData.mat.opacity = fade;
-
-        // the thread runs from the card's inner edge to Scout's outline, never into the puppy
-        const side = Math.sign(card.position.x) || 1;
-        curve.v0.set(card.position.x - side * card.userData.w * 0.5 * card.scale.x, card.position.y, card.position.z);
-        end.set(side * 1.12, clamp(card.position.y * 0.5 + 0.1, -1.2, 0.8), 0.2);
-        curve.v2.copy(end);
-        curve.v1.set((curve.v0.x + end.x) / 2, (curve.v0.y + end.y) / 2 + 0.25, (curve.v0.z + end.z) / 2);
-        line.geometry.setFromPoints(curve.getPoints(23));
-        line.material.opacity = 0.25 * fade;
-        const f = (t * 0.3 + c.off) % 1;
-        curve.getPoint(f, pulse.position);
-        pulse.material.opacity = smooth(f, 0, 0.15) * (1 - smooth(f, 0.7, 0.92)) * 0.85 * fade * (0.35 + energy * 0.65);
+      for (const e of eyes) {
+        e.eye.position.set(S.idle * p.x * 0.035, 0.02 * S.lookUp - S.idle * p.y * 0.025, 0);
+        e.upper.rotation.x = THREE.MathUtils.lerp(OPEN, Math.PI / 2 - 0.05, blink);
+        e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.55, joy);
       }
-      root.position.y = scroll * 0.6;
+      // cards float gently; a caught fact drops from its card into Scout's mouth, then rides there
+      cards.forEach((c, i) => {
+        const ph = c.card.userData.phase, base = SOURCES[i].pos;
+        c.card.position.y = base[1] + Math.sin(t * 0.9 + ph) * 0.05 * energy;
+        if (!c.held) return;
+        mouth.getWorldPosition(v3);
+        v3b.set(base[0], base[1] - 0.3, base[2]);
+        c.token.position.lerpVectors(v3b, v3, c.k);
+        head.getWorldQuaternion(q); c.token.quaternion.copy(q);
+        c.token.scale.setScalar(0.7 + c.k * 0.3);
+      });
     },
   };
+  return api;
 }
 
 function chevronBadge(color = '#ffffff') {

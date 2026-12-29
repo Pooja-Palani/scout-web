@@ -300,7 +300,7 @@ Rules:
 ### 8.1 Hero
 
 - Light, on the aura. Left: optional breadcrumbs, mono eyebrow, display H1, intro in `--ink-2`, Primary and Secondary buttons.
-- Right (when the page has one): a visual that shows the page's point. Home: the 3D Scout mascot surrounded by 3D glass source cards (email, calendar, CRM, call, service) joined to it by threads of light, plus a glass speech bubble quoting a line from the Daily Brief. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" illustration (`mocks.cloud`): a dashed, violet-tinted boundary (not glass) holding four source cards, lines into the violet Scout agents node, a two-way link to the model service, an approval row and an audit log. Revenue leaders: the team pipeline illustration (`mocks.pipeline`): seller time bar, deals that need attention with status pills that change as sellers act, and CRM update counts. Revenue enablement: the playbook illustration (`mocks.enablement`): three numbered playbook rules on the left light up one by one and appear, with the same number, as a question, a watch-out and suggested content in Maya's Meeting Prep for the Meridian check-in. All three are `.m--card` illustrations in a `figure`, so they follow 10.2.
+- Right (when the page has one): a visual that shows the page's point. Home: the fetch scene (10.1). Five system cards float at the back, Scout trots in, fetches one fact from each and brings it to the Daily Brief card, which then names the customer to answer first and shows "Draft reply ready for your approval". The scene shows the headline and intro happening, so it is the product's positioning in one animation. Knowledge graph: round 3D Liquid Glass orbs (a clear iridescent shell with a white rim over a tinted body and a glowing core; people show initials; the deal is a larger violet orb with orbit rings; the playbook rule is dark) with a frosted label pill (type and value) below each orb, always facing the viewer. Orbs are joined by tubes of light that start at the orb surface, with a brighter deal → rule → approver path. Lines never run through a label. Security and AI leaders: the "Your cloud" illustration (`mocks.cloud`): a dashed, violet-tinted boundary (not glass) holding four source cards, lines into the violet Scout agents node, a two-way link to the model service, an approval row and an audit log. Revenue leaders: the team pipeline illustration (`mocks.pipeline`): seller time bar, deals that need attention with status pills that change as sellers act, and CRM update counts. Revenue enablement: the playbook illustration (`mocks.enablement`): three numbered playbook rules on the left light up one by one and appear, with the same number, as a question, a watch-out and suggested content in Maya's Meeting Prep for the Meridian check-in. All three are `.m--card` illustrations in a `figure`, so they follow 10.2.
 - No notch, no dark panel, no dot grid.
 
 ### 8.2 Section head
@@ -316,7 +316,7 @@ Every claim that can be drawn is drawn. Current patterns:
 - **Definition**: term on the left, the definition set large on the right.
 - **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
 - **Flow**: numbered glass steps on a track that fills as it enters.
-- **Layers**: three nested boxes seen head-on, never tilted or stacked in 3D. Company guardrails is the one `.lg` Liquid Glass panel. Inside it, the team playbook is a near-opaque white layer and your work a violet layer, both with the glass rim light and a top highlight, so glass is never stacked on glass. Each box shows its number, name, a scope tag (Everyone, Your team, Only you) and readable chips. A line below says every suggestion respects all three. Boxes open from the outside in, then light from your work outward. Hovering a row lights its box.
+- **Layers**: three flat boxes nested head-on, never tilted or stacked in 3D. Company guardrails is the outer `--surface` box, your team's playbook a `--canvas` box inside it, and your work the `--accent-tint` box with a `1px` `--accent` border at the centre. Radii step down `--r-lg`, `--r-md`, `--r-sm`. Each box shows its name, a sentence-case scope pill (Everyone, Your team, Only you) and chips (`--surface`, `1px` `--line`, `--ink-2`). A line below says every suggestion respects all three. The list beside it is plain `.lg` cards (title and text, no number column). Boxes open from the outside in, then light from your work outward with an `--accent` border. Hovering a row lights its box.
 - Case-study numbers keep the "early results" label. The owner removed the visible "Draft: confirm these early results…" note from the case study page; confirming the results with the client before launch is still a handoff task, not page copy.
 
 ### 8.4 Closing call to action
@@ -385,28 +385,29 @@ Follows `motion-guide.md`, filtered through these rules.
 ```
 
 ### 10.1 3D (three.js) and the Scout mascot
-
-- Scout, the mascot, is an original, friendly beagle puppy with chibi proportions: a big round head on a small sitting body (master spec 29 December 2026, Part 5). It is soft, matte 3D with simple shapes: neither photorealistic nor clip art.
-  - Colours, kept warm and light so it sits on the near-white site: tan `#EBB27A`, deep tan `#D9975C`, cream `#FFF8F0` and ear brown `#9A6542`, with a brand violet collar and a white Scout chevron tag.
-  - The face always reads happy: large glossy eyes with two highlights, an open smile with a little tongue under two cheeks, and a soft blush.
-  - No tongue-out slapstick, costumes or speech bubbles.
-  - It appears in the Home hero and in every closing call to action (static SVG).
-- Source cards around the puppy are drawn like the site's cards: white, `1px` `--line` border, a sentence-case violet label and the value. No glass and no mono type. Threads run from each card's inner edge to the puppy's outline, and their violet dots fade out before they arrive, so nothing passes into the puppy.
+- Scout, the mascot, is an original, friendly beagle puppy with chibi proportions: a big round head on a small body on four legs (master spec 29 December 2026, Part 5). It is soft, matte 3D with simple shapes: neither photorealistic nor clip art. No glass on the dog: clear materials wash out on the near-white canvas.
+  - Colours, kept warm and light so it sits on the near-white site: tan `#EBB27A`, deep tan `#D9975C` (the beagle saddle), cream `#FFF8F0` and ear brown `#9A6542`, with a brand violet collar and a white Scout chevron tag.
+  - The face is calm and friendly, like a good chief of staff: large glossy eyes with two highlights, a closed smile (a soft ω under the nose), and a soft blush. No open mouth, tongue or eyebrows.
+  - No slapstick, costumes or speech bubbles.
+  - It appears in the Home hero (3D) and in every closing call to action (static SVG face).
+- **The fetch scene (Home hero).** It tells the headline in one pass:
+  1. Five system cards float at the back in the story order Scout visits them: ServiceNow, Salesforce, Calendar, Outlook and the Gong call. They are drawn like the site's cards: white, `1px` `--line` border, a violet sentence-case label and the value from the story canon (10.2).
+  2. Scout trots in from the right and leaves faint violet paw prints that fade.
+  3. At each card Scout stops under it, looks up and sniffs: small violet scent dots rise toward the card, and the card's border turns `--accent`.
+  4. The card drops a small fact tab into Scout's mouth. The tab then flies, as an HTML chip, into the brief, where that source's chip lights up.
+  5. After the last fact, Scout trots to the front, turns to the visitor and wags.
+  6. The brief swaps its loading skeleton for the answer ("Reply to Meridian Logistics first…") and the "Draft reply ready for your approval" pill.
+- The Daily Brief card is real HTML (`.say`), so its text zooms and is read by screen readers. It is complete without JS, without WebGL, under reduced motion, and 3s after load if the scene never starts. On desktop it sits at the bottom right of the stage. Under `640px` it sits below the scene.
+- The scene runs about `9s`, once, when the hero is in view. A visible outline button (`.stage__ctl`, "Pause", "Play", "Replay") sits at the bottom left (WCAG 2.2.2). The scene pauses off screen and in a hidden tab, and continues when it comes back.
+- GSAP drives the script (a paused `gsap.timeline` animating Scout's position, look-up and the fact tabs). The frame loop turns that into a walk: heading follows the direction of travel, a trot gait with diagonal leg pairs, a body bob, ears and the tag on springs, and a tail wag. Keep the timeline the single source of the choreography.
 - Keep the proportions and colours in sync between two files: `build/mascot.py` (SVG, also used by `concepts/`) and `buildMascot()` in `src/assets/js/scene.js`.
 - The puppy is built from three.js primitives, not a GLB file, so no model or loader is downloaded. Fur is `MeshPhysicalMaterial` with roughness about `0.9` and a light sheen. Only the eyes and nose are glossy. The mascot uses neutral tone mapping so the colours stay true.
-- Behaviour:
-  - It blinks.
-  - Its tail wags a little all the time.
-  - On load and on hello, it gives a big wag with a happy squint.
-  - Clicking or tapping the stage ("Say hello to Scout") tilts the head and raises one paw.
-  - Its head turns gently toward the pointer, and the ears follow a beat late.
-  - It breathes; it does not bob.
+- After the scene: Scout blinks, breathes, wags a little, and its head follows the pointer. Clicking or tapping it ("Say hello to Scout") gives a big wag, a happy squint and a small nod. That motion settles to a still frame within `4.5s` (`SETTLE_MS`).
 - 3D is used only for hero visuals: the puppy on Home and the knowledge graph on `/product/enterprise-knowledge-graph/`. Do not add more WebGL canvases per page.
-- A static SVG poster renders first and stays if WebGL is missing. The canvas fades in over it.
+- A static SVG poster (Scout sitting) shows if WebGL is missing. It is hidden while the scene runs.
 - Load `scene.js` after the page is interactive (`requestIdleCallback`). It must never delay LCP.
-- The scene is wrapped in `role="img"` with the `aria-label` "Scout, a puppy mascot, gathering context from email, calendar, CRM, calls and service tickets". The canvas and floating labels are `aria-hidden`.
-- The loop stops when the stage is off screen or the tab is hidden. Motion runs only while the visitor moves the pointer or scrolls, then settles to a still frame within `4.5s` (`SETTLE_MS`).
-- Reduced motion: one still frame, no pointer tracking and no loop. Hello plays a single pose change.
+- The scene is wrapped in `role="img"` with an `aria-label` that describes the fetch. The canvas and the flying chips are `aria-hidden`.
+- Reduced motion: the finished scene as one still frame (Scout facing the visitor, the brief complete), no walk, no pointer tracking, no control button.
 - Pixel ratio is capped at 2.
 
 ### 10.2 Product illustrations
