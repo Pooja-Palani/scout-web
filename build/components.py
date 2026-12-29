@@ -145,7 +145,7 @@ def mascot_stage(say_meta, say_text):
     src = "".join(f'<li data-src="{i}">{n}</li>' for i, n in enumerate(MASCOT_SOURCES))
     return f'''<div class="stage stage--hero stage--fetch" data-mascot>
 <div class="stage__floor" aria-hidden="true"></div>
-<div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, sits by each of your systems (service management, CRM, calendar, email and call monitoring), touches it with a paw, fetches one fact from each and brings them to the Daily Brief">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
+<div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, goes to each of your systems (service management, CRM, calendar, email and call monitoring), catches its card with a paw so it drops, fetches one fact from each and brings them to the Daily Brief">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
 <button class="stage__hit" type="button" aria-label="Say hello to Scout" data-wave></button>
 <div class="say lg-thick" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div>
 <div class="say__body"><span class="say__skel" aria-hidden="true"><i></i><i></i><i></i></span><p class="say__text">{say_text}</p></div>

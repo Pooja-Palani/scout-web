@@ -202,20 +202,22 @@ export function mount(host) {
 }
 
 /* ------------------------------------------------------------------ Scout the beagle: fetches context from each system into the Daily Brief */
-// The story the hero tells (ui.md 8.1, 10.1): your systems hang as flat cards at paw height. Scout trots in, sits beside each card,
-// touches it with a raised front paw and the fact pops out and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
+// The story the hero tells (ui.md 8.1, 10.1): your systems float as cards in a loose ring. Scout trots to each one, turns to face it,
+// sits and catches it with a front paw; the card drops to the floor and its fact flies and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
 // answer first, with a draft waiting for approval, and Scout turns to the visitor. The floor is y = 0 and Scout faces +z at rest.
-const SOURCES = [   // the systems, named by kind, in the order Scout visits them: a row of cards hung where a sitting Scout can reach with a paw
-  { type: 'Service management', text: '2 open P1 cases', pos: [2.64, 1.5, -1.5] },
-  { type: 'CRM', text: 'Renewal · Proposal', pos: [1.32, 1.5, -1.1] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 1.5, -0.95] },
-  { type: 'Email', text: 'Ana: renewal pricing?', pos: [-1.32, 1.5, -1.1] },
-  { type: 'Call monitoring', text: 'Budget moves to April', pos: [-2.64, 1.5, -1.5] },
+const SOURCES = [   // the systems, named by kind, in the order Scout visits them: a loose ring around the stage, each at its own depth and angle
+  { type: 'Service management', text: '2 open P1 cases', pos: [2.05, 1.6, -0.85], roll: 0.04 },
+  { type: 'CRM', text: 'Renewal · Proposal', pos: [0.95, 1.78, -2.25], roll: -0.03 },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [-0.65, 1.84, -2.45], roll: 0.02 },
+  { type: 'Email', text: 'Ana: renewal pricing?', pos: [-1.95, 1.7, -1.35], roll: -0.04 },
+  { type: 'Call monitoring', text: 'Budget moves to April', pos: [-2.2, 1.56, 0.25], roll: 0.03 },
 ];
+for (const s of SOURCES) s.yaw = Math.atan2(-s.pos[0], 10.1 - s.pos[2]) * 0.8;   // each card turns most of the way toward the visitor
 const CARD_H = 0.9;
-const SIDE = 0.8, FRONT = 0.3;   // Scout sits beside a card, facing the visitor and a little in front of it, and reaches up to it with a paw
-const ENTER = [4.9, 0.4], REST = [-0.7, 0.1];
-const side = (i) => (SOURCES[i].pos[0] > 0.1 ? -1 : 1);   // Scout stands on the inner side of each card, so it stays in frame
+const STAND = 0.74;   // Scout sits this far in front of a card, facing it, and reaches it with a front paw
+const ENTER = [4.6, 0.2], REST = [-0.45, 0.35];
+// Scout approaches each card at an angle, from the side nearer the middle, so the visitor sees it three-quarter on as it reaches
+const standAt = (s) => { const a = s.yaw + (s.pos[0] > 0 ? -0.62 : 0.62); return [s.pos[0] + Math.sin(a) * STAND, s.pos[2] + Math.cos(a) * STAND]; };
 
 // Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
 const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, blush: 0xF7A9A8 };
@@ -392,10 +394,10 @@ function buildMascot(scene, host) {
   /* ---- The systems, the facts they drop, paw prints and scent ---- */
   const cards = SOURCES.map((s, i) => {
     const card = sourceCard({ type: s.type, text: s.text, w: 1.3, h: CARD_H });
-    card.position.set(...s.pos); card.rotation.set(0, -s.pos[0] * 0.1, 0); card.userData.phase = i * 1.3; card.userData.press = 0;
+    card.position.set(...s.pos); card.rotation.order = 'YXZ'; card.rotation.set(0, s.yaw, s.roll); Object.assign(card.userData, { phase: i * 1.3, press: 0, fall: 0, op: 1 });
     root.add(card);
     const token = factToken(s.type); root.add(token);
-    return { card, token, k: 0, held: false };
+    return { card, token, held: false, at: new THREE.Vector3() };
   });
   const dotTex = canvasTexture(64, 64, (ctx) => { ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); });
   const prints = Array.from({ length: 28 }, () => {
@@ -444,7 +446,7 @@ function buildMascot(scene, host) {
   function reset() {
     S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.sit = 0; S.paw = 0; S.fx = 0; S.fz = 4;
     prevX = S.x; prevZ = S.z; heading = -Math.PI / 2; speed = 0;
-    cards.forEach((c) => { c.held = false; c.token.visible = false; c.card.userData.setOn(false); });
+    cards.forEach((c) => { c.held = false; c.token.visible = false; c.card.userData.setOn(false); Object.assign(c.card.userData, { fall: 0, op: 1, press: 0 }); });
     chips.forEach((ch) => ch.classList.remove('is-in'));
     host.querySelectorAll('.say__ghost').forEach((g) => g.remove());
     host.classList.remove('is-done'); host.classList.add('is-fetching');
@@ -465,27 +467,30 @@ function buildMascot(scene, host) {
   const round = () => {
     tl.to(S, { idle: 0, duration: 0.4 }, at);
     SOURCES.forEach((s, i) => {
-      const sd = side(i);
-      walk([s.pos[0] + sd * SIDE, s.pos[2] + FRONT]);
-      const c = cards[i];
-      tl.call(() => { S.fx = s.pos[0] + sd * SIDE - sd * 0.6; S.fz = 9; S.pawSide = sd; }, null, at - 0.45)   // sit facing the visitor, the card at one side
-        .to(S, { lookUp: 0.35, curious: 1, duration: 0.45, ease: 'sine.inOut' }, at - 0.35)        // look up at it
-        .to(S, { sit: 1, duration: 0.45, ease: 'sine.inOut' }, at + 0.05)                          // sit down
-        .to(S, { paw: 1, duration: 0.5, ease: 'sine.inOut' }, at + 0.45)                          // raise the front paw nearer the visitor
-        .call(() => { c.card.userData.setOn(true); c.held = true; c.token.scale.setScalar(0.35); c.token.visible = true; }, null, at + 0.98)
-        .to(c.card.userData, { press: 1, duration: 0.16, ease: 'sine.out' }, at + 0.98)          // touch: the card gives under the paw and lights
-        .to(c.card.userData, { press: 0, duration: 0.45, ease: 'sine.inOut' }, at + 1.14)
-        .to(S, { paw: 0, duration: 0.45, ease: 'sine.inOut' }, at + 1.15)
-        .call(() => send(i), null, at + 1.3)                                                       // the fact flies from the card to the brief
-        .to(S, { sit: 0, lookUp: 0, curious: 0, duration: 0.5, ease: 'sine.inOut' }, at + 1.45)  // and up again
-        .call(() => c.card.userData.setOn(false), null, at + 1.85);
-      at += 2.0;
+      walk(standAt(s));
+      const c = cards[i], ud = c.card.userData;
+      tl.call(() => { S.fx = s.pos[0]; S.fz = s.pos[2]; S.pawSide = s.pos[0] > 0 ? -1 : 1; }, null, at - 0.55)   // turn to face the card
+        .to(S, { lookUp: 0.5, curious: 1, duration: 0.5, ease: 'sine.inOut' }, at - 0.45)           // look up at it
+        .to(S, { sit: 1, duration: 0.5, ease: 'sine.inOut' }, at + 0.05)                            // sit
+        .to(S, { paw: 1, duration: 0.5, ease: 'sine.inOut' }, at + 0.45)                            // reach up with a front paw
+        .call(() => { ud.setOn(true); c.held = true; c.card.getWorldPosition(c.at); c.token.scale.setScalar(0.35); c.token.visible = true; }, null, at + 0.98)
+        .to(ud, { press: 1, duration: 0.12, ease: 'sine.out' }, at + 0.98)                         // the paw catches the card
+        .to(ud, { fall: 1, duration: 0.85, ease: 'bounce.out' }, at + 1.06)                         // and it drops to the floor
+        .to(S, { paw: 0, duration: 0.45, ease: 'sine.inOut' }, at + 1.1)
+        .call(() => send(i), null, at + 1.3)                                                         // its fact flies on to the brief
+        .to(S, { sit: 0, lookUp: 0, curious: 0, duration: 0.5, ease: 'sine.inOut' }, at + 1.5)    // and Scout gets up
+        .call(() => ud.setOn(false), null, at + 1.9);
+      at += 2.1;
     });
     walk(REST, 1.5);
     tl.call(() => { S.fx = -6; S.fz = 9; }, null, at - 0.7)        // a three-quarter turn toward the headline, so the wagging tail shows
       .to(S, { lookUp: 0.2, duration: 0.6, ease: 'sine.inOut' }, at - 0.4)
       .call(() => { finish(); hello = 0; S.happy = 2.6; }, null, at + 0.1)
       .to(S, { idle: 1, duration: 0.6 }, at + 0.2);
+    cards.forEach((c, i) => {   // while Scout rests, the fallen cards fade and float back into place, one after another
+      const ud = c.card.userData, t0 = at + 1.6 + i * 0.22;
+      tl.to(ud, { op: 0, duration: 0.4, ease: 'sine.in' }, t0).set(ud, { fall: 0, press: 0 }, t0 + 0.42).to(ud, { op: 1, duration: 0.6, ease: 'sine.out' }, t0 + 0.45);
+    });
     at += 4.5;   // rest, follow the pointer, then go again
   };
   round();
@@ -493,16 +498,24 @@ function buildMascot(scene, host) {
   round();
   tl.call(() => tl.seek(loopStart), null, at);
 
-  function floatCards(t, energy) {   // cards float a little; a tapped card dips under the paw
-    cards.forEach((c, i) => { c.card.position.y = SOURCES[i].pos[1] + Math.sin(t * 0.9 + c.card.userData.phase) * 0.03 * energy - c.card.userData.press * 0.06; });
+  function floatCards(t, energy) {   // cards float a little; a caught card drops, tips back and lands flat on the floor
+    cards.forEach((c, i) => {
+      const s = SOURCES[i], ud = c.card.userData, f = ud.fall, lie = Math.min(1, f);
+      const up = s.pos[1] + Math.sin(t * 0.9 + ud.phase) * 0.03 * energy - ud.press * 0.06;
+      const back = 0.42 * lie;   // it tips away from Scout as it falls
+      c.card.position.set(s.pos[0] - Math.sin(s.yaw) * back, THREE.MathUtils.lerp(up, 0.025, f), s.pos[2] - Math.cos(s.yaw) * back);
+      c.card.rotation.x = -Math.PI / 2 * lie;
+      c.card.rotation.z = s.roll * (1 - lie);
+      ud.mat.opacity = ud.op; c.card.visible = ud.op > 0.01;
+    });
   }
   const api = {
     ready: readyP,
     isReady: () => ready,
     fit(cam, size) {
       camera = cam;
-      cam.position.set(0, 3.3, 10.1);
-      cam.lookAt(0, 0.65, -0.8);
+      cam.position.set(0, 3.4, 10.8);
+      cam.lookAt(-0.15, 0.5, -0.9);
     },
     play() { if (tl.time() === 0) tl.restart(); else tl.play(); },
     pause() { tl.pause(); },
@@ -534,14 +547,12 @@ function buildMascot(scene, host) {
       }
       // sitting: the body leans back around the hips and the hips lower; the hind legs fold under, the front legs stay upright
       const th = SIT * Q.sit;
-      const pawLeg = legs[S.pawSide > 0 ? 0 : 1];   // the front leg on the card's side
+      const pawLeg = legs[S.pawSide > 0 ? 1 : 0];   // left or right front paw, alternating card to card
       for (const l of legs) {
         if (l.front) {
           l.upper.rotation.x += th; l.lower.rotation.x *= 1 - Q.sit;
-          l.upper.rotation.z = 0;
-          if (l === pawLeg) {   // reach up and out to the card at Scout's side, the paw curled a little
-            l.upper.rotation.x = THREE.MathUtils.lerp(l.upper.rotation.x, th - 0.45, Q.paw);
-            l.upper.rotation.z = -S.pawSide * 2.0 * Q.paw;
+          if (l === pawLeg) {   // reach forward and up to the card in front, the paw curled a little
+            l.upper.rotation.x = THREE.MathUtils.lerp(l.upper.rotation.x, th - 2.45, Q.paw);
             l.lower.rotation.x = THREE.MathUtils.lerp(l.lower.rotation.x, 0.5, Q.paw);
           }
         } else {
@@ -613,11 +624,10 @@ function buildMascot(scene, host) {
         e.upper.rotation.x = THREE.MathUtils.lerp(OPEN + Q.curious * 0.12, Math.PI / 2 - 0.05, blink);
         e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.5, Math.max(joyF * 0.9, smileUp * 0.25));
       }
-      // the fact pops out where the paw touches the card, facing the visitor, until it flies to the brief
+      // the fact pops out of the caught card, facing the visitor, until it flies to the brief
       cards.forEach((c) => {
         if (!c.held) return;
-        pawLeg.foot.getWorldPosition(v3);
-        c.token.position.set(v3.x, v3.y + 0.12, c.card.position.z + 0.12);
+        c.token.position.set(c.at.x, c.at.y + 0.05, c.at.z + 0.2);
         if (camera) c.token.quaternion.copy(camera.quaternion);
         c.token.scale.setScalar(damp(c.token.scale.x, 1, 12, dt));
       });
