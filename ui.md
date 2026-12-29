@@ -386,14 +386,26 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ### 10.1 3D (three.js) and the Scout mascot
 
-- Scout, the mascot, is a glossy violet bot (head with dark visor and glowing eyes, antenna, small body with the Scout chevron). It appears in the Home hero (3D, with no orbit, ring or floating labels) and in every closing call to action (static SVG). Keep its proportions and colors in `build/components.py` (`mascot_svg`) and `src/assets/js/scene.js` in sync.
-- 3D is used only for hero visuals: the mascot on Home and the knowledge graph on `/product/enterprise-knowledge-graph/`. Do not add more WebGL canvases per page.
+- Scout, the mascot, is an original beagle puppy (master spec 29 December 2026, Part 5). It is soft, matte 3D with simple shapes: neither photorealistic nor clip art.
+  - Colours: natural tan `#D69A5B`, deep tan `#B87C41`, white `#FBF7F1` and dark brown `#6B4128`, with a brand violet collar and a white Scout chevron tag.
+  - It has no tongue-out slapstick, costumes or speech bubbles.
+  - It appears in the Home hero (3D, surrounded by the source cards) and in every closing call to action (static SVG).
+- Keep the proportions and colours in sync between two files: `build/mascot.py` (SVG, also used by `concepts/`) and `buildMascot()` in `src/assets/js/scene.js`.
+- The puppy is built from three.js primitives, not a GLB file, so no model or loader is downloaded. Materials are `MeshPhysicalMaterial`, roughness about `0.85`, with a light sheen for fur. Only the eyes and nose are glossy. The mascot uses neutral tone mapping so the natural colours stay true.
+- Behaviour:
+  - It blinks.
+  - On load and on hello, the tail wags with a brief eye squint.
+  - Clicking or tapping the stage ("Say hello to Scout") tilts the head and raises one paw.
+  - The head turns gently toward the pointer.
+  - The ears follow the head a beat late.
+  - It breathes; it does not bob.
+- 3D is used only for hero visuals: the puppy on Home and the knowledge graph on `/product/enterprise-knowledge-graph/`. Do not add more WebGL canvases per page.
 - A static SVG poster renders first and stays if WebGL is missing. The canvas fades in over it.
 - Load `scene.js` after the page is interactive (`requestIdleCallback`). It must never delay LCP.
-- The scene is wrapped in `role="img"` with an `aria-label`. Canvas and floating labels are `aria-hidden`.
-- The loop stops when the stage is off screen or the tab is hidden. There is no pause button. To meet WCAG 2.2.2, 3D motion runs only while the visitor moves the pointer or scrolls, then settles to a still frame within `4.5s` (`SETTLE_MS` in `scene.js`).
-- Reduced motion: render one still frame, no pointer tracking, no loop. The wave interaction plays a single pose change.
-- Pixel ratio is capped at 2. Materials use `MeshPhysicalMaterial` with the violet palette only.
+- The scene is wrapped in `role="img"` with the `aria-label` "Scout, a puppy mascot, gathering context from email, calendar, CRM, calls and service tickets". The canvas and floating labels are `aria-hidden`.
+- The loop stops when the stage is off screen or the tab is hidden. Motion runs only while the visitor moves the pointer or scrolls, then settles to a still frame within `4.5s` (`SETTLE_MS`).
+- Reduced motion: one still frame, no pointer tracking and no loop. Hello plays a single pose change.
+- Pixel ratio is capped at 2.
 
 ### 10.2 Product illustrations
 

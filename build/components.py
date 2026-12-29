@@ -75,33 +75,10 @@ def logo(size=30):
     return f'<img class="logo-mark" src="/assets/img/logo-96.png" width="{size}" height="{size}" alt="" decoding="async">'
 
 
-# ---------------------------------------------------------------- mascot (static SVG, also the WebGL fallback)
+# ---------------------------------------------------------------- mascot: Scout the beagle puppy (static SVG, also the WebGL fallback)
 def mascot_svg(uid="m", size=None, cls=""):
-    s = f' width="{size}" height="{size}"' if size else ""
-    return f'''<svg class="{cls}" viewBox="0 0 200 220"{s} aria-hidden="true" focusable="false">
-<defs>
-<radialGradient id="{uid}-body" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#C9A8FF"/><stop offset=".45" stop-color="#7629F7"/><stop offset="1" stop-color="#3A0C94"/></radialGradient>
-<radialGradient id="{uid}-visor" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#2A1F55"/><stop offset="1" stop-color="#07041A"/></radialGradient>
-<radialGradient id="{uid}-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#EDE3FF"/><stop offset="1" stop-color="#EDE3FF" stop-opacity="0"/></radialGradient>
-<linearGradient id="{uid}-ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6DAFF"/><stop offset="1" stop-color="#9C73F2"/></linearGradient>
-</defs>
-<ellipse cx="100" cy="212" rx="46" ry="6" fill="#7629F7" opacity=".25"/>
-<line x1="100" y1="34" x2="100" y2="14" stroke="#B9A3E8" stroke-width="4" stroke-linecap="round"/>
-<circle cx="100" cy="12" r="14" fill="url(#{uid}-glow)" opacity=".8"/>
-<circle cx="100" cy="12" r="6" fill="#D9C6FF"/>
-<rect x="18" y="66" width="20" height="40" rx="10" fill="url(#{uid}-ear)"/>
-<rect x="162" y="66" width="20" height="40" rx="10" fill="url(#{uid}-ear)"/>
-<ellipse cx="100" cy="88" rx="72" ry="58" fill="url(#{uid}-body)"/>
-<ellipse cx="78" cy="52" rx="30" ry="12" fill="#fff" opacity=".28"/>
-<rect x="44" y="62" width="112" height="56" rx="28" fill="url(#{uid}-visor)"/>
-<rect x="72" y="76" width="14" height="24" rx="7" fill="#EDE3FF"/>
-<rect x="114" y="76" width="14" height="24" rx="7" fill="#EDE3FF"/>
-<path d="M90 106q10 7 20 0" fill="none" stroke="#EDE3FF" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="100" cy="172" rx="44" ry="34" fill="url(#{uid}-body)"/>
-<ellipse cx="50" cy="168" rx="11" ry="20" fill="url(#{uid}-body)" transform="rotate(20 50 168)"/>
-<ellipse cx="150" cy="168" rx="11" ry="20" fill="url(#{uid}-body)" transform="rotate(-20 150 168)"/>
-<path d="M88 162l12 8 12-8M88 172l12 8 12-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-</svg>'''
+    from mascot import puppy_svg
+    return puppy_svg("sit", cls)
 
 
 # ---------------------------------------------------------------- primitives
@@ -163,12 +140,12 @@ def hero(eyebrow, h1, intro, ctas=None, visual=None, crumbs=None, note=None, hom
 
 
 def mascot_stage(say_meta, say_text):
-    """Scout, the 3D mascot, saying one line from the Daily Brief."""
+    """Scout, the 3D puppy mascot, with one line from the Daily Brief."""
     return f'''<div class="stage stage--hero" data-mascot>
 <div class="stage__floor" aria-hidden="true"></div>
-<div class="stage__art" role="img" aria-label="Scout, the mascot, gathering context from glass cards for email, calendar, CRM, calls and service tickets">{mascot_svg("hero", cls="stage__poster")}</div>
+<div class="stage__art" role="img" aria-label="Scout, a puppy mascot, gathering context from email, calendar, CRM, calls and service tickets">{mascot_svg("hero", cls="stage__poster")}</div>
 <div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div><p><span class="sr-only">{say_text}</span><span data-say-text aria-hidden="true">{say_text}</span></p></div>
-<button class="stage__hit" type="button" aria-label="Wave hello to Scout" data-wave></button>
+<button class="stage__hit" type="button" aria-label="Say hello to Scout" data-wave></button>
 </div>'''
 
 
