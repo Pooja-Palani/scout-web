@@ -436,14 +436,16 @@ function buildMascot(scene, host) {
   function send(i) {
     const c = cards[i], s = SOURCES[i];
     if (!camera || !art || !say || !chips[i]) { ping(chips[i]); return; }
-    cardPoint.set(-CARD_W * 0.28, -CARD_H / 2, 0.01); c.card.localToWorld(cardPoint).project(camera);   // the card's lower left
+    // it leaves once Scout has drawn back and turned to the next card, from just below the middle of the card, so
+    // neither the card (drawn above this layer) nor Scout hides it
+    cardPoint.set(0, -CARD_H / 2, 0.01); c.card.localToWorld(cardPoint).project(camera);
     const r = art.getBoundingClientRect(), cr = chips[i].getBoundingClientRect(), br = say.getBoundingClientRect();
     const g = document.createElement('span'); g.className = 'say__ghost'; g.textContent = s.type; drops.appendChild(g);
     const w = g.offsetWidth, h = g.offsetHeight;
-    const x0 = (cardPoint.x + 1) / 2 * r.width - w / 2, y0 = (1 - cardPoint.y) / 2 * r.height - h / 2;
-    gsap.set(g, { x: x0, y: y0, scale: 0.6, opacity: 0 });
+    const x0 = clamp((cardPoint.x + 1) / 2 * r.width - w / 2, 4, r.width - w - 4), y0 = (1 - cardPoint.y) / 2 * r.height + 6;
+    gsap.set(g, { x: x0, y: y0 - 6, scale: 0.6, opacity: 0 });
     gsap.timeline({ onComplete: () => { g.remove(); ping(chips[i]); } })
-      .to(g, { scale: 1, opacity: 1, y: y0 - 12, duration: 0.4, ease: 'back.out(2)' })              // floats off the card
+      .to(g, { scale: 1, opacity: 1, y: y0, duration: 0.4, ease: 'back.out(2)' })                    // floats off the card
       .to(g, { x: x0 + (cr.left - r.left + cr.width / 2 - w / 2 - x0) * 0.15, duration: 0.75, ease: 'sine.inOut' }, 0.5)
       .to(g, { y: br.top - r.top + 24, duration: 0.75, ease: 'power2.in' }, 0.5);                     // and drops straight down behind the brief's top edge
   }
@@ -488,7 +490,7 @@ function buildMascot(scene, host) {
         .call(() => { sniffing = 0.5; ud.dir.set(S.x - s.pos[0], 0, S.z - s.pos[2]).normalize(); ud.setOn(true); }, null, at + 0.6)
         .to(ud, { nudge: 1, duration: 0.18, ease: 'power2.out' }, at + 0.6)                          // the card leans toward Scout
         .to(ud, { nudge: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)' }, at + 0.78)               // and settles back with a soft bounce
-        .call(() => send(i), null, at + 0.75)                                                        // its chip floats off and drops into the brief
+        .call(() => send(i), null, at + 1.9)                                                         // as Scout draws back, its chip floats off and drops into the brief
         .to(S, { reach: 0, duration: 0.6, ease: 'power2.inOut' }, at + 0.95)                         // Scout draws back
         .to(S, { curious: 0, lookUp: 0, duration: 0.5, ease: 'sine.inOut' }, at + 1.05)
         .call(() => ud.setOn(false), null, at + 2.1);

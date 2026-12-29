@@ -354,7 +354,7 @@ def kg_story(items, link):
 def statement(h2, text, steps=None, side=""):
     s = ""
     if steps:
-        lis = "".join(f'<li class="lg-thick" data-pop><span>{t}</span></li>' for k, (t, ic) in enumerate(steps))
+        lis = "".join(f'<li data-pop>{t}</li>' for t, _ in steps)
         s = f'<ol class="steps-mini" role="list" aria-hidden="true">{lis}</ol>'
     return (f'<div class="statement lg" data-reveal="scale"><span class="pool" style="width:60%;height:90%;right:-10%;top:5%" aria-hidden="true"></span>'
             f'<div><h2 class="t-title-1" data-reveal="words">{h2}</h2><p class="t-body-lg" data-reveal="fade">{text}</p></div><div>{s}{side}</div></div>')
