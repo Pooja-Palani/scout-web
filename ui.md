@@ -254,7 +254,7 @@ Rules:
 ### 6.1 Site nav (floating glass bar)
 
 - `.lg` capsule (`--r-pill`), centered, `12px` from the top, max width `1180px`. Sticks on scroll.
-- Left: logo link to home. Center: top-level links. Right: "Book a demo" (Primary) and one secondary link.
+- Left: logo link to home. The mark is Scout as a flat violet beagle head (`--accent` head, darker violet ears, white blaze and muzzle), next to the "Scout" wordmark. It replaced the previous pink and violet chevron mark at the user's request (owner to confirm; the old file is `src/brand/logo-chevron-previous.svg`). The source is `src/brand/logo-source.svg`; `python3 tools/make_icons.py` renders the header and footer mark, favicon, app icons and the social preview image from it. Center: top-level links. Right: "Book a demo" (Primary) and one secondary link.
 - Items `44px` tall, `--t-callout`, weight 500. Current page (or its section) has `aria-current="page"` and a violet tint pill with `--accent-text`.
 - Dropdowns are `<button aria-expanded aria-controls>` with an `.lg-thick` panel. Close on Escape (focus returns to the trigger), outside click and when focus leaves. Arrow keys move through items.
 - Under `820px` the nav collapses into one "Menu" button that opens an `.lg-thick` sheet. Focus is trapped inside while open and returns on close.
