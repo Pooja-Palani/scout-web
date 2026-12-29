@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 4 86 86" width="96" height="96" role="img" aria-label="Scout">
-  <!-- Scout, the beagle, as a flat violet mark: floppy ears, round head, white blaze and muzzle. Readable down to 16 px. -->
-  <ellipse cx="20" cy="50" rx="11.5" ry="21" transform="rotate(16 20 50)" fill="#5212C4"/>
-  <ellipse cx="76" cy="50" rx="11.5" ry="21" transform="rotate(-16 76 50)" fill="#5212C4"/>
-  <ellipse cx="48" cy="47" rx="28" ry="27" fill="#7629F7"/>
-  <path d="M43.5 21.5 Q48 19.5 52.5 21.5 L55 45 Q48 49 41 45 Z" fill="#FFFFFF"/>
-  <ellipse cx="48" cy="60" rx="16" ry="12" fill="#FFFFFF"/>
-  <ellipse cx="48" cy="54.5" rx="6" ry="4.4" fill="#14121F"/>
-  <path d="M42.5 62 Q45.2 65.2 48 62 Q50.8 65.2 53.5 62" fill="none" stroke="#14121F" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="35.5" cy="44" r="4.4" fill="#14121F"/>
-  <circle cx="60.5" cy="44" r="4.4" fill="#14121F"/>
-  <circle cx="36.9" cy="42.6" r="1.4" fill="#FFFFFF"/>
-  <circle cx="61.9" cy="42.6" r="1.4" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 10 88 70" width="96" height="76" role="img" aria-label="Scout">
+  <!-- Scout, the beagle, as a violet line mark: round head, floppy ears, eyes, nose and a soft smile. No fills except the
+       eyes and nose, so it reads as an outline icon down to 16 px. -->
+  <g fill="none" stroke="#7629F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="48" cy="46" r="26"/>
+    <path d="M26 32 C14 31 8 47 11 61 C13 70 21 70 24.5 57.5"/>
+    <path d="M70 32 C82 31 88 47 85 61 C83 70 75 70 71.5 57.5"/>
+    <path d="M48 55.5 V61 M41.5 60.5 Q44.8 65 48 61 Q51.2 65 54.5 60.5" stroke-width="4"/>
+  </g>
+  <g fill="#7629F7">
+    <circle cx="38" cy="44" r="3.4"/>
+    <circle cx="58" cy="44" r="3.4"/>
+    <ellipse cx="48" cy="53" rx="4.6" ry="3.2"/>
+  </g>
 </svg>
