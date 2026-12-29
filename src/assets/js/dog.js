@@ -11,6 +11,7 @@ export const DOG_COLORS = {
   saddle: [0x4A, 0x33, 0x2A],   // the dark beagle saddle
   white: [0xFF, 0xF8, 0xEF],    // blaze, muzzle, chest, socks and tail tip
   ear: [0xA9, 0x5E, 0x2A],
+  collar: [0x76, 0x29, 0xF7],   // brand violet
 };
 
 // ------------------------------------------------------------ distance helpers
@@ -37,13 +38,16 @@ export const BONES = [
   { name: 'neck', pos: [0, 0.8, 0.4], parent: 0 },
   { name: 'head', pos: [0, 1.04, 0.52], parent: 1 },
   { name: 'tail1', pos: [0, 0.78, -0.6], parent: 0 },
-  { name: 'tail2', pos: [0, 0.98, -0.74], parent: 3 },
+  { name: 'tail2', pos: [0, 1.02, -0.8], parent: 3 },
 ];
 for (const [sx, f] of LEGS) {
   const z = f ? 0.32 : -0.38;
   const up = BONES.push({ name: `leg${sx}${f}u`, pos: [sx * 0.17, 0.6, z], parent: 0 }) - 1;
   BONES.push({ name: `leg${sx}${f}l`, pos: [sx * 0.17, 0.34, f ? 0.34 : -0.42], parent: up });
 }
+// face: brows and cheeks are skinned too, so expressions move the sculpted surface itself
+for (const sx of [-1, 1]) BONES.push({ name: `brow${sx}`, pos: [sx * 0.15, 1.37, 0.84], parent: 2 });
+for (const sx of [-1, 1]) BONES.push({ name: `cheek${sx}`, pos: [sx * 0.19, 1.11, 0.8], parent: 2 });
 const B = Object.fromEntries(BONES.map((b, i) => [b.name, i]));
 
 // ------------------------------------------------------------ the body volumes; each moves with one bone
@@ -57,10 +61,10 @@ ell([0, 0.64, -0.36], [0.29, 0.28, 0.27], B.body, 0.12, 'torso');
 cone([0, 0.76, 0.36], [0, 1.0, 0.5], 0.2, 0.19, B.neck, 0.14, 'neck');
 // head: big and round (chibi), with full cheeks, a short muzzle and a small chin
 ell([0, 1.27, 0.56], [0.44, 0.4, 0.41], B.head, 0.12, 'head');
-for (const sx of [-1, 1]) ell([sx * 0.19, 1.11, 0.8], [0.19, 0.16, 0.17], B.head, 0.1, 'muzzle');
+for (const sx of [-1, 1]) ell([sx * 0.19, 1.11, 0.8], [0.19, 0.16, 0.17], B[`cheek${sx}`], 0.1, 'muzzle');
 ell([0, 1.12, 0.9], [0.17, 0.14, 0.18], B.head, 0.08, 'muzzle');
 ell([0, 0.99, 0.83], [0.14, 0.08, 0.12], B.head, 0.08, 'muzzle');
-for (const sx of [-1, 1]) ell([sx * 0.15, 1.37, 0.84], [0.11, 0.07, 0.08], B.head, 0.1, 'head');   // soft brow
+for (const sx of [-1, 1]) ell([sx * 0.15, 1.37, 0.84], [0.11, 0.07, 0.08], B[`brow${sx}`], 0.1, 'head');   // soft brow
 // legs: sturdy, with round paws
 for (const [sx, f] of LEGS) {
   const u = B[`leg${sx}${f}u`], l = B[`leg${sx}${f}l`], x = sx * 0.17;
@@ -74,9 +78,11 @@ for (const [sx, f] of LEGS) {
     ell([x, 0.068, -0.33], [0.112, 0.072, 0.14], l, 0.06, 'paw');
   }
 }
+// collar: where the violet band sits on the neck; scene.js wraps it around the sculpted surface so it hugs from every angle
+export const COLLAR = { c: [0, 0.86, 0.44], axis: [0, 0.864, 0.504], r: 0.034 };
 // tail: up and gently curved, ending in the white tip
-cone([0, 0.74, -0.56], [0, 0.98, -0.74], 0.075, 0.06, B.tail1, 0.08, 'tail');
-cone([0, 0.98, -0.74], [0, 1.2, -0.76], 0.06, 0.05, B.tail2, 0.05, 'tip');
+cone([0, 0.74, -0.56], [0, 1.02, -0.8], 0.078, 0.062, B.tail1, 0.08, 'tail');
+cone([0, 1.02, -0.8], [0, 1.38, -0.84], 0.062, 0.046, B.tail2, 0.05, 'tip');
 
 // eye sockets, found on the head before they are carved
 const NO_SOCKETS = { on: false };
@@ -136,7 +142,7 @@ function paint(x, y, z, near, nrm) {
   white = Math.max(white, (1 - smoothstep(0.22, 0.27, Math.abs(x) + wob - Math.max(0, 0.9 - y) * 0.3)) * smoothstep(0.3, 0.4, z + wob) * (1 - smoothstep(0.95, 1.02, y)) * smoothstep(0.03, 0.08, tagD('head')));
   white = Math.max(white, (1 - smoothstep(0.46, 0.54, y + wob)) * smoothstep(-0.1, 0.25, -nrm[1]));
   white = Math.max(white, (1 - smoothstep(0.02, 0.05, Math.min(tagD('leg'), tagD('paw')) + wob)) * (1 - smoothstep(0.42, 0.5, y + wob)));
-  white = Math.max(white, 1 - smoothstep(0.01, 0.04, tagD('tip') + (1.08 - y) * 0.6));
+  white = Math.max(white, 1 - smoothstep(0.01, 0.04, tagD('tip') + (1.24 - y) * 0.6));
   // saddle: the dark patch over the back, clear of the neck and the haunches' sides
   const sad = smoothstep(0.76, 0.79, y + wob + nrm[1] * 0.05) * smoothstep(-0.64, -0.6, z + wob) * (1 - smoothstep(0.1, 0.14, z + wob)) * (1 - smoothstep(0.02, 0.05, tagD('torso')));
   const C = DOG_COLORS;
@@ -198,7 +204,7 @@ function polygonize(F, bmin, bmax, cell) {
 
 /** Sculpt the body. cell is the grid size in dog units (0.018 is smooth on a 700px stage). */
 export function sculptDog(cell = 0.018) {
-  const { pos, idx } = polygonize(sdf, [-0.5, -0.02, -0.92], [0.5, 1.72, 1.12], cell);
+  const { pos, idx } = polygonize(sdf, [-0.5, -0.02, -0.96], [0.5, 1.72, 1.12], cell);
   const n = pos.length / 3;
   const normals = new Float32Array(n * 3), colors = new Float32Array(n * 3), skinIndex = new Uint16Array(n * 4), skinWeight = new Float32Array(n * 4);
   const near = new Float32Array(P.length);
@@ -215,12 +221,16 @@ export function sculptDog(cell = 0.018) {
     // skin weights: bones of the volumes closest to this vertex, smoothly blended across joints
     acc.fill(0);
     let dmin = 1e9; for (let i = 0; i < P.length; i++) dmin = Math.min(dmin, near[i]);
-    for (let i = 0; i < P.length; i++) { const e = near[i] - dmin; if (e < 0.16) acc[P[i].bone] += Math.exp(-e / 0.035); }
+    for (let i = 0; i < P.length; i++) { const e = near[i] - dmin; if (e < 0.18) acc[P[i].bone] += Math.exp(-e / 0.04); }
     const top = [...acc.keys()].sort((a, b) => acc[b] - acc[a]).slice(0, 4);
     const sum = top.reduce((s, b) => s + acc[b], 0) || 1;
     top.forEach((b, j) => { skinIndex[v * 4 + j] = b; skinWeight[v * 4 + j] = acc[b] / sum; });
   }
-  return { positions: new Float32Array(pos), normals, colors, index: idx.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), skinIndex, skinWeight, eyes: EYES };
+  const eyes = EYES.map(({ p, n }) => {
+    const up = surfacePoint([p[0] * 1.1, p[1] + 0.1, p[2] + 0.6], [p[0], p[1] + 0.1, p[2] - 0.3]);
+    field(...up.p, near); return { p, n, lid: paint(...up.p, near, up.n) };
+  });
+  return { positions: new Float32Array(pos), normals, colors, index: idx.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), skinIndex, skinWeight, eyes };
 }
 
 /** A beagle ear: a soft, slightly cupped flap that hangs from its root (ear space: root at 0, hanging down -y, thin in x). */

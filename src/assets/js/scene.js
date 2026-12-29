@@ -6,7 +6,7 @@
 // within 4.5 s. Reduced motion renders the finished scene as one still frame.
 import * as THREE from 'three';
 import { RoomEnvironment } from '/assets/vendor/RoomEnvironment.js';
-import { BONES, DOG_COLORS, sculptDog, sculptEar, surface } from '/assets/js/dog.js';
+import { BONES, COLLAR, DOG_COLORS, sculptDog, sculptEar, surface } from '/assets/js/dog.js';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { violet: 0x7629F7, violetLight: 0xA97BFF, lilac: 0xD9C6FF, glow: 0xF1E9FF, ink: 0x090521 };
@@ -194,14 +194,14 @@ export function mount(host) {
 // The story the hero tells (ui.md 8.1, 10.1): your systems float as flat cards. Scout trots in, follows the scent from card to card,
 // catches the fact each one drops and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
 // answer first, with a draft waiting for approval, and Scout turns to the visitor. The floor is y = 0 and Scout faces +z at rest.
-const SOURCES = [   // visiting order, right to left; stop = where Scout stands under the card
-  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.2, 2.3, -0.9], stop: [1.8, -0.05] },
-  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 2.95, -2.6], stop: [1.6, -1.45] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 2.95, -2.6], stop: [0, -1.45] },
-  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 2.95, -2.6], stop: [-1.6, -1.45] },
-  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.2, 2.3, -0.9], stop: [-1.8, -0.05] },
+const SOURCES = [   // visiting order. A tidy 3-over-2 wall of systems behind Scout, all facing the visitor
+  { type: 'ServiceNow', text: '2 open P1 cases', pos: [1.0, 2.45, -2.4], stop: [0.85, -1.2] },
+  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 3.2, -2.4], stop: [1.75, -1.35] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 3.2, -2.4], stop: [0, -1.35] },
+  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 3.2, -2.4], stop: [-1.75, -1.35] },
+  { type: 'Gong call', text: 'Budget moves to April', pos: [-1.0, 2.45, -2.4], stop: [-0.85, -1.2] },
 ];
-const ENTER = [4.8, -0.3], REST = [-1.25, 1.2];
+const ENTER = [4.8, -0.4], REST = [-1.1, 1.0];
 
 // Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
 const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, blush: 0xF7A9A8 };
@@ -248,7 +248,7 @@ function buildMascot(scene, host) {
     line: new THREE.MeshStandardMaterial({ color: DOG.ink, roughness: 0.6 }),
     shine: new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }),
     blush: new THREE.MeshBasicMaterial({ color: DOG.blush, transparent: true, opacity: 0.4, depthWrite: false }),
-    collar: new THREE.MeshStandardMaterial({ color: C.violet, roughness: 0.55 }),
+    collar: new THREE.MeshPhysicalMaterial({ color: C.violet, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
     tag: new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }),
   };
   const ball = (mat, r, sx, sy, sz, x, y, z, seg = 40) => {
@@ -267,8 +267,7 @@ function buildMascot(scene, host) {
 
   const lin = (c) => new THREE.Color(`rgb(${c[0]},${c[1]},${c[2]})`);
   const coat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.74, metalness: 0, sheen: 0.9, sheenRoughness: 0.42, sheenColor: new THREE.Color(0xFFD7AE) });
-  M.lid = fur(lin(DOG_COLORS.tan).getHex(), 0.4);
-  let bones = [], legs = [], tail = [], neck = null, head = null, body = null, nose = null, noseBase = null, tagPivot = null;
+  let face = null, bones = [], legs = [], tail = [], neck = null, head = null, body = null, nose = null, noseBase = null, tagPivot = null;
   const ears = [], eyes = [];
   const mouth = new THREE.Object3D(), noseTip = new THREE.Object3D();
   let ready = false;
@@ -296,6 +295,8 @@ function buildMascot(scene, host) {
     dog.position.copy(saved); dog.rotation.y = savedR;
     mesh.castShadow = true; mesh.frustumCulled = false;
     [body, neck, head] = [bones[0], bones[1], bones[2]];
+    face = { brows: [-1, 1].map((sx) => bones.find((b) => b.name === `brow${sx}`)), cheeks: [-1, 1].map((sx) => bones.find((b) => b.name === `cheek${sx}`)) };
+    face.rest = [...face.brows, ...face.cheeks].map((b) => b.position.clone());
     tail = [bones[3], bones[4]];
     legs = [0, 1, 2, 3].map((i) => {
       const upper = bones[5 + i * 2], lower = bones[6 + i * 2], front = i < 2, sx = i % 2 ? 1 : -1;
@@ -304,14 +305,15 @@ function buildMascot(scene, host) {
     });
     const H = 2;
     // eyes: glossy and deep brown, set into their sockets, with lids for blinks and the happy squint
-    for (const { p, n } of d.eyes) {
+    for (const { p, n, lid } of d.eyes) {
+      const lidMat = fur(new THREE.Color().setRGB(lid[0], lid[1], lid[2], THREE.SRGBColorSpace).getHex(), 0.4);
       const socket = new THREE.Group(); socket.position.copy(local(H, [p[0] - n[0] * 0.03, p[1] - n[1] * 0.03, p[2] - n[2] * 0.03])); along(socket, n); head.add(socket);
       const eye = new THREE.Group(); eye.scale.set(1, 1.06, 0.8); socket.add(eye);
       eye.add(ball(M.eye, 0.078, 1, 1, 1, 0, 0, 0, 32));
       eye.add(ball(M.shine, 0.024, 1, 1, 0.7, 0.025, 0.032, 0.066, 12));
       eye.add(ball(M.shine, 0.011, 1, 1, 0.7, -0.026, -0.026, 0.07, 10));
       const cap = (bottom) => {
-        const g = new THREE.Mesh(new THREE.SphereGeometry(0.084, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.lid);
+        const g = new THREE.Mesh(new THREE.SphereGeometry(0.084, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
         const pivot = new THREE.Group(); if (bottom) pivot.rotation.z = Math.PI; pivot.add(g); eye.add(pivot); return pivot;
       };
       eyes.push({ eye, upper: cap(false), lower: cap(true) });
@@ -351,13 +353,18 @@ function buildMascot(scene, host) {
       const flap = new THREE.Mesh(earGeo, earMat); flap.scale.x = sx; flap.castShadow = true; pivot.add(flap);
       ears.push({ pivot, sx, z: spring(70, 7), x: spring(70, 7) });
     }
-    // violet collar hugging the neck, with the white Scout tag
-    const cc = [0, 0.86, 0.44], ax = new THREE.Vector3(0, 0.24, 0.14).normalize();
-    const side = sp([0.8, cc[1], cc[2]], cc), rad = Math.hypot(side.p[0] - cc[0], side.p[1] - cc[1], side.p[2] - cc[2]);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.012, 0.034, 14, 64), M.collar);
-    collar.position.copy(local(1, cc)); collar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax); collar.castShadow = true; neck.add(collar);
-    const front = sp([0, cc[1] - 0.08, 1.2], [0, cc[1] - 0.04, cc[2]]);
-    tagPivot = new THREE.Group(); tagPivot.position.copy(local(1, [front.p[0], front.p[1], front.p[2] + 0.03])); neck.add(tagPivot);
+    // violet collar: a band traced around the sculpted neck surface, so it hugs it from every angle; the Scout tag hangs in front
+    const { c: cc, axis: ca, r: cr } = COLLAR, cu = [1, 0, 0], cv = [0, ca[2], -ca[1]];
+    const ring = [];
+    for (let i = 0; i < 48; i++) {
+      const th = (i / 48) * Math.PI * 2, dir = [0, 1, 2].map((j) => Math.cos(th) * cu[j] + Math.sin(th) * cv[j]);
+      const hit = sp(dir.map((v, j) => cc[j] + v * 0.7), cc);
+      ring.push(local(1, hit.p.map((v, j) => v + hit.n[j] * cr * 0.55)));
+    }
+    const collar = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true, 'centripetal'), 96, cr, 12, true), M.collar);
+    collar.castShadow = true; neck.add(collar);
+    const frontHit = sp([cc[0], cc[1] - cv[1] * 0.7, cc[2] - cv[2] * 0.7], cc);
+    tagPivot = new THREE.Group(); tagPivot.position.copy(local(1, frontHit.p.map((v, j) => v + frontHit.n[j] * cr * 1.6))); neck.add(tagPivot);
     const tag = new THREE.Group(); tag.position.y = -0.07; tag.rotation.x = -0.25; tagPivot.add(tag);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 32), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
     tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 32), M.collar));
@@ -380,9 +387,8 @@ function buildMascot(scene, host) {
 
   /* ---- The systems, the facts they drop, paw prints and scent ---- */
   const cards = SOURCES.map((s, i) => {
-    const card = sourceCard({ type: s.type, text: s.text, w: 1.9, h: 0.56 });
+    const card = sourceCard({ type: s.type, text: s.text, w: 1.86, h: 0.56 });
     card.position.set(...s.pos); card.userData.phase = i * 1.3;
-    card.rotation.y = -s.pos[0] * 0.08;
     root.add(card);
     const token = factToken(s.type); root.add(token);
     return { card, token, k: 0, held: false };
@@ -393,11 +399,6 @@ function buildMascot(scene, host) {
     m.rotation.x = -Math.PI / 2; m.scale.y = 1.3; m.position.y = 0.003; root.add(m); return { m, life: 0 };
   });
   let nextPrint = 0;
-  const puffs = Array.from({ length: 14 }, () => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: C.violetLight, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    s.scale.setScalar(0.06); root.add(s); return { s, life: 0, v: new THREE.Vector3() };
-  });
-  let nextPuff = 0;
 
   /* ---- The Daily Brief (HTML) that the facts land in ---- */
   const say = host.querySelector('[data-say]');
@@ -406,9 +407,9 @@ function buildMascot(scene, host) {
   const v3 = new THREE.Vector3(), v3b = new THREE.Vector3(), q = new THREE.Quaternion();
 
   // State the GSAP timeline animates; the frame loop turns it into a walk
-  const S = { x: ENTER[0], z: ENTER[1], lookUp: 0, sniff: 0, fx: 0, fz: 4, idle: 0, happy: 0 };
+  const S = { x: ENTER[0], z: ENTER[1], lookUp: 0, curious: 0, fx: 0, fz: 4, idle: 0, happy: 0 };
   let heading = -Math.PI / 2, speed = 0, gait = 0, prevX = S.x, prevZ = S.z, lastSin = 0, sniffing = 0;
-  let blinkAt = 1.5, blinkT = -1, hello = -1, prevHeadRy = 0;
+  let blinkAt = 1.5, blinkT = -1, hello = -1, prevHeadRy = 0, browUp = 0, smileUp = 0, gazeX = 0, gazeY = 0, wagPhase = 0;
   const OPEN = -Math.PI / 2 + 0.05;
   const smooth = THREE.MathUtils.smoothstep;
 
@@ -423,12 +424,12 @@ function buildMascot(scene, host) {
     const w = g.offsetWidth, h = g.offsetHeight;
     gsap.set(g, { x: (v3.x + 1) / 2 * r.width - w / 2, y: (1 - v3.y) / 2 * r.height - h / 2, scale: 0.8 });
     gsap.timeline({ onComplete: () => { g.remove(); chips[i].classList.add('is-in'); } })
-      .to(g, { x: cr.left - r.left + cr.width / 2 - w / 2, duration: 0.7, ease: 'power1.inOut' }, 0)
-      .to(g, { y: cr.top - r.top + cr.height / 2 - h / 2, duration: 0.7, ease: 'back.in(1.4)' }, 0)
-      .to(g, { scale: 1, duration: 0.7, ease: 'power1.out' }, 0);
+      .to(g, { x: cr.left - r.left + cr.width / 2 - w / 2, duration: 1.1, ease: 'sine.inOut' }, 0)
+      .to(g, { y: cr.top - r.top + cr.height / 2 - h / 2, duration: 1.1, ease: 'power1.in' }, 0)
+      .to(g, { scale: 1, duration: 1.1, ease: 'sine.out' }, 0);
   }
   function reset() {
-    S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.idle = 0; S.fx = 0; S.fz = 4;
+    S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.fx = 0; S.fz = 4;
     prevX = S.x; prevZ = S.z; heading = -Math.PI / 2; speed = 0;
     cards.forEach((c) => { c.k = 0; c.held = false; c.token.visible = false; c.card.userData.setOn(false); });
     chips.forEach((ch) => ch.classList.remove('is-in'));
@@ -439,29 +440,31 @@ function buildMascot(scene, host) {
     host.classList.remove('is-fetching'); host.classList.add('is-done');
     chips.forEach((ch) => ch.classList.add('is-in'));
   }
-  // One scripted fetch, about 9 s. It plays once when the hero is in view; the stage has a Pause control (WCAG 2.2.2).
+  // One scripted fetch, about 14 s, paced so each card gets a calm beat. It plays once when the hero is in view; the stage has a Pause control (WCAG 2.2.2).
   const tl = gsap.timeline({ paused: true, onStart: reset, onComplete: () => { S.idle = 1; api.onDone?.(); } });
   let at = 0, from = ENTER;
-  const walk = (to) => {
-    const d = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.55, d / 2.5);
+  const walk = (to, pace = 1.9) => {
+    const d = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.8, d / pace);
     tl.to(S, { x: to[0], z: to[1], duration: dur, ease: 'sine.inOut' }, at);
     at += dur; from = to;
   };
   SOURCES.forEach((s, i) => {
     walk(s.stop);
-    tl.call(() => { S.fx = s.pos[0]; S.fz = s.pos[2]; cards[i].card.userData.setOn(true); sniffing = 0.55; }, null, at - 0.1)
-      .to(S, { lookUp: 1, duration: 0.25, ease: 'power2.out' }, at - 0.1)
-      .call(() => { cards[i].held = true; cards[i].k = 0; cards[i].token.visible = true; }, null, at + 0.12)
-      .to(cards[i], { k: 1, duration: 0.32, ease: 'power2.in' }, at + 0.12)
-      .call(() => cards[i].card.userData.setOn(false), null, at + 0.6)
-      .to(S, { lookUp: 0, duration: 0.3, ease: 'power2.inOut' }, at + 0.5)
-      .call(() => send(i), null, at + 0.78);
-    at += 0.55;
+    const c = cards[i];
+    tl.call(() => { S.fx = s.pos[0]; S.fz = s.pos[2]; }, null, at - 0.35)
+      .to(S, { lookUp: 1, curious: 1, duration: 0.6, ease: 'sine.inOut' }, at - 0.25)          // look up at the card
+      .call(() => { c.card.userData.setOn(true); sniffing = 0.5; }, null, at + 0.25)          // a short sniff
+      .call(() => { c.held = true; c.k = 0; c.token.visible = true; }, null, at + 0.55)
+      .to(c, { k: 1, duration: 0.55, ease: 'sine.inOut' }, at + 0.55)                         // the fact floats down to Scout
+      .to(S, { lookUp: 0, curious: 0, duration: 0.6, ease: 'sine.inOut' }, at + 1.05)
+      .call(() => c.card.userData.setOn(false), null, at + 1.2)
+      .call(() => send(i), null, at + 1.35);                                                   // and on to the brief
+    at += 1.1;
   });
-  walk(REST);
-  tl.call(() => { S.fx = 0; S.fz = 12; }, null, at - 0.5)
-    .to(S, { lookUp: 0.3, duration: 0.4 }, at - 0.2)
-    .call(() => { finish(); hello = 0; S.happy = 1.8; }, null, at + 0.1);
+  walk(REST, 1.6);
+  tl.call(() => { S.fx = -6; S.fz = 9; }, null, at - 0.8)   // a three-quarter turn toward the headline and buttons, so the wagging tail shows
+    .to(S, { lookUp: 0.25, duration: 0.6, ease: 'sine.inOut' }, at - 0.4)
+    .call(() => { finish(); hello = 0; S.happy = 2.4; }, null, at + 0.1);
 
   function floatCards(t, energy) {   // cards float gently
     cards.forEach((c, i) => { c.card.position.y = SOURCES[i].pos[1] + Math.sin(t * 0.9 + c.card.userData.phase) * 0.05 * energy; });
@@ -479,7 +482,7 @@ function buildMascot(scene, host) {
     paused: () => tl.paused() || !tl.isActive(),
     done: () => tl.progress() === 1,
     busy: () => tl.isActive(),
-    skip() { tl.progress(1, true); finish(); S.idle = 1; prevX = S.x; prevZ = S.z; heading = 0; S.fx = 0; S.fz = 12; },
+    skip() { tl.progress(1, true); finish(); S.idle = 1; prevX = S.x; prevZ = S.z; S.fx = -6; S.fz = 9; heading = Math.atan2(S.fx - S.x, S.fz - S.z); },
     wave() { hello = 0; S.happy = 1.8; },
     update(t, dt, p, scroll, energy) {
       dt = Math.max(dt, 1e-4);
@@ -511,52 +514,55 @@ function buildMascot(scene, host) {
         }
       }
       lastSin = sg;
-      for (const pr of prints) { pr.life = Math.max(0, pr.life - dt / 1.6); pr.m.material.opacity = pr.life * 0.28; }
+      for (const pr of prints) { pr.life = Math.max(0, pr.life - dt / 1.6); pr.m.material.opacity = pr.life * 0.16; }
 
       // head: looks up at a card, dips and twitches to sniff, then follows the pointer once the brief is ready
       sniffing = Math.max(0, sniffing - dt);
-      const sn = sniffing > 0 ? Math.sin(t * 38) * 0.5 + 0.5 : 0;
+      const sn = sniffing > 0 ? (Math.sin(t * 16) * 0.5 + 0.5) * Math.sin(sniffing / 0.5 * Math.PI) : 0;
       nose.scale.set(noseBase.x * (1 + sn * 0.12), noseBase.y * (1 - sn * 0.08), noseBase.z);
-      if (sniffing > 0 && Math.random() < dt * 22) {
-        const pf = puffs[nextPuff++ % puffs.length]; noseTip.getWorldPosition(pf.s.position);
-        v3b.set(S.fx - S.x, 0, S.fz - S.z).normalize();
-        pf.v.set(v3b.x * 0.35 + (Math.random() - 0.5) * 0.25, 0.7 + Math.random() * 0.4, v3b.z * 0.35); pf.life = 1;
-      }
-      for (const pf of puffs) {
-        if (pf.life <= 0) { pf.s.material.opacity = 0; continue; }
-        pf.life -= dt / 0.7; pf.s.position.addScaledVector(pf.v, dt);
-        pf.s.material.opacity = Math.max(0, pf.life) * 0.8; pf.s.scale.setScalar(0.05 + (1 - pf.life) * 0.04);
-      }
       let k = 0;
       if (hello >= 0) { hello += dt; k = smooth(hello, 0, 0.35) * (1 - smooth(hello, 1.5, 2)); if (hello > 2) hello = -1; }
       const trotBob = Math.sin(gait * 2) * 0.05 * a;
       const nod = k * Math.sin(hello * 14) * 0.08;
       const yaw = S.idle * clamp(p.x * 0.6, -0.6, 0.6);
-      neck.rotation.set(-S.lookUp * 0.55 + sn * 0.04 + trotBob + nod - S.idle * p.y * 0.2 + 0.12 * a, yaw, k * 0.22 + S.idle * -p.x * 0.05);
+      // a curious tilt while Scout studies a card; the head eases, never snaps
+      neck.rotation.set(-S.lookUp * 0.5 + sn * 0.03 + trotBob + nod - S.idle * p.y * 0.2 + 0.1 * a, yaw, S.curious * 0.16 + k * 0.2 + S.idle * -p.x * 0.05);
+      // the sculpted face moves too: brows lift with interest, cheeks rise into the smile
+      const joyF = Math.min(1, S.happy / 0.6);
+      browUp = damp(browUp, Math.max(S.curious, k * 0.8, S.idle * Math.max(0, -p.y) * 0.6), 5, dt);
+      smileUp = damp(smileUp, Math.max(joyF, k, 0.15), 5, dt);
+      face.brows.forEach((b, i) => { b.position.copy(face.rest[i]); b.position.y += browUp * 0.035; b.rotation.z = (i ? -1 : 1) * browUp * 0.12; });
+      face.cheeks.forEach((b, i) => { b.position.copy(face.rest[2 + i]); b.position.y += smileUp * 0.014; b.position.x += (i ? 1 : -1) * smileUp * 0.006; });
       // ears flop with the trot and the turn; the tag swings
       const vy = (neck.rotation.y + heading - prevHeadRy) / dt; prevHeadRy = neck.rotation.y + heading;
       for (const e of ears) {
         e.pivot.rotation.z = e.sx * (0.3 + k * 0.1) - neck.rotation.z * 0.7 + clamp(e.z.step(clamp(-e.sx * vy * 0.05 + sg * 0.25 * a, -0.35, 0.35), dt), -0.4, 0.4);
-        e.pivot.rotation.x = clamp(e.x.step(S.lookUp * 0.35 - Math.abs(sg) * 0.2 * a, dt), -0.4, 0.45);
+        e.pivot.rotation.x = clamp(e.x.step(S.lookUp * 0.3 - S.curious * 0.25 - Math.abs(sg) * 0.2 * a, dt), -0.4, 0.45);
       }
       tagPivot.rotation.z = clamp(tagSwing.step(clamp(-vy * 0.08 + sg * 0.3 * a, -0.3, 0.3), dt), -0.35, 0.35);
       // tail: always a little wag, a big one when happy
       S.happy = Math.max(0, S.happy - dt);
       const joy = Math.min(1, S.happy / 0.5);
-      const wagW = 7 + joy * 9, wagA = 0.25 + joy * 0.35 + a * 0.15;
-      tail[0].rotation.z = Math.sin(t * wagW) * wagA; tail[1].rotation.z = Math.sin(t * wagW - 0.9) * wagA * 0.8;
-      tail[0].rotation.x = -0.1 - joy * 0.15;
+      // tail: a steady, happy wag that whips through its tip; faster and wider when pleased
+      wagPhase += dt * (6.5 + joy * 7);
+      const wagA = 0.42 + joy * 0.3 + a * 0.08;
+      tail[0].rotation.z = Math.sin(wagPhase) * wagA; tail[1].rotation.z = Math.sin(wagPhase - 1.1) * wagA * 0.9;
+      tail[0].rotation.x = -0.15 - joy * 0.1;
       // eyes: blink, look where Scout looks, smile with the lower lids when happy
       if (t > blinkAt && blinkT < 0) blinkT = 0;
       let blink = 0;
-      if (blinkT >= 0) {
-        blinkT += dt / 0.17; blink = Math.sin(Math.min(1, blinkT) * Math.PI);
-        if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.4 + Math.random() * 2.6; }
+      if (blinkT >= 0) {   // a quick close and a slower open, sometimes twice
+        blinkT += dt / 0.24;
+        const bt = Math.min(1, blinkT); blink = bt < 0.4 ? smooth(bt, 0, 0.4) : 1 - smooth(bt, 0.4, 1);
+        if (blinkT >= 1) { blinkT = -1; blinkAt = t + (Math.random() < 0.2 ? 0.15 : 2.6 + Math.random() * 2.8); }
       }
+      // eyes turn toward what Scout looks at (the card above, or the visitor's pointer)
+      gazeX = damp(gazeX, -S.lookUp * 0.28 + S.idle * p.y * 0.22, 9, dt);
+      gazeY = damp(gazeY, S.idle * p.x * 0.3, 9, dt);
       for (const e of eyes) {
-        e.eye.position.set(S.idle * p.x * 0.035, 0.02 * S.lookUp - S.idle * p.y * 0.025, 0);
-        e.upper.rotation.x = THREE.MathUtils.lerp(OPEN, Math.PI / 2 - 0.05, blink);
-        e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.55, joy);
+        e.eye.rotation.set(gazeX, gazeY, 0);
+        e.upper.rotation.x = THREE.MathUtils.lerp(OPEN + S.curious * 0.12, Math.PI / 2 - 0.05, blink);
+        e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.5, Math.max(joyF * 0.9, smileUp * 0.25));
       }
       // a caught fact drops from its card into Scout's mouth, then rides there
       cards.forEach((c, i) => {

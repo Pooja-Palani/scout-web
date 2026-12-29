@@ -153,6 +153,7 @@ def render(p):
 </head>
 <body>
 {sprite()}
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 {header(path)}
 <main id="main" tabindex="-1">

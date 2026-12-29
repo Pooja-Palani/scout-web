@@ -1,7 +1,7 @@
 # Scout UI rules
 
 Single source of truth for every UI change on the Scout website and product UI.
-If a rule here conflicts with a reference image, this file wins. The owner's master spec of 29 December 2026 set the current visual design (flat surfaces), copy and launch rules. If a change needs a new rule, add it here in the same change.
+If a rule here conflicts with a reference image, this file wins. The owner's master spec of 29 December 2026 set the copy and launch rules. The visual design is Liquid Glass (section 4): the master spec's flat surfaces were reversed at the user's request, owner to confirm. If a change needs a new rule, add it here in the same change.
 
 Sources: Apple Human Interface Guidelines, Apple's Liquid Glass material (WWDC25), apple.com layout habits, WCAG 2.2 AA, `motion-guide.md`.
 Reference images (`ui-reference/`) and the Dribbble shot are inspiration for motion and polish only. Never copy their brand, copy, logos, badges, art, color scheme, dark hero, notch, card rhythm or section layouts.
@@ -12,7 +12,7 @@ Reference images (`ui-reference/`) and the Dribbble shot are inspiration for mot
 2. No raw hex, px, ms or shadow values in components. Use the tokens in section 2.
 3. Every new color pair needs a measured contrast ratio. Add it to section 2.3 if it is new.
 4. Every interactive element gets all states from section 9 (default, hover, focus-visible, active, disabled, plus loading or selected where they apply).
-5. Boxes follow section 4.
+5. Boxes follow section 4. Every glass surface gets the fallbacks from section 4.4.
 6. Every animation gets a reduced-motion version (section 10).
 7. Before finishing, run the checklist in section 14 and report any item you could not verify.
 8. Keep the copy, heading order and URLs from `Scout website copy.md` unless the content owner agrees a change (see `Scout developer handoff.md`).
@@ -45,9 +45,11 @@ All tokens are CSS custom properties on `:root`. Dark-surface tokens apply insid
 | `--accent-text-glass` | `#5E14D2` | Violet text inside glass. Glass classes remap `--accent-text` to this automatically |
 | `--line` | `#DDDBE4` | Decorative dividers only (never the only boundary of a control) |
 | `--line-strong` | `#85829A` | Control boundaries (inputs, outlined buttons) |
+| `--line-strong-glass` | `#6E6B88` | Control boundaries on glass or on the aura (glass and outline buttons) |
 | `--accent` | `#7629F7` | Violet. Primary fills, selected indicators, progress, borders that must be seen. Carries white text |
 | `--accent-hover` | `#6516E0` | Accent hover and pressed |
 | `--accent-tint` | `#EBE0FD` | Selected rows, soft pills, highlights. Carries `--ink` or `--accent-text` |
+| `--lg-tint` | `--accent-tint` at 85% to 65% | Violet glass: highlight card, "Your work" Layers box |
 | `--accent-text` | `#6A1FE0` | Violet text and icons on light surfaces |
 | `--accent-on-dark` | `#A97BFF` | Violet text, icons and lines on dark surfaces |
 | `--dark` | `#020112` | Hero |
@@ -136,6 +138,13 @@ Rules:
 | `--ink-2` on `.lg` (26% white) over `--aura-1` (worst case) | 5.5 | 4.5 |
 | `--ink-2` on `.lg-clear` (10% white) over `--aura-1` (worst case) | 4.9 | 4.5 |
 | `--ink-3-glass` on `.lg-thick` (60% white) over `--aura-1` (worst case) | 6.3 | 4.5 |
+| `--line-strong-glass` on `.lg` (26% white) over `--aura-1` (worst case) | 3.2 | 3 (non-text) |
+| `--line-strong-glass` on `--canvas` | 4.9 | 3 (non-text) |
+| `--ink-2` on Layers inner box (62% white) over `.lg` over `--aura-1` | 7.4 | 4.5 |
+| `--accent-text-glass` on `--lg-tint` (65%) over `.lg` over `--aura-1` | 6.2 | 4.5 |
+| `--ink` on `--lg-tint` (65%) over `.lg` over `--aura-1` | 13.6 | 4.5 |
+| `--ink-2` on chips (85% white) over `.lg` over `--aura-1` | 8.1 | 4.5 |
+| `--ink-2` on Daily Brief chips (70% white) over `.lg-thick` over `--aura-1` | 8.1 | 4.5 |
 | Focus ring `--ink` on `--canvas` | 16.6 | 3 (non-text) |
 | Focus ring `--on-dark` on `--dark` | 18.8 | 3 (non-text) |
 
@@ -158,26 +167,76 @@ Do not use: `--accent` as small text on dark surfaces (use `--accent-on-dark`), 
 - Respect safe areas: `padding-inline: max(var(--s-5), env(safe-area-inset-left))`.
 - Never place essential content or controls under the fixed nav. Use `scroll-padding-top` equal to the nav height.
 
-## 4. Surfaces
+## 4. Liquid Glass
+> **Design reversal (owner to confirm).** The master spec of 29 December 2026 replaced Liquid Glass with flat surfaces. At the user's request ("bring back the liquid glass effect"), Liquid Glass is the current design again, applied to the newer components too (hero Daily Brief card, Layers boxes, demo steps card). Copy, structure, labels, radii and launch rules from the master spec stay as they are. Until the owner confirms, treat this section as the rule and do not flatten surfaces.
 
-Owner decision, master spec 29 December 2026. It replaces the earlier Liquid Glass design. Do not reintroduce blur, gradients, glows or background blobs.
 
-- Page background: flat `--canvas` (`#FAFAFB`).
-- Boxes (`.lg`, `.lg-clear`, `.lg-thick`, class names kept from the old design): solid `--surface`, `1px` `--line` border, no backdrop blur. `.lg-thick` (menus, mobile sheet, form card) adds `--sh-2`.
-- Highlight card and selected rows: `--accent-tint`.
-- `prefers-contrast: more`: `--ink` border, no shadow.
-- Text tokens in section 2.1 apply directly on `--surface` and `--canvas`.
+Based on Apple's Human Interface Guidelines (Materials), "Adopting Liquid Glass" and "Meet Liquid Glass" (WWDC25). Apple's points, applied here:
+- Liquid Glass is a functional layer for controls and navigation that floats above content, and content should "peek through" it.
+- The regular variant blurs and adjusts the luminosity of what is behind it so text stays legible. Use it for anything with a lot of text.
+- The clear variant is highly translucent and only for elements over visually rich backgrounds.
+- Thicker materials give better contrast for text. Thinner ones keep context visible.
+- Use scroll edge effects where content scrolls under bars. Controls come to life when touched. Do not stack glass on glass.
+- Honor reduced transparency and increased contrast.
+
+Every box on the site uses glass (owner decision), in two tiers:
+- **Functional layer:** nav, menus, mobile sheet and glass buttons. These get the full Liquid Glass treatment, including edge lensing.
+- **Content layer:** cards, metrics, tables, panels, the hero Daily Brief card (`.say.lg-thick`), the Layers boxes and list, FAQ, the demo steps card, the closing slab and footer. These use the same glass without lensing, so content stays calm.
+
+Glass only reads as glass with color behind it, so every page has the aura (`.aura`, five blurred violet and blue fields fixed behind the page) and sections may add `.pool` light.
+
+### 4.1 Variants
+
+| Class | Fill (white) | Backdrop | Use |
+| --- | --- | --- | --- |
+| `.lg-clear` | 16% to 10% | blur 10px, saturate 160% | Small chips over visuals. Text `--ink` or `--ink-2` only |
+| `.lg` (regular) | 34% to 26% | blur 20px, saturate 160%, brightness 1.02 | Default for every box and the nav |
+| `.lg-thick` | 72% to 60% | blur 30px, saturate 160%, brightness 1.04 | Menus, mobile sheet, form card, hero Daily Brief card, source fragments, CTA steps |
+
+Every glass box has these parts:
+- **Light:** the glass is lit from the top-left (`--lg-rim`). It has a bright 1.5px specular edge top-left, a fainter one bottom-right, a 22px glow just inside the rim where a glass edge bends light, and a 0.5px dark hairline so the shape holds on pale backgrounds.
+- **Specular rim** (`::before`): a gradient border, bright at the top-left corner and again near the bottom-right.
+- **Pointer sheen:** interactive cards add `data-sheen`, so a soft light follows the pointer (fine pointers only).
+- **Press light:** `.btn--secondary` brightens under the finger or pointer while pressed.
+- **Violet glass** (`--lg-tint`, 85% to 65% `--accent-tint`): the highlight card and the "Your work" Layers box.
+- **Translucent fills inside glass:** chips, scope pills, the Daily Brief source chips and the inner Layers boxes use 62–85% white with `--lg-rim` and no `backdrop-filter`, so glass is never stacked on glass.
+
+### 4.2 Functional layer extras
+
+- **Edge lensing** (`initGlass` in `main.js`): for `.nav__glass`, `.menu`, `.sheet` and `.btn--secondary`, an SVG displacement map is generated for each element's size and radius and placed in `backdrop-filter` (blur, then bend). The backdrop bends inward along a band about 36% of the element's height (8–22px) at the rim, like the edge of real glass. It runs in Chromium only. Safari and Firefox keep the plain glass, which looks complete on its own. It is skipped under reduced transparency and increased contrast. Maps rebuild on resize (ResizeObserver).
+- **The nav glass is a separate layer** (`.nav__glass` inside `.nav`). A `backdrop-filter` on the nav itself would stop the dropdown menus inside it from blurring the page.
+- **Scroll edge effect:** once the page scrolls, a band behind the nav fades content to `--canvas` and blurs it lightly (`.site-header::before`, `.is-scrolled`). Under reduced transparency the band is solid `--canvas`.
+
+### 4.3 Rules
+
+- Keep glass clear. Do not make it more opaque to fix legibility. Glass classes remap `--ink-3` and `--accent-text` to darker glass variants, measured in 2.3 at the worst case (26% white over `--aura-1` with no brightness boost).
+- Text on glass uses `--ink`, `--ink-2`, `--ink-3` or `--accent-text` only (remapped automatically). On `.lg-clear`, only `--ink` and `--ink-2`.
+- Never place anything darker than `--aura-1` behind glass that holds text. Product illustrations and dark fills are opaque and are not glass.
+- Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels, and never put `backdrop-filter` on an element that contains other glass (use a separate glass layer, like `.nav__glass`).
+- Inputs inside glass stay solid `--surface` with a `--line-strong` border.
+- Dark surfaces are used only inside illustrations and the Scout node in diagrams. Pages have no dark hero or dark banners.
+- Never animate blur radius or the lens map.
+
+### 4.4 Required fallbacks
+
+Already in `scout.css` for every glass class, including lensed elements:
+- No `backdrop-filter` support: solid `--surface`.
+- `prefers-reduced-transparency: reduce`: solid `--surface`, no aura, pools or lensing. The scroll edge band is solid.
+- `prefers-contrast: more`: solid `--surface`, `--ink` border, no rim, sheen, aura, pools, lensing or scroll edge band.
+- `forced-colors: active`: no blur, rim, sheen, aura or pools; borders use `CanvasText`, focus rings `Highlight`.
+- `prefers-reduced-motion: reduce`: glass keeps its look, but the pointer sheen and press light are off.
+- Check them with `python3 tools/cdp.py shot URL out.png --media prefers-reduced-transparency=reduce` (or `prefers-contrast=more`).
 
 ## 5. Buttons
 
-All buttons: minimum `44px` height and `44px` width, `--t-callout` size, weight 600, label in sentence case, `--r-sm` (8px) corners, flat fill, no glow or gradient, `padding-inline: 20px`. Label is a verb phrase ("Book a demo").
+All buttons: minimum `44px` height and `44px` width, `--t-callout` size, weight 600, label in sentence case, `--r-sm` (8px) corners, `padding-inline: 20px`. Label is a verb phrase ("Book a demo").
 
 | Variant | Look | Use |
 | --- | --- | --- |
-| Primary | `--accent` fill, white text, hover `--accent-hover` | One per view: "Book a demo" |
+| Primary | `--accent` fill with a soft top highlight and violet glow, white text, hover `--accent-hover` | One per view: "Book a demo" |
 | Dark | `--ink` fill, `--canvas` text | Product UI primary ("Start with the top one") when the page already shows a violet element |
-| Secondary | `--surface` fill, `--ink` text, `--line-strong` border | Alongside a primary |
-| Outline | Transparent, 1px `--line-strong` border | Low emphasis |
+| Secondary (glass) | `.lg` regular glass with rim, press light and edge lensing, `--ink` text, `--line-strong-glass` border | Alongside a primary |
+| Outline | Transparent, 1px `--line-strong-glass` border | Low emphasis |
 | Quiet text | No border, `--accent-text` text, underline on hover | Inline "Read more" links |
 | Destructive | `--crit-bg` fill, `--crit-text` text | Delete, remove |
 
@@ -316,7 +375,7 @@ Every claim that can be drawn is drawn. Current patterns:
 - **Definition**: term on the left, the definition set large on the right.
 - **Statement** (Why now, ownership, mission): heading and text left, a short visual sequence of glass steps right.
 - **Flow**: numbered glass steps on a track that fills as it enters.
-- **Layers**: three flat boxes nested head-on, never tilted or stacked in 3D. Company guardrails is the outer `--surface` box, your team's playbook a `--canvas` box inside it, and your work the `--accent-tint` box with a `1px` `--accent` border at the centre. Radii step down `--r-lg`, `--r-md`, `--r-sm`. Each box shows its name, a sentence-case scope pill (Everyone, Your team, Only you) and chips (`--surface`, `1px` `--line`, `--ink-2`). A line below says every suggestion respects all three. The list beside it is plain `.lg` cards (title and text, no number column). Boxes open from the outside in, then light from your work outward with an `--accent` border. Hovering a row lights its box.
+- **Layers**: three boxes nested head-on, never tilted or stacked in 3D. Company guardrails is the outer `.lg` glass box, your team's playbook a translucent white box (62%, rim light, no blur) inside it, and your work the violet glass box (`--lg-tint`) with a `1px` `--accent` border at the centre. Under reduced transparency or increased contrast the inner boxes become `--canvas` and `--accent-tint`. Radii step down `--r-lg`, `--r-md`, `--r-sm`. Each box shows its name, a sentence-case scope pill (Everyone, Your team, Only you) and chips (85% white with rim light, `--ink-2`). A line below says every suggestion respects all three. The list beside it is `.lg` glass cards (title and text, no number column). Boxes open from the outside in, then light from your work outward with an `--accent` border. Hovering a row lights its box.
 - Case-study numbers keep the "early results" label. The owner removed the visible "Draft: confirm these early results…" note from the case study page; confirming the results with the client before launch is still a handoff task, not page copy.
 
 ### 8.4 Closing call to action
@@ -326,7 +385,7 @@ Every claim that can be drawn is drawn. Current patterns:
 ### 8.5 Product UI frames
 
 Product screens (Daily Brief, Meeting Prep, Inbox Assistant, Scorecard, Review, Compliance) follow the same tokens.
-- Canvas `--canvas`, sidebar `--surface-sunken`, content cards `--surface`. Illustrations are opaque, not glass.
+- Canvas `--canvas`, sidebar `--surface-sunken`, content cards `--surface`. Product frames are opaque, not glass. The small `.m--card` hero illustrations sit on a glass panel (blur 20px) with opaque `.m-card` content inside.
 - Page header: `--t-title-1` title, `--t-caption` date or context, tool buttons on the right.
 - Daily Brief summary: greeting label, count headline, four stat tiles (Need action, New since last time, Carried over, Parked) with `--accent-tint`, `--surface-sunken`, `--warn-bg` and `--surface` fills (violet tint for the item that needs action), each labelled in text.
 - Warning banner (for example a failed integration) uses `--warn-bg` and `--warn-text` with an icon and a retry action.
@@ -390,17 +449,17 @@ Follows `motion-guide.md`, filtered through these rules.
   - The face is calm and friendly, like a good chief of staff: large glossy eyes with two highlights, a closed smile (a soft ω under the nose), and a soft blush. No open mouth, tongue or eyebrows.
   - No slapstick, costumes or speech bubbles.
   - It appears in the Home hero (3D) and in every closing call to action (static SVG face).
-- **The fetch scene (Home hero).** It tells the headline in one pass:
-  1. Five system cards float at the back in the story order Scout visits them: ServiceNow, Salesforce, Calendar, Outlook and the Gong call. They are drawn like the site's cards: white, `1px` `--line` border, a violet sentence-case label and the value from the story canon (10.2).
+- **The fetch scene (Home hero).** It tells the headline in one calm pass:
+  1. Five system cards hang in a tidy wall behind Scout: three above (Outlook, Calendar, Salesforce) and two centred below (Gong call, ServiceNow). They all face the visitor at the same angle, with the same size and the same gentle float. They are drawn like the site's cards: white, `1px` `--line` border, a violet sentence-case label and the value from the story canon (10.2).
   2. Scout trots in from the right and leaves faint violet paw prints that fade.
-  3. At each card Scout stops under it, looks up and sniffs: small violet scent dots rise toward the card, and the card's border turns `--accent`.
-  4. The card drops a small fact tab into Scout's mouth. The tab then flies, as an HTML chip, into the brief, where that source's chip lights up.
-  5. After the last fact, Scout trots to the front, turns to the visitor and wags.
+  3. At each card Scout stops under it, eases its head up, tilts it with curiosity and lifts its brows, then gives a short sniff. Only the card's border turns `--accent`. There are no particles or bursts.
+  4. A small fact tab floats down from the card to Scout's mouth, Scout looks back down, and the tab glides into the brief, where that source's chip lights up. Each card gets about 1.1 s, so one thing happens at a time.
+  5. After the last fact, Scout trots to the front and turns three-quarters toward the headline and buttons, so its wagging tail shows. Its cheeks rise into a smile.
   6. The brief swaps its loading skeleton for the answer ("Reply to Meridian Logistics first…") and the "Draft reply ready for your approval" pill.
 - The Daily Brief card is real HTML (`.say`), so its text zooms and is read by screen readers. It is complete without JS, without WebGL, under reduced motion, and 3s after load if the scene never starts. On desktop it sits at the bottom right of the stage. Under `640px` it sits below the scene.
-- The scene runs about `9s`, once, when the hero is in view. A visible outline button (`.stage__ctl`, "Pause", "Play", "Replay") sits at the bottom left (WCAG 2.2.2). The scene pauses off screen and in a hidden tab, and continues when it comes back.
+- The scene runs about `14s`, once, when the hero is in view. A visible outline button (`.stage__ctl`, "Pause", "Play", "Replay") sits at the bottom left (WCAG 2.2.2). The scene pauses off screen and in a hidden tab, and continues when it comes back.
 - GSAP drives the script (a paused `gsap.timeline` animating Scout's position, look-up and the fact tabs). The frame loop turns that into a walk: heading follows the direction of travel, a trot gait with diagonal leg pairs, a body bob, ears and the tag on springs, and a tail wag. Keep the timeline the single source of the choreography.
-- How the body is made (`src/assets/js/dog.js`): one seamless mesh, never a set of separate spheres. Rounded volumes (head, cheeks, muzzle, chest, barrel, haunches, legs, paws, tail) are joined with smooth unions in a signed distance field and meshed with surface nets. Normals come from the field. Each vertex is skinned to a 13-bone skeleton with smooth weights across the joints. The markings are painted into vertex colours, and ambient occlusion from the same field darkens the creases. The ears are separately sculpted, cupped flaps on springs. Eyes, nose, smile line, blush, collar and tag are placed on the surface by marching onto it.
+- How the body is made (`src/assets/js/dog.js`): one seamless mesh, never a set of separate spheres. Rounded volumes (head, cheeks, muzzle, chest, barrel, haunches, legs, paws, tail) are joined with smooth unions in a signed distance field and meshed with surface nets. Normals come from the field. Each vertex is skinned to a 17-bone skeleton (body, neck, head, two tail bones, two per leg, and brow and cheek bones for each side of the face) with smooth weights across the joints, so expressions move the sculpted surface itself. The markings are painted into vertex colours, and ambient occlusion from the same field darkens the creases. The ears are separately sculpted, cupped flaps on springs. Eyes, nose, smile line, blush and tag are placed on the surface by marching onto it. The violet collar is a tube traced around the sculpted neck surface, so it hugs the neck evenly from every angle. Eyelids take the fur colour painted around each eye.
 - The sculpt runs in a Web Worker (`dog-worker.js`, about 0.2 to 0.35 s) after the page is interactive, at grid size `0.02` (`0.026` on phones and low-core devices). If the worker fails, it runs on the main thread. No model file or loader is downloaded.
 - Fur is `MeshPhysicalMaterial` with vertex colours, roughness about `0.75` and a warm sheen. Only the eyes and nose are glossy. Lighting is a warm key that casts a soft shadow onto a `ShadowMaterial` floor, a gentle fill and a lilac rim light that draws the outline. The mascot uses neutral tone mapping so the colours stay true.
 - Keep proportions and colours in sync between `src/assets/js/dog.js` (3D) and `build/mascot.py` (SVG poster, call-to-action art and `concepts/`).
@@ -454,7 +513,7 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ## 12. Signature detail
 
-The product screens and the source cards around the mascot carry the page. No aura, glass or decorative shapes.
+The signature is the light itself: violet aura behind Liquid Glass, with the specular rim and pointer sheen on every box. There is no notch or divider shape. Do not reintroduce shapes from the reference frames.
 
 ## 13. Content rules for UI text
 
@@ -476,7 +535,7 @@ The product screens and the source cards around the mascot carry the page. No au
 
 - [ ] Only tokens used. No raw colors, sizes or shadows.
 - [ ] Text contrast at least 4.5:1, non-text at least 3:1, measured for new pairs.
-- [ ] Flat surfaces only: no blur, gradients or glows (section 4).
+- [ ] Glass follows section 4: correct variant, no glass on glass, fallbacks for reduced transparency, increased contrast and forced colors.
 - [ ] One Primary button per view. All buttons 44px, correct variant.
 - [ ] All states from section 9 implemented, with a visible focus ring.
 - [ ] Keyboard-only walkthrough done. Menus close on Esc and outside click. Focus returns correctly.
@@ -498,9 +557,10 @@ The product screens and the source cards around the mascot carry the page. No au
 | Decision | Current default |
 | --- | --- |
 | Signature | Aura plus Liquid Glass (section 12). No notch |
+| Surfaces | Liquid Glass, restored at the user's request after the master spec's flat design. Owner to confirm |
 | Dark hero | Off. All heroes are light |
 | Dark mode for marketing site | Not planned. Product UI has a dark mode |
 | Framework | Python static generator (`build/build.py`, no Node on this machine) with GSAP, three.js and Lenis vendored in `src/assets/vendor`. Can move to Astro later without changing tokens or markup |
 | Accent | Violet `#7629F7` only. Text variant `--accent-text`, dark variant `--accent-on-dark` |
 
-> Where older component or page notes in this file mention glass, `.lg` blur, aura, pools, lensing or mono labels, section 4 and the master spec win.
+> Liquid Glass (section 4) is the current visual design again, reversing the master spec's flat-surface decision of 29 December 2026 at the user's request (owner to confirm). Labels stay in sentence case without monospace, as the master spec set; where older notes mention mono or uppercase labels, the master spec wins.

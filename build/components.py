@@ -147,7 +147,7 @@ def mascot_stage(say_meta, say_text):
 <div class="stage__floor" aria-hidden="true"></div>
 <div class="stage__art" role="img" aria-label="Illustration: Scout, a beagle puppy, fetches one fact each from ServiceNow, Salesforce, Calendar, Outlook and a Gong call and brings them to the Daily Brief">{mascot_svg("hero", cls="stage__poster", pose="sit")}</div>
 <button class="stage__hit" type="button" aria-label="Say hello to Scout" data-wave></button>
-<div class="say lg" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div>
+<div class="say lg-thick" data-say><div class="say__meta"><span class="say__dot" aria-hidden="true"></span><span class="label">{say_meta}</span></div>
 <div class="say__body"><span class="say__skel" aria-hidden="true"><i></i><i></i><i></i></span><p class="say__text">{say_text}</p></div>
 <ul class="say__src" aria-label="Sources">{src}</ul>
 <div class="say__foot"><span class="say__wait" aria-hidden="true">Fetching context from your systems</span><p class="say__pill">Draft reply ready for your approval</p></div></div>
@@ -190,7 +190,7 @@ def cards(items, cols=3, icons=None, role=False, visuals=None):
         top = ""   # numbers are only for real sequences (flow and "What happens next")
         vis = f'<div class="card__visual shot">{visuals[k]}</div>' if visuals and visuals[k] else ""
         lk = link_arrow(link[0], link[1], " stretch") if link else ""
-        out.append(f'<article class="{cls}" data-reveal="card">{vis}{top}<h3>{h3}</h3><p>{text}</p>{lk}</article>')
+        out.append(f'<article class="{cls}" data-reveal="card" data-sheen>{vis}{top}<h3>{h3}</h3><p>{text}</p>{lk}</article>')
     return f'<div class="grid grid--{cols}">{"".join(out)}</div>'
 
 
@@ -217,8 +217,11 @@ def table(caption, headers, rows, row_header=True, scout_col=None, note=None, ch
             cells += f'<th scope="row"{c}>{v}</th>' if (k == 0 and row_header) else f"<td{c}>{v}</td>"
         body += f"<tr>{cells}</tr>"
     n = f'<p class="table-note">{note}</p>' if note else ""
-    return (f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
-            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{n}')
+    # Light pools sit behind the glass so it has colour to refract (ui.md 4)
+    return (f'<div class="table-glass"><span class="pool table-glass__pool table-glass__pool--a" aria-hidden="true"></span>'
+            f'<span class="pool table-glass__pool table-glass__pool--b" aria-hidden="true"></span>'
+            f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
+            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div>{n}')
 
 
 def flow(items, numbered=True, caption=None, label=None):
@@ -260,7 +263,7 @@ def metrics(caption, items, link=None):
         else:
             anim = f'<span aria-hidden="true">{num}</span>'
         viz = f'<div class="metric__viz" aria-hidden="true">{vizzes[k % 3]}</div>' if vizzes[k % 3] else '<div class="metric__viz metric__viz--none"></div>'
-        tiles += (f'<div class="metric lg" data-reveal="card" data-metric>{viz}'
+        tiles += (f'<div class="metric lg" data-reveal="card" data-metric data-sheen>{viz}'
                   f'<p class="stat-num"><span class="sr-only">{num}</span>{anim}</p><p class="metric__label">{label}</p></div>')
     lk = link_arrow(link[0], link[1]) if link else ""
     return (f'<div class="metrics"><div class="metrics__top"><p class="label">{caption}</p>{lk}</div>'
@@ -352,7 +355,7 @@ def statement(h2, text, steps=None, side=""):
     if steps:
         lis = "".join(f'<li class="lg-thick" data-pop><span>{t}</span></li>' for k, (t, ic) in enumerate(steps))
         s = f'<ol class="steps-mini" role="list" aria-hidden="true">{lis}</ol>'
-    return (f'<div class="statement lg" data-reveal="scale">'
+    return (f'<div class="statement lg" data-reveal="scale"><span class="pool" style="width:60%;height:90%;right:-10%;top:5%" aria-hidden="true"></span>'
             f'<div><h2 class="t-title-1" data-reveal="words">{h2}</h2><p class="t-body-lg" data-reveal="fade">{text}</p></div><div>{s}{side}</div></div>')
 
 
@@ -391,7 +394,7 @@ def cta(h2, ctas):
     steps = "".join(f'<li class="lg-thick" data-pop><span class="cta__n" aria-hidden="true">{k + 1:02d}</span><div><b>{t}</b><span>{d}</span></div></li>'
                     for k, (t, d) in enumerate(CTA_STEPS))
     return f'''<section class="cta" data-cta><div class="container"><div class="cta__slab lg">
-
+<span class="pool" aria-hidden="true"></span>
 <div class="cta__copy"><div class="cta__mascot" aria-hidden="true" data-cta-mascot>{mascot_svg("cta")}</div><h2 class="t-title-1" data-reveal="words">{h2}</h2>{actions(ctas, lg=True)}</div>
 <div class="cta__side"><p class="label">What happens next</p><ol class="cta__steps" role="list">{steps}</ol></div>
 </div></div></section>'''
