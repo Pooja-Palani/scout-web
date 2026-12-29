@@ -336,7 +336,7 @@ const ENTITIES = [
   { id: 'acct', type: 'Account', text: 'Meridian', pos: [0.12, 2.3, -0.6] },
   { id: 'email', type: 'Email', text: 'Renewal pricing?', pos: [2.01, 1.55, 0] },
   { id: 'call', type: 'Call', text: 'Budget moves to April', pos: [-2.21, -0.35, 0.2] },
-  { id: 'promise', type: 'Commitment', text: 'Options by Monday', pos: [2.17, 0.05, 0.25] },
+  { id: 'promise', type: 'Commitment', text: 'Options due today', pos: [2.17, 0.05, 0.25] },
   { id: 'content', type: 'Content', text: 'Renewal deck', pos: [-1.60, -2.15, -0.2] },
   { id: 'rule', type: 'Playbook rule', text: 'Over 10% → director', pos: [0.95, -2.25, 0.4], kind: 'rule' },
   { id: 'appr', type: 'Approver', text: 'Regional director', pos: [2.55, -1.5, 0], initials: 'RD', kind: 'appr' },

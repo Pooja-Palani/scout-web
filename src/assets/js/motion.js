@@ -48,7 +48,7 @@
     var parts = $$('.hero__copy > [data-hero-anim]', hero);
     var before = parts.filter(function (el) { return el.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING; });
     var after = parts.filter(function (el) { return before.indexOf(el) < 0; });
-    gsap.from(before, { opacity: 0, y: 10, duration: 0.6, delay: 0.1, stagger: 0.06 });
+    if (before.length) gsap.from(before, { opacity: 0, y: 10, duration: 0.6, delay: 0.1, stagger: 0.06 });
     words(title, { delay: 0.15, stagger: 0.06, duration: 0.9 });
     after.forEach(function (el, i) {
       if (el.classList.contains('hero__actions')) {

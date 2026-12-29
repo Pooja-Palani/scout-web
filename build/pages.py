@@ -1,12 +1,13 @@
 """Page content. Wording, heading order and URLs follow "Scout website copy.md" (do not edit without the content owner)."""
-from components import (hero, section, section_head, cards, table, flow, metrics, statement, layers, faq, cta,
-                        figure, mascot_stage, graph_stage, link_arrow, icon, actions, logo, assemble, kg_story, define)
+import config
+from components import (quotes, hero, section, section_head, cards, table, flow, metrics, statement, layers, faq, cta,
+                        figure, mascot_stage, graph_stage, link_arrow, icon, actions, logo, assemble, kg_story)
 import mocks
 
 BOOK = ("Book a demo", "/book-a-demo/")
 DAY = ("See a day with Scout", "/demo/")
 
-CASE_CAPTION = "Early results from one deployment at a global financial technology company"
+CASE_CAPTION = "Early results from one deployment at a global financial technology company, as reported in client interviews."
 CASE_STATS = [("80%", "daily active usage across 2,000 sales reps"), ("About 3 hours", "less admin work a week"),
               ("30%", "improvement in customer responsiveness and timeliness")]
 
@@ -36,6 +37,20 @@ ALT_INBOX = ("Illustration of the Scout Inbox Assistant with example data. On th
              "and lists the deal context: close date, last call and open service cases. The draft waits for the seller to review and send.")
 
 
+def bullets(items):
+    return '<ul class="cell-list">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def booking(where):
+    """Google's booking page loads only when the visitor asks for it (no third-party cookies before that)."""
+    mail = f'<a href="mailto:{config.CONTACT_EMAIL}">{config.CONTACT_EMAIL}</a>'
+    if not config.BOOKING_URL:
+        return f"<p>We will agree a time by email. You can also write to {mail}.</p>"
+    return (f'<p><button type="button" class="btn btn--secondary" data-booking="{config.BOOKING_URL}" aria-controls="booking-{where}">Pick a time</button></p>'
+            f'<div id="booking-{where}" data-booking-slot></div>'
+            f'<p class="t-caption"><a href="{config.BOOKING_URL}" rel="noopener">Open the booking page</a></p>')
+
+
 def P(path, title, desc, body, crumbs=None, jsonld=None, nav=None):
     return dict(path=path, title=title, desc=desc, body=body, crumbs=crumbs, jsonld=jsonld or [], nav=nav or path)
 
@@ -43,8 +58,8 @@ def P(path, title, desc, body, crumbs=None, jsonld=None, nav=None):
 # ====================================================================== Home
 def home():
     h = hero("AI sales assistant and chief of staff for enterprise revenue teams",
-             "Less time gathering information. More time moving deals forward.",
-             "Powered by an Enterprise Knowledge Graph of how your company sells, Scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step.",
+             "Start the day knowing which customer is waiting on you.",
+             "Scout reads your CRM, email, calendar and calls, then briefs you before each meeting, reply and call. Nothing is sent without your approval.",
              [BOOK, DAY], visual=mascot_stage("Daily Brief · 8:02 AM", "Reply to Meridian Logistics first. They asked about renewal pricing yesterday."), home=True)
 
     frags = [("Outlook", "mail", "Ana Ruiz: Could you share the renewal options before tomorrow?"),
@@ -58,16 +73,15 @@ def home():
 
     st = section(metrics(CASE_CAPTION, CASE_STATS, ("Read the case study →", "/customers/financial-technology/")), "section section--tight")
 
-    kg = section(section_head("The Enterprise Knowledge Graph behind every answer",
-                              "Search finds documents. The graph connects what they mean for a deal, so Scout can tell a seller what matters and why.",
-                              eyebrow="Enterprise Knowledge Graph")
-                 + kg_story([("It connects", "People, accounts, deals, conversations and commitments across your systems."),
-                             ("It knows your rules", "Your playbook, pricing rules, approvals and guardrails, applied to the deal in front of the seller."),
-                             ("It stays yours", "Your enterprise always owns the knowledge in it.")],
+    kg = section(section_head("How Scout knows your pricing rules and promises",
+                              "Ask about a discount and Scout finds the rule, the approver and the deal it applies to.")
+                 + kg_story([("Connects people, deals and conversations", "People, accounts, deals, conversations and commitments across your systems."),
+                             ("Applies your pricing and approval rules", "Your playbook, pricing rules, approvals and guardrails, applied to the deal in front of the seller."),
+                             ("You own the knowledge", "Your enterprise owns it, deployed in your AWS, Google Cloud or Azure environment.")],
                             ("See how the knowledge graph works", "/product/enterprise-knowledge-graph/")))
 
-    hidden = section(section_head("The hidden work before every sales action", eyebrow="Before every action")
-                     + table("The hidden work before every sales action", ["When a seller needs to", "Scout brings together", "So they can"], [
+    hidden = section(section_head("What Scout pulls together, task by task")
+                     + table("What Scout pulls together, task by task", ["When a seller needs to", "Scout brings together", "So they can"], [
                          ["Prepare for a meeting", "Attendees, last conversations, open commitments, recent changes", "Set a clear goal and next step"],
                          ["Reply to a client email", "The thread, past promises, deal status, approved answers", "Send an accurate, timely reply"],
                          ["Make or return a call", "Reason for the call, open issues, last contact", "Have a focused conversation"],
@@ -77,24 +91,12 @@ def home():
                          ["Plan a renewal or expansion", "Service quality from ServiceNow: open cases, SLA performance, escalations", "Address service issues early"]],
                          chips_col=1, cls="moments"))
 
-    what = section(define("What is an AI sales assistant?",
-                          'An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your <a href="/integrations/">CRM, email, calendar and calls</a>, learns your playbook and suggests the next step on each deal. See the <a href="/product/">features</a> or <a href="/compare/">how it compares</a>.'))
-
-    why = section(section_head("Why revenue teams choose Scout")
-                  + cards([("Learns how you sell", "Your playbook, rules and approvals shape what each seller sees.", ("How it works →", "/how-it-works/")),
-                           ("Works across your systems", "CRM, email, calls and content, with nothing to rip out.", ("Integrations →", "/integrations/")),
-                           ("Runs in your cloud", "Deployed in your AWS, Google Cloud or Azure environment.", ("Security →", "/security/"))],
-                          icons=["sparkle", "graph", "cloud"]))
-
-    people = section(section_head("Built for the people who answer for revenue")
+    people = section(section_head("Who uses Scout and who approves it")
                      + cards([("Chief revenue officer", "Give sellers more time with customers and see which deals need attention.", ("For revenue leaders →", "/solutions/revenue-leaders/")),
                               ("Chief AI officer", "Deploy sales AI with clear data flows, permissions and human approval.", ("For AI leaders →", "/solutions/ai-it-leaders/")),
                               ("Revenue enablement", "Put the playbook and the right content into each seller's day.", ("For enablement →", "/solutions/revenue-enablement/")),
-                              ("Chief executive officer", "A business case grounded in early results, with clear terms on where data goes.", ("See the results →", "/customers/financial-technology/"))],
+                              ("Chief executive officer", "See what one deployment saved, and where your data goes.", ("See the results →", "/customers/financial-technology/"))],
                              cols=4, icons=["trend", "cpu", "book", "briefcase"], role=True))
-
-    now = section(statement("Why now", "AI can now do more than answer questions. It can gather context across systems, draft the next step and wait for a person to approve it.",
-                            steps=[("Gather context across systems", "graph"), ("Draft the next step", "sparkle"), ("Wait for a person to approve it", "user-check")]))
 
     how = section(section_head("How Scout works")
                   + flow([("Connect", "Your CRM, email, calendar, calls and content."),
@@ -106,10 +108,11 @@ def home():
                    + table("How Scout is different", ["Tool", "Typically focused on", "With Scout"], [
                        ["CRM copilot", "Work inside the CRM", "Context across CRM, email, calls and content"],
                        ["Call intelligence", "What was said on calls", "Calls connected to the deal and the next step"],
-                       ["General assistant", "Any question, when asked", "A daily view built around selling"]], scout_col=2))
+                       ["General assistant", "Broad help across many tasks", "A daily sales view, your playbook rules and a next step per deal"]], scout_col=2))
 
-    body = (h + show + st + kg + hidden + what + why + people + now + how + diff
-            + cta("See Scout on your sales motion", [BOOK, ("Read the results", "/customers/financial-technology/")]))
+    quote = section(quotes("caio"), "section section--tight") if config.QUOTES_APPROVED else ""
+    body = (h + show + st + quote + kg + hidden + people + how + diff
+            + cta("See Scout with your CRM and playbook", [BOOK, ("Read the results", "/customers/financial-technology/")]))
     ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "Scout", "legalName": "LaunchScout AI", "url": "{SITE}/", "logo": "{SITE}/assets/img/icon-512.png"},
           {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Scout", "applicationCategory": "BusinessApplication",
            "operatingSystem": "Web",
@@ -127,28 +130,28 @@ def feature(name, tag, text, visual, alt, ic):
 
 
 def product():
-    h = hero("Product", "AI for sales meetings, email replies, calls and follow-ups",
-             "Every sales action starts with gathering information. Scout does that work across the sales cycle: prepare, engage, close and after the sale.",
+    h = hero("", "AI for sales meetings, email replies, calls and follow-ups",
+             "Scout gathers what you need before meetings, during deals and after the sale.",
              [BOOK, DAY])
     phases = [
         ("Prepare: walk in ready", [
-            ("Daily Brief", "Start on what matters", "Priorities from email, calendar and CRM.", mocks.daily_brief(False), ALT_BRIEF, "sun"),
-            ("Meeting Scheduling", "Less back and forth", "Set up meetings and spot conflicts.", mocks.scheduling(),
+            ("Daily Brief", "Lists today’s priorities", "Priorities from email, calendar and CRM.", mocks.daily_brief(False), ALT_BRIEF, "sun"),
+            ("Meeting Scheduling", "Books meetings and flags clashes", "Set up meetings and spot conflicts.", mocks.scheduling(),
              "A time finder for the Meridian pricing follow-up shows busy slots, a conflict and a suggested Thursday 2:00 slot.", "calendar"),
-            ("Meeting Prep", "Better customer conversations", "Account history, call insights, open deals and content.", mocks.meeting_prep(False), ALT_PREP, "briefcase")]),
+            ("Meeting Prep", "Shows history, open deals and content", "Account history, call insights, open deals and content.", mocks.meeting_prep(False), ALT_PREP, "briefcase")]),
         ("Engage: respond and follow through", [
-            ("Inbox Assistant", "Faster replies", "Drafts with deal context, reviewed and sent by you.", mocks.inbox(False), ALT_INBOX, "inbox"),
-            ("Chat and Account Briefing", "Answers without hunting", "Before a call or reply, ask about accounts, deals, email and meetings.", mocks.chat(),
+            ("Inbox Assistant", "Drafts replies for you to send", "Drafts with deal context, reviewed and sent by you.", mocks.inbox(False), ALT_INBOX, "inbox"),
+            ("Chat and Account Briefing", "Answers questions about any account", "Before a call or reply, ask about accounts, deals, email and meetings.", mocks.chat(),
              "The seller asks which deals have gone quiet. Scout names Altamira Foods and Kite Retail, with no reply in two weeks, and offers follow-up drafts.", "chat"),
-            ("Post-Meeting Assistant", "Commitments kept", "Follow-ups and next steps drafted for approval.", mocks.post_meeting(),
+            ("Post-Meeting Assistant", "Drafts follow-ups after meetings", "Follow-ups and next steps drafted for approval.", mocks.post_meeting(),
              "A recap of the Meridian check-in lists two next steps with owners and dates and a booked Thursday follow-up, ready to approve and send.", "list-check")]),
         ("Close: keep deals moving", [
-            ("Opportunity Assist", "Cleaner pipeline data", "Evidence-backed CRM updates you approve.", mocks.opportunity(),
+            ("Opportunity Assist", "Proposes CRM updates with evidence", "Evidence-backed CRM updates you approve.", mocks.opportunity(),
              "A suggested CRM update moves the close date from March 31 to April 30, with a quote from the client as evidence and an approve button.", "trend"),
-            ("Deal Approvals", "Less chasing", "Route approvals and see where each stands.", mocks.approvals(),
+            ("Deal Approvals", "Routes discounts for approval", "Route approvals and see where each stands.", mocks.approvals(),
              "A 12% discount request shows its approval path: sent by the seller, waiting on the regional director, then finance.", "route")]),
         ("After the sale: protect the relationship", [
-            ("Service Insight", "Know how the customer is being served",
+            ("Service Insight", "Shows open support cases",
              "See post-sales service quality from ServiceNow, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.",
              mocks.service(), "A chart of weekly SLA performance from ServiceNow shows 10 of 12 weeks met, 2 escalations and 2 open priority-one cases.", "lifebuoy")]),
     ]
@@ -166,7 +169,7 @@ def knowledge_graph():
     labels = [("People", "users"), ("Accounts and deals", "building"), ("Conversations", "chat"),
               ("Commitments", "check-circle"), ("Rules and approvals", "sliders"), ("Content", "file")]
     crumbs = [("Home", "/"), ("Product", "/product/"), ("Enterprise Knowledge Graph", "/product/enterprise-knowledge-graph/")]
-    h = hero("Enterprise Knowledge Graph", "The knowledge graph that understands how your company sells",
+    h = hero("", "One map of your deals, people and pricing rules",
              "Scout connects your people, accounts, deals, conversations and rules, so every answer reflects the way your business works.",
              [BOOK, DAY], visual=graph_stage(labels), crumbs=crumbs)
     conn = section(section_head("What it connects")
@@ -186,7 +189,7 @@ def knowledge_graph():
     own = section(statement("Your knowledge stays yours",
                             "Your enterprise always owns its knowledge. Sellers see only what they are already authorized to see.",
                             steps=[("Owned by your enterprise", "lock"), ("Only what each seller is authorized to see", "user-check")]))
-    body = h + conn + why + lay + own + cta("See your sales process as a graph", [BOOK, ("Architecture for AI leaders", "/solutions/ai-it-leaders/")])
+    body = h + conn + why + lay + own + cta("See your own deals mapped", [BOOK, ("Architecture for AI leaders", "/solutions/ai-it-leaders/")])
     return P("/product/enterprise-knowledge-graph/", "Enterprise Knowledge Graph for Sales | Scout",
              "Scout’s Enterprise Knowledge Graph connects people, accounts, deals, conversations and sales rules so sellers get answers that fit your business.",
              body, crumbs=crumbs, nav="/product/enterprise-knowledge-graph/")
@@ -194,14 +197,14 @@ def knowledge_graph():
 
 # ====================================================================== How it works
 def how_it_works():
-    h = hero("How it works", "How an AI sales chief of staff learns your business",
+    h = hero("", "How Scout learns your rules and deals",
              "Scout connects your systems, builds an Enterprise Knowledge Graph of how you sell, and acts with your approval.", [BOOK, DAY])
     steps = section(section_head("Four steps") + flow([
         ("Connect", "CRM, email, calendar, calls and content."),
         ("Learn", "The Enterprise Knowledge Graph links your deals, people, rules and commitments."),
         ("Act", "Briefs, drafts and recommendations."),
         ("Approve", "People decide what is sent or changed.")], label="Four steps"))
-    ex = section(section_head("One example: a discount request", "This is what knowing how your company sells looks like.") + flow([
+    ex = section(section_head("One example: a discount request", "How Scout handles it, step by step.") + flow([
         ("The email", "A client asks for a discount on an open deal."),
         ("The rule", "Scout finds the discount rule that applies."),
         ("The approver", "It identifies who must approve and prepares the request."),
@@ -251,20 +254,18 @@ def demo_tabs():
 
 
 def demo():
-    h = hero("See it in action", "A day with an AI sales assistant",
+    h = hero("", "A day with an AI sales assistant",
              "Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also fictional. Pick a step.")
     six = section(section_head("Six steps") + demo_tabs())
-    video = section(section_head("Watch the walkthrough")
-                    + f'<div class="video-ph lg" data-reveal="scale"><div>{icon("play", "icon icon--24")}<p class="t-title-3">90-second captioned video [TO RECORD]</p></div></div>')
-    body = h + six + video + cta("Try it with your own sales motion", [BOOK])
+    body = h + six + cta("See it with your own accounts", [BOOK])
     return P("/demo/", "AI Sales Assistant Demo: A Seller's Day | Scout",
              "Follow one seller's day with Scout, from the morning brief and meeting prep to follow-up and CRM updates, using a fictional account.", body)
 
 
 # ====================================================================== Integrations
 def integrations():
-    h = hero("Integrations", "An AI assistant for Salesforce and your whole sales stack",
-             "Scout can integrate with the providers below, with nothing to rip out or migrate.", [BOOK])
+    h = hero("", "An AI assistant for Salesforce and your whole sales stack",
+             "Scout can integrate with the providers below. Keep the systems you have.", [BOOK])
     rows = [
         ["CRM", "Salesforce, Microsoft Dynamics 365, HubSpot, Oracle, SAP, Zoho CRM, Pipedrive", "Accounts, deals, tasks", "Updates you approve"],
         ["Email and calendar", "Microsoft 365, Google Workspace", "Messages and events", "Drafts and meetings you approve"],
@@ -289,7 +290,7 @@ def integrations():
 # ====================================================================== Solutions
 def revenue_leaders():
     crumbs = [("Home", "/"), ("Revenue leaders", "/solutions/revenue-leaders/")]
-    h = hero("For revenue leaders", "Improve sales productivity with AI your sellers use every day",
+    h = hero("", "Cut admin time and see which deals have gone quiet",
              "For chief revenue officers and chief executives who need time back for customers and a clearer view of deals.",
              [BOOK, ("Read the case study", "/customers/financial-technology/")], crumbs=crumbs,
              visual=figure(mocks.pipeline(), ALT_PIPELINE))
@@ -304,7 +305,8 @@ def revenue_leaders():
         ["What is the risk?", "Sellers approve changes, and Scout runs in your cloud."],
         ["How long to first value?", "An estimated 2 months to a working pilot, and wider rollout in under 3 months."],
         ["Who owns the knowledge?", "You do. Your enterprise always owns its knowledge."]]))
-    body = h + st + ch + bc + cta("See it on your pipeline", [("Book an executive briefing", "/book-a-demo/"), ("Read the case study", "/customers/financial-technology/")])
+    quote = section(quotes("sales"), "section section--tight") if config.QUOTES_APPROVED else ""
+    body = h + st + quote + ch + bc + cta("See it on your pipeline", [("Book an executive briefing", "/book-a-demo/"), ("Read the case study", "/customers/financial-technology/")])
     return P("/solutions/revenue-leaders/", "Sales Productivity AI for Revenue Leaders | Scout",
              "For CROs: reduce seller admin work, keep CRM data current and see which deals need attention, with AI that sellers use in their daily routine.",
              body, crumbs=crumbs)
@@ -312,7 +314,7 @@ def revenue_leaders():
 
 def ai_it_leaders():
     crumbs = [("Home", "/"), ("AI and IT leaders", "/solutions/ai-it-leaders/")]
-    h = hero("For AI and IT leaders", "Governed sales AI your chief AI officer can approve",
+    h = hero("", "What your AI and security teams need to approve Scout",
              "Clear data flows, the access rules you already have and a person approving every change.",
              [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")], crumbs=crumbs, visual=figure(mocks.cloud(), ALT_CLOUD))
     arch = section(section_head("Architecture") + flow([
@@ -322,14 +324,15 @@ def ai_it_leaders():
         ("Your systems", "CRM, email, calls and content, reached with the user's permissions.")],
         numbered=False, label="Architecture",
         caption="Everything runs in your cloud environment. Actions that change records wait for approval."))
-    gov = section(section_head("Governance") + table("Governance", ["Topic", "Approach"], [
-        ["Models", "Claude. Hosting depends on your cloud."],
-        ["Permissions", "Users see only what they are already authorized to see."],
-        ["Human oversight", "Drafts are reviewed and changes are approved."],
-        ["Audit trail", "Actions and reasoning are logged for review."],
-        ["Testing before release", "[DESCRIBE TESTING AND EVALUATION]"],
-        ["Retention", "[RETENTION PERIODS]"]]))
-    body = h + arch + gov + cta("Review the architecture with us", [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")])
+    rows = [["Models", "Claude. Hosting depends on your cloud."],
+            ["Permissions", "Users see only what they are already authorized to see."],
+            ["Human oversight", "Drafts are reviewed and changes are approved."],
+            ["Audit trail", "Actions and reasoning are logged for review."]]
+    if config.SECURITY_CONFIRMED:
+        rows += [["Testing before release", bullets(config.TESTING)], ["Retention", bullets(config.RETENTION)]]
+    gov = section(section_head("Governance") + table("Governance", ["Topic", "Approach"], rows))
+    quote = section(quotes("it"), "section section--tight") if config.QUOTES_APPROVED else ""
+    body = h + arch + gov + quote + cta("Review the architecture with us", [("Get the architecture brief", "/book-a-demo/"), ("Security details", "/security/")])
     return P("/solutions/ai-it-leaders/", "Governed Sales AI for AI and IT Leaders | Scout",
              "For Chief AI Officers and IT leaders: sales AI deployed in your cloud, with clear data flows, user permissions and human approval.",
              body, crumbs=crumbs)
@@ -337,7 +340,7 @@ def ai_it_leaders():
 
 def enablement():
     crumbs = [("Home", "/"), ("Revenue enablement", "/solutions/revenue-enablement/")]
-    h = hero("For revenue enablement", "AI for revenue enablement, inside the seller's day",
+    h = hero("", "Put your playbook where sellers already work",
              "Put your playbook and content where sellers already work.", [("See a rollout plan", "/book-a-demo/"), DAY], crumbs=crumbs,
              visual=figure(mocks.enablement(), ALT_ENABLE))
     ch = section(section_head("What changes") + cards([
@@ -356,7 +359,7 @@ def enablement():
 
 # ====================================================================== Security
 def security():
-    h = hero("Security", "Sales AI deployed in your own cloud",
+    h = hero("", "Sales AI deployed in your own cloud",
              "We build and deploy Scout in your environment, and tell you what is processed, where and for how long.",
              [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")], visual=figure(mocks.cloud(), ALT_CLOUD))
     df = section(section_head("Data flow") + flow([
@@ -367,10 +370,12 @@ def security():
     mh = section(section_head("Model hosting by cloud") + table("Model hosting by cloud", ["Your cloud", "Supported model service"], [
         ["AWS", "Amazon Bedrock"], ["Google Cloud", "Vertex AI"], ["Microsoft Azure", "Microsoft Foundry, using the Azure-hosted option"]],
         note='Retention and data processor depend on the model and hosting option. Some Claude models keep content for up to 30 days for safety review. We confirm these in writing before deployment. <a href="/resources/deploy-sales-ai-in-your-own-cloud/">Read what stays in your cloud</a>.'))
-    ct = section(section_head("Controls") + table("Controls", ["Control", "Detail"], [
-        ["Ownership", "Your enterprise always owns its knowledge"], ["Access", "Your sign-in and existing permissions"],
-        ["Approval", "A person approves drafts and record changes"], ["Audit logs", "Actions are recorded for review"],
-        ["Encryption", "[ENCRYPTION DETAILS]"], ["Retention", "[RETENTION PERIODS]"], ["Certifications", "[CERTIFICATIONS ACTUALLY HELD]"]]))
+    rows = [["Ownership", "Your enterprise always owns its knowledge"], ["Access", "Your sign-in and existing permissions"],
+            ["Approval", "A person approves drafts and record changes"], ["Audit logs", "Actions are recorded for review"]]
+    if config.SECURITY_CONFIRMED:
+        rows += [["Encryption", bullets(config.ENCRYPTION)], ["Retention", bullets(config.RETENTION)]]
+    rows.append(["Security assessment", config.ASSESSMENT])
+    ct = section(section_head("Controls") + table("Controls", ["Control", "Detail"], rows))
     body = h + df + mh + ct + cta("Bring your security team", [BOOK, ("For AI and IT leaders", "/solutions/ai-it-leaders/")])
     return P("/security/", "Sales AI Security: Deployed in Your Cloud | Scout",
              "How Scout is deployed in your AWS, Google Cloud or Azure environment, where data flows, which models are used and what you control.", body)
@@ -379,7 +384,7 @@ def security():
 # ====================================================================== Case study
 def case_study():
     crumbs = [("Home", "/"), ("Case study", "/customers/financial-technology/")]
-    h = hero("Case study · Global financial technology company", "AI in sales: less searching, more selling",
+    h = hero("Case study · Global financial technology company", "A daily sales assistant for about 2,000 reps",
              "A Claude-powered sales intelligence agent built around the seller's day, for about 2,000 sales reps.",
              [BOOK], crumbs=crumbs)
     st = section(metrics(CASE_CAPTION, CASE_STATS), "section section--tight")
@@ -397,7 +402,8 @@ def case_study():
         ("Connected systems", "Salesforce, Microsoft 365, Gong and Highspot."),
         ("Their cloud", "The client's own AWS environment."),
         ("Seller in control", "Authorized access, reviewed drafts and approved changes.")], icons=["graph", "cloud", "user-check"]))
-    body = h + st + chal + built + env + cta("See what this looks like for your team", [BOOK])
+    quote = section(quotes("caio", "it", "sales"), "section section--tight") if config.QUOTES_APPROVED else ""
+    body = h + st + quote + chal + built + env + cta("See what this looks like for your team", [BOOK])
     return P("/customers/financial-technology/", "AI Sales Assistant Case Study: Fintech | Scout",
              "Early results from an AI sales assistant deployment at a global financial technology company: usage, admin time and customer responsiveness.",
              body, crumbs=crumbs, nav="/customers/financial-technology/")
@@ -405,25 +411,23 @@ def case_study():
 
 # ====================================================================== About
 def about():
-    h = hero("About us · Started September 2026", "Built by sales executives who have lived the problem",
-             "Scout was started by sales executives who understand how broken sales processes have become.", [BOOK])
-    why = section(f'''<div class="article prose lg" style="padding:clamp(24px,5vw,56px);border-radius:var(--r-xl)"><h2 class="t-title-1" data-reveal="words">Why we built Scout</h2>
-<p class="t-body-lg muted" data-reveal="fade">Sellers are hired to build relationships and close business. Too much of their day goes to hunting for context, updating systems and chasing approvals. More tools have not fixed this. We built Scout to be the chief of staff we wished we had.</p>
-<h2 class="t-title-1" data-reveal="words">The moment that started it</h2><p class="t-body-lg" data-reveal="fade">[ONE REAL STORY FROM A FOUNDER'S SALES CAREER]</p></div>''')
-    founders = section(section_head("Founders") + cards([("[FOUNDER NAME]", "[SALES BACKGROUND]"), ("[FOUNDER NAME]", "[SALES BACKGROUND]")], cols=2, icons=["user-check", "user-check"]))
-    mission = section(statement("Our mission", "To give every seller a chief of staff, so their time goes to customers.",
-                                steps=[("Every seller", "compass"), ("Time for customers", "users")]))
+    h = hero("About us · Started September 2026", "Built by sales and transformation leaders",
+             "Scout was started in September 2026 by sales and transformation leaders.", [BOOK])
+    why = section(statement("Why we built Scout", "Sellers lose hours finding context, updating systems and chasing approvals. Scout does that preparation for them."))
+    founders = section(section_head("Founders") + cards([
+        ("Enterprise sales leader", "An executive who has led major enterprise sales teams and run start-ups as they scaled."),
+        ("Transformation leader", "More than 20 years in technology, including top-tier management consulting. Co-founded an enterprise platform services firm, grew it past 30 enterprise deals and led it to acquisition.")],
+        cols=2))
+    mission = section(statement("Our mission", "To give every seller a chief of staff, so their time goes to customers."))
     beliefs = section(section_head("What we believe") + cards([
         ("Start with the seller", "Tools should fit the sales day."), ("The seller decides", "Scout recommends. People approve."),
-        ("Your data is yours", "We deploy in your environment.")], icons=["users", "user-check", "lock"]))
-    body = h + why + founders + mission + beliefs + cta("Fix your sales day with us", [BOOK])
-    return P("/about/", "About Scout: Built by Sales Executives",
-             "Scout was started in September 2026 by sales executives who understand broken sales processes. Why we built it and what our mission is.", body)
-
-
+        ("Your data is yours", "We deploy in your environment.")]))
+    body = h + why + founders + mission + beliefs + cta("See Scout on a day like yours", [BOOK])
+    return P("/about/", "About Scout: Built by Sales and Transformation Leaders",
+             "Scout was started in September 2026 by sales and transformation leaders. Why we built it and what our mission is.", body)
 # ====================================================================== FAQ
 FAQS = [
-    ("What is an AI sales assistant?", "Software that helps sellers prepare for meetings, respond to customers and follow through. Scout does this using your CRM, email, calendar, calls and playbook."),
+    ("What is an AI sales assistant?", 'An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your <a href="/integrations/">CRM, email, calendar and calls</a>, learns your playbook and suggests the next step on each deal. See the <a href="/product/">features</a> or <a href="/compare/">how it compares</a>.'),
     ("What is the Enterprise Knowledge Graph?", "A connected map of your people, accounts, deals, conversations and sales rules. Scout uses it to explain what matters on a deal and what to do next."),
     ("What is an AI sales chief of staff?", "An assistant that looks across the whole sales day, not one task. It tells a seller what needs attention, prepares the work and waits for approval."),
     ("How is Scout different from a CRM copilot?", "A CRM copilot usually works inside the CRM. Scout brings together CRM, email, calls and content around each deal."),
@@ -441,7 +445,7 @@ FAQS = [
 
 def faq_page():
     import re
-    h = hero("FAQ", "Questions buyers ask about Scout", "Value, rollout, ownership, data, systems and limits.")
+    h = hero("", "Questions buyers ask about Scout", "Value, rollout, ownership, data, systems and limits.")
     body = h + section(section_head("Answers") + faq(FAQS)) + cta("Ask us anything", [BOOK])
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in FAQS]}]
@@ -451,7 +455,7 @@ def faq_page():
 
 # ====================================================================== Resources
 def resources():
-    h = hero("Resources", "Guides for revenue and AI leaders", "Practical writing on selling with AI.")
+    h = hero("", "Guides for revenue and AI leaders", "Guides on seller preparation and running sales AI in your own cloud.")
     g = section(section_head("Latest guides") + cards([
         ("The hidden work before every sales action", "Why sellers lose time gathering information before they can prepare, reply or follow up.", ("Read the guide →", "/resources/reduce-sales-information-gathering/")),
         ("Sales AI in your own cloud: what stays there", "What to check about processors and retention before you deploy.", ("Read the guide →", "/resources/deploy-sales-ai-in-your-own-cloud/"))],
@@ -462,11 +466,11 @@ def resources():
 
 
 def compare():
-    h = hero("Compare", "Scout compared with other sales AI tools",
+    h = hero("", "Scout compared with other sales AI tools",
              "Many teams use several of these together. This shows where each usually focuses.", [BOOK])
     t = section(section_head("Side by side") + table("Side by side", ["", "CRM copilot", "Call intelligence", "General assistant", "Scout"], [
-        ["Usual focus", "Work inside the CRM", "Calls and meetings", "Any question", "The whole sales day"],
-        ["Starting point", "A record", "A recording", "A prompt", "A daily brief"],
+        ["Usual focus", "Work inside the CRM", "Calls and meetings", "Broad help across many tasks", "The whole sales day"],
+        ["Starting point", "A record", "A recording", "A question, with connected data", "A daily brief"],
         ["Company playbook", "Varies", "Varies", "Usually set up by you", "Built into the Enterprise Knowledge Graph"],
         ["Deployment", "Varies", "Varies", "Varies", "Built in your cloud"]], scout_col=4))
     body = h + t + cta("See the difference on your deals", [BOOK])
@@ -482,7 +486,7 @@ def _article_ld(headline, desc):
 
 def guide_info():
     crumbs = [("Home", "/"), ("Resources", "/resources/"), ("The hidden work before every sales action", "/resources/reduce-sales-information-gathering/")]
-    h = hero("Guide", "The hidden work before every sales action",
+    h = hero("", "The hidden work before every sales action",
              "Before a seller can move a deal forward, they usually have to assemble the facts. That is true before a meeting, and equally before replying to a client email, returning a call or sending a proposal.",
              crumbs=crumbs)
     tbl = table("What each moment needs", ["Sales activity", "Information to assemble", "Outcome"], [
@@ -507,7 +511,7 @@ def guide_info():
 
 def guide_cloud():
     crumbs = [("Home", "/"), ("Resources", "/resources/"), ("Deploying sales AI in your own cloud", "/resources/deploy-sales-ai-in-your-own-cloud/")]
-    h = hero("Guide", "Deploying sales AI in your own cloud: what stays there",
+    h = hero("", "Deploying sales AI in your own cloud: what stays there",
              "Deploying in your own cloud gives you control of the application and its connections, but the model you choose decides who processes prompts and what is kept. This guide covers Claude models, as documented on 28 December 2026.",
              crumbs=crumbs)
     ext = lambda href, label: f'<a href="{href}" rel="noopener">{label}</a>'
@@ -534,7 +538,7 @@ def guide_cloud():
 
 # ====================================================================== Book a demo
 def book():
-    h = hero("Get started", "Book a demo of Scout", "Tell us how your team sells.")
+    h = hero("", "Book a demo of Scout", "Tell us how your team sells.")
     roles = ["Chief revenue officer", "Chief AI officer", "Revenue enablement", "Chief executive officer", "Other"]
     opts = '<option value="">Choose a role</option>' + "".join(f"<option>{r}</option>" for r in roles)
 
@@ -543,7 +547,8 @@ def book():
 <input class="input" id="{id_}" name="{id_}" type="{type_}" autocomplete="{ac}" required aria-describedby="{id_}-err"{extra}>
 <p class="error" id="{id_}-err" hidden>{icon("alert")}<span></span></p></div>'''
 
-    form = f'''<div class="form-card lg-thick" data-reveal="scale"><form class="form" id="demo-form" novalidate data-endpoint="" aria-labelledby="form-title">
+    form = f'''<div class="form-card lg-thick" data-reveal="scale"><form class="form" id="demo-form" novalidate name="demo" method="post" data-netlify="true" netlify-honeypot="website" data-endpoint="/" aria-labelledby="form-title">
+<input type="hidden" name="form-name" value="demo">
 <h2 class="sr-only" id="form-title">Request a demo</h2>
 <div class="error-summary" id="error-summary" tabindex="-1" hidden><h2>There is a problem</h2><ul></ul></div>
 <div class="form-row">{field("name", "Name", ac="name")}{field("email", "Work email", "email", "email", ' inputmode="email"')}</div>
@@ -551,21 +556,66 @@ def book():
 <div class="field"><label for="role">Role <span class="req">(required)</span></label><select class="select" id="role" name="role" required aria-describedby="role-err">{opts}</select><p class="error" id="role-err" hidden>{icon("alert")}<span></span></p></div></div>
 {field("crm", "CRM you use", ac="off")}
 <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<div class="field"><label class="check" for="consent"><input type="checkbox" id="consent" name="consent" required aria-describedby="consent-err"><span>I agree to be contacted, under the <a href="#privacy">privacy policy</a>. <span class="req">(required)</span></span></label>
+<div class="field"><label class="check" for="consent"><input type="checkbox" id="consent" name="consent" required aria-describedby="consent-err"><span>I agree to be contacted, under the <a href="/privacy/">privacy policy</a>. <span class="req">(required)</span></span></label>
 <p class="error" id="consent-err" hidden>{icon("alert")}<span></span></p></div>
 <div><button class="btn btn--primary btn--lg" type="submit">Request a demo{icon("arrow", "icon icon--arrow")}</button></div>
-<p class="t-caption muted">Prototype: this form does not send anything.</p>
 <p class="t-caption muted" role="status" id="form-status"></p>
 </form>
-<div class="confirm" id="form-confirm" hidden><h2 tabindex="-1">{icon("check-circle", "icon icon--24")} Thanks, your request is in</h2><p>We reply within one business day.</p></div></div>'''
+<div class="confirm" id="form-confirm" hidden><h2 tabindex="-1">{icon("check-circle", "icon icon--24")} Thanks, your request is in</h2><p>We reply within one business day.</p>{booking("confirm")}</div></div>'''
     nxt = f'''<div class="stack"><h2 class="t-title-2">What happens next</h2><div class="next-steps">
-<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">01</span><div><h3>1. We reply</h3><p>Within one business day.</p></div></div>
-<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">02</span><div><h3>2. A working session</h3><p>See Scout on a sales day like yours.</p></div></div>
-<div class="card lg" data-reveal="card"><span class="layer__n" aria-hidden="true">03</span><div><h3>3. A pilot</h3><p>One team, a baseline and agreed measures.</p></div></div>
-<div class="card lg card--highlight" data-reveal="card"><span class="layer__n" aria-hidden="true">{icon("calendar")}</span><div><h3>Pick a time</h3><p>[CALENDAR BOOKING]</p></div></div></div></div>'''
+<div class="card lg" data-reveal="card"><div><h3>1. We reply</h3><p>Within one business day.</p></div></div>
+<div class="card lg" data-reveal="card"><div><h3>2. A working session</h3><p>See Scout on a sales day like yours.</p></div></div>
+<div class="card lg" data-reveal="card"><div><h3>3. A pilot</h3><p>One team, a baseline and agreed measures.</p></div></div>
+<div class="card lg card--highlight" data-reveal="card"><span class="layer__n" aria-hidden="true">{icon("calendar")}</span><div><h3>Pick a time</h3>{booking("side")}</div></div></div></div>'''
     body = h + section(f'<div class="grid grid--2" style="align-items:start;gap:var(--s-7)">{form}{nxt}</div>')
     return P("/book-a-demo/", "Book a Demo of Scout, the AI Sales Assistant",
              "Book a Scout demo and see how an AI sales assistant would fit your CRM, sales process and cloud environment.", body)
+
+
+def _legal(path, title, desc, sections):
+    h = hero("", title, f"Effective {config.LEGAL_DATE}.")
+    inner = "".join((f"<h2>{t}</h2>" if t else "") + body for t, body in sections)
+    art = f'<article class="article prose lg" style="padding:clamp(24px,5vw,56px);border-radius:var(--r-xl)">{inner}</article>'
+    return P(path, f"{title} | Scout", desc, h + section(art))
+
+
+_MAIL = f'<a href="mailto:{config.CONTACT_EMAIL}">{config.CONTACT_EMAIL}</a>'
+
+
+def privacy():
+    p = lambda t: f"<p>{t}</p>"
+    return _legal("/privacy/", "Privacy policy", "How LaunchScout AI handles the information you give on this website.", [
+        ("Who we are", p(f"LaunchScout AI (“Scout”, “we”) runs this website. Contact: {_MAIL}.")),
+        ("What we collect", p("When you request a demo: name, work email, company, role and CRM. When you book a time: the booking details you enter. Our hosting provider records technical logs such as IP address and browser type.")),
+        ("Why", p("To reply to you, arrange and run demos, and keep the site secure. We rely on your consent and our legitimate business interest. We do not sell personal information or use it for third-party advertising.")),
+        ("Who processes it", p("Netlify (hosting and forms) and Google (email and calendar), acting for us. We also disclose information if the law requires it.")),
+        ("Where", p("Our providers may process data outside your country, including in the United States, with appropriate safeguards.")),
+        ("Retention", p("We keep enquiry data for up to 24 months after our last contact, then delete it.")),
+        ("Security", p("We use encryption in transit and limit access to people who need it.")),
+        ("Your rights", p(f"You may ask to access, correct or delete your information, or withdraw consent. Email {_MAIL}. We reply within 30 days. You may also complain to your privacy regulator, including under PIPEDA, GDPR or India’s DPDP Act.")),
+        ("Children", p("This site is for business users and is not directed at anyone under 18.")),
+        ("Changes", p("We post updates on this page with a new effective date."))])
+
+
+def cookies():
+    return _legal("/cookies/", "Cookie policy", "This website sets no cookies of its own and uses no advertising or analytics trackers.", [
+        ("", "<p>This website does not set its own cookies and uses no advertising or analytics trackers.</p>"
+             "<p>The booking calendar is provided by Google. It loads only when you choose to open it, and Google may then set cookies under its own privacy policy. You can block or delete cookies in your browser.</p>"
+             "<p>If we add analytics, we will update this policy and ask for consent where required.</p>")])
+
+
+def terms():
+    items = [("Acceptance", "Using this site means you accept these terms."),
+             ("Information only", "Content is general information, not an offer or a warranty about the product."),
+             ("Results", "Reported results come from one deployment. Yours may differ."),
+             ("Intellectual property", "The site, the Scout name and its content belong to LaunchScout AI or its licensors."),
+             ("Acceptable use", "Do not disrupt, probe, scrape or misuse the site."),
+             ("Third-party links", "We are not responsible for other sites."),
+             ("Disclaimer and liability", "The site is provided as is. To the extent the law allows, we are not liable for indirect or consequential loss."),
+             ("Governing law", "Ontario, Canada, and the federal laws that apply there."),
+             ("Contact", _MAIL)]
+    lis = "".join(f"<li><strong>{a}.</strong> {b}</li>" for a, b in items)
+    return _legal("/terms/", "Terms of use", "The terms for using the Scout website.", [("", f"<ul>{lis}</ul>")])
 
 
 def not_found():
@@ -574,4 +624,4 @@ def not_found():
 
 
 ALL = [home, product, knowledge_graph, how_it_works, demo, integrations, revenue_leaders, ai_it_leaders, enablement,
-       security, case_study, about, faq_page, resources, compare, guide_info, guide_cloud, book, not_found]
+       security, case_study, about, faq_page, resources, compare, guide_info, guide_cloud, book, privacy, cookies, terms, not_found]

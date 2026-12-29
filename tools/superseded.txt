@@ -1,0 +1,83 @@
+, learns your playbook and suggests the next step on each deal. see the
+90-second captioned video [to record]
+[calendar booking]
+[certifications actually held]
+[describe testing and evaluation]
+[encryption details]
+[founder name]
+[one real story from a founder's sales career]
+[retention periods]
+[sales background]
+a business case grounded in early results, with clear terms on where data goes
+a daily view built around selling
+a prompt
+ai can now do more than answer questions. it can gather context across systems, draft the next step and wait for a person to approve it
+ai for revenue enablement, inside the seller's day
+ai in sales: less searching, more selling
+an ai sales assistant is software that helps sellers prepare, respond and follow through. scout goes further as a chief of staff: it reads your
+answers without hunting
+any question
+any question, when asked
+better customer conversations
+built by sales executives who have lived the problem
+built for the people who answer for revenue
+certifications
+cleaner pipeline data
+commitments kept
+crm, email, calls and content, with nothing to rip out
+encryption
+every sales action starts with gathering information. scout does that work across the sales cycle: prepare, engage, close and after the sale
+faq
+faster replies
+features
+fix your sales day with us
+for ai and it leaders
+for revenue enablement
+for revenue leaders
+get started
+governed sales ai your chief ai officer can approve
+guide
+how an ai sales chief of staff learns your business
+how it compares
+how it works
+improve sales productivity with ai your sellers use every day
+integrations
+it connects
+it knows your rules
+it stays yours
+know how the customer is being served
+learns how you sell
+less back and forth
+less chasing
+less time gathering information. more time moving deals forward
+powered by an enterprise knowledge graph of how your company sells, scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step
+practical writing on selling with ai
+product
+prototype: this form does not send anything
+resources
+retention
+runs in your cloud
+scout can integrate with the providers below, with nothing to rip out or migrate
+scout was started by sales executives who understand how broken sales processes have become
+search finds documents. the graph connects what they mean for a deal, so scout can tell a seller what matters and why
+security
+see it in action
+see scout on your sales motion
+see your sales process as a graph
+sellers are hired to build relationships and close business. too much of their day goes to hunting for context, updating systems and chasing approvals. more tools have not fixed this. we built scout to be the chief of staff we wished we had
+software that helps sellers prepare for meetings, respond to customers and follow through. scout does this using your crm, email, calendar, calls and playbook
+start on what matters
+testing before release
+the enterprise knowledge graph behind every answer
+the hidden work before every sales action
+the knowledge graph that understands how your company sells
+the moment that started it
+this is what knowing how your company sells looks like
+try it with your own sales motion
+watch the walkthrough
+what is an ai sales assistant?
+why now
+why revenue teams choose scout
+works across your systems
+your enterprise always owns the knowledge in it
+your playbook, rules and approvals shape what each seller sees

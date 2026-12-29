@@ -1,7 +1,7 @@
 """Product UI illustrations modelled on the Scout app (Daily Brief, Meeting Prep, Inbox Assistant and others).
 All names and companies are fictional, matching the demo page. Every illustration tells one story (keep it consistent):
 Tuesday morning. Maya Chen (seller) owns the Meridian Logistics renewal (Proposal, 2 years, close moved Mar 31 -> Apr 30).
-On last week's call Ana Ruiz (VP Operations) said the budget review moved to April; Maya promised renewal options by Monday.
+On last week's call Ana Ruiz (VP Operations) said the budget review moved to April; Maya promised renewal options by today (Tuesday).
 Yesterday afternoon Ana emailed asking for them, so the Daily Brief puts that reply first. Tom Becker (Procurement) attends
 today's 10:00 check-in. Ana asked for 12%; the playbook says over 10% needs the regional director, then finance.
 Meridian has 2 open P1 cases in ServiceNow. Other accounts: Northwind Freight (pilot, wants a second site), Altamira Foods
@@ -155,7 +155,7 @@ def inbox(sidebar_on=True):
 <div class="m-email__body"><p>Hi Maya,</p><p>Before tomorrow’s call, could you share the renewal options you mentioned? Our budget review moved to April, so a two-year option would help.</p><p>Thanks, Ana</p></div>
 <span class="m-file">{micon("file")}Renewal_scope.pdf <small>184 KB</small></span>
 <div class="m-email__acts"><span class="m-btn m-btn--out" data-a="reply">Draft reply</span><span class="m-btn m-btn--out">Draft reply all</span><span class="m-btn m-btn--out">Forward</span><span class="m-btn m-btn--out">Mark as read</span></div></div></div>
-<div class="m-sbub" data-a="draft"><div class="m-card m-draftcard"><div class="m-draftcard__why"><span class="m-pill m-pill--violet">Playbook: over 10% needs director approval</span><span class="m-pill">You promised options by Monday</span></div>
+<div class="m-sbub" data-a="draft"><div class="m-card m-draftcard"><div class="m-draftcard__why"><span class="m-pill m-pill--violet">Playbook: over 10% needs director approval</span><span class="m-pill">Options you promised are due today</span></div>
 <div class="m-draft"><small>DRAFT REPLY</small><span data-a="type">Hi Ana, sorry for the wait. Ahead of today’s call, here are two options: one year, or two years at 8% off…</span>
 <div class="m-draft__acts"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
 <div class="m-sbub" data-a="ctx"><div class="m-card m-sec"><small>DEAL CONTEXT</small><div class="m-deal"><b>Meridian renewal</b><span class="m-pill m-pill--violet">Proposal</span></div>

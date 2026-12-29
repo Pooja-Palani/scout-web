@@ -1,6 +1,8 @@
 """Shared UI components. Every page is built from these so the UI stays consistent (ui.md)."""
 import re
 
+import config
+
 # ---------------------------------------------------------------- icons
 ICONS = {
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -71,14 +73,6 @@ def micon(name):
 
 def logo(size=30):
     return f'<img class="logo-mark" src="/assets/img/logo-96.png" width="{size}" height="{size}" alt="" decoding="async">'
-
-
-_PH = re.compile(r"\[([A-Z][A-Z0-9 ,'\u2019&;:\-]{2,})\]")
-
-
-def placeholders(html):
-    """Wrap [BRACKETED] placeholders from the handoff so they stay visible (ui.md 13)."""
-    return _PH.sub(r'<span class="ph">[\1]</span>', html)
 
 
 # ---------------------------------------------------------------- mascot (static SVG, also the WebGL fallback)
@@ -212,12 +206,10 @@ def cards(items, cols=3, icons=None, role=False, visuals=None):
         h3, text = it[0], it[1]
         link = it[2] if len(it) > 2 else None
         cls = "card lg" + (" card--link" if link else "") + (" card--role" if role else "")
-        top = f'<div class="card__top"><span class="label">{k + 1:02d}</span></div>'
+        top = ""   # numbers are only for real sequences (flow and "What happens next")
         vis = f'<div class="card__visual shot">{visuals[k]}</div>' if visuals and visuals[k] else ""
-        if vis:
-            top = ""
         lk = link_arrow(link[0], link[1], " stretch") if link else ""
-        out.append(f'<article class="{cls}" data-reveal="card" data-sheen>{vis}{top}<h3>{h3}</h3><p>{text}</p>{lk}</article>')
+        out.append(f'<article class="{cls}" data-reveal="card">{vis}{top}<h3>{h3}</h3><p>{text}</p>{lk}</article>')
     return f'<div class="grid grid--{cols}">{"".join(out)}</div>'
 
 
@@ -244,18 +236,15 @@ def table(caption, headers, rows, row_header=True, scout_col=None, note=None, ch
             cells += f'<th scope="row"{c}>{v}</th>' if (k == 0 and row_header) else f"<td{c}>{v}</td>"
         body += f"<tr>{cells}</tr>"
     n = f'<p class="table-note">{note}</p>' if note else ""
-    # Light pools sit behind the glass so it has colour to refract (ui.md 4)
-    return (f'<div class="table-glass"><span class="pool table-glass__pool table-glass__pool--a" aria-hidden="true"></span>'
-            f'<span class="pool table-glass__pool table-glass__pool--b" aria-hidden="true"></span>'
-            f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
-            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div>{n}')
+    return (f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
+            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{n}')
 
 
 def flow(items, numbered=True, caption=None, label=None):
     n = len(items)
     lis = []
     for k, (title, text) in enumerate(items):
-        badge = f'<span class="flow__num" aria-hidden="true">{k + 1:02d}</span>'
+        badge = f'<span class="flow__num" aria-hidden="true">{k + 1:02d}</span>' if numbered else ""
         lis.append(f'<li class="flow__item lg" data-reveal="card">{badge}<h3>{title}</h3><p>{text}</p></li>')
     al = f' aria-label="{label}"' if label else ""
     plain = "" if numbered else " flow--plain"
@@ -275,23 +264,12 @@ def _viz_dots():
 
 
 def _viz_hours():
-    return ('<div class="hours"><div class="hours__row"><span class="label">Before</span><span class="hours__bar"><i style="width:82%" data-grow-x></i></span></div>'
-            '<div class="hours__row"><span class="label">With Scout</span><span class="hours__bar"><i style="width:56%" data-grow-x></i><b style="width:24%" data-grow-x>+3 h</b></span></div></div>')
-
-
-def _viz_spark():
-    pts = [(0, 92), (40, 88), (80, 90), (120, 80), (160, 70), (200, 60), (240, 46), (280, 34), (320, 24)]
-    d = "M" + " L".join(f"{x} {y}" for x, y in pts)
-    area = d + " L320 120 L0 120 Z"
-    return (f'<svg viewBox="0 0 330 120" preserveAspectRatio="none"><defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="#7629F7" stop-opacity=".28"/><stop offset="1" stop-color="#7629F7" stop-opacity="0"/></linearGradient></defs>'
-            f'<line class="spark-base" x1="0" y1="92" x2="330" y2="92"/><path class="spark-area" d="{area}" data-fade/>'
-            f'<path class="spark-line" d="{d}" data-draw/><circle class="spark-dot" cx="320" cy="24" r="6" data-pop/>'
-            f'<g class="spark-tag" data-pop><rect x="248" y="-6" width="56" height="22" rx="11"/><text x="276" y="9" text-anchor="middle">+30%</text></g></svg>')
+    return ('<div class="hours"><div class="hours__row"><span class="label">Before</span><span class="hours__bar"><i style="width:100%" data-grow-x></i></span></div>'
+            '<div class="hours__row"><span class="label">With Scout</span><span class="hours__bar"><i style="width:64%" data-grow-x></i><b style="width:36%">3 h saved</b></span></div></div>')
 
 
 def metrics(caption, items, link=None):
-    vizzes = [_viz_dots(), _viz_hours(), _viz_spark()]
+    vizzes = [_viz_dots(), _viz_hours(), ""]   # no chart for 30% until real time-series data exists
     tiles = ""
     for k, (num, label) in enumerate(items):
         m = re.search(r"(\d[\d,]*)", num)
@@ -300,11 +278,18 @@ def metrics(caption, items, link=None):
             anim = f'<span aria-hidden="true">{pre}<span data-count="{val.replace(",", "")}">{val}</span>{suf}</span>'
         else:
             anim = f'<span aria-hidden="true">{num}</span>'
-        tiles += (f'<div class="metric lg" data-reveal="card" data-metric data-sheen><div class="metric__viz" aria-hidden="true">{vizzes[k % 3]}</div>'
+        viz = f'<div class="metric__viz" aria-hidden="true">{vizzes[k % 3]}</div>' if vizzes[k % 3] else '<div class="metric__viz metric__viz--none"></div>'
+        tiles += (f'<div class="metric lg" data-reveal="card" data-metric>{viz}'
                   f'<p class="stat-num"><span class="sr-only">{num}</span>{anim}</p><p class="metric__label">{label}</p></div>')
     lk = link_arrow(link[0], link[1]) if link else ""
     return (f'<div class="metrics"><div class="metrics__top"><p class="label">{caption}</p>{lk}</div>'
             f'<div class="metrics__grid">{tiles}</div></div>')
+
+
+def quotes(*keys):
+    """Client quotes as plain text with attribution. Only rendered when config.QUOTES_APPROVED is set."""
+    out = "".join(f'<figure class="quote lg"><blockquote><p>“{config.QUOTES[k][0]}”</p></blockquote><figcaption>{config.QUOTES[k][1]}</figcaption></figure>' for k in keys)
+    return f'<div class="quotes">{out}</div>'
 
 
 # ---------------------------------------------------------------- knowledge graph story (home)
@@ -326,7 +311,7 @@ def kg_story(items, link):
         _kg_node("maya", "PERSON · YOU", "Maya Chen", *P["maya"], "kgn--s1 kgn--person", "MC", 24),
         _kg_node("ana", "PERSON", "Ana Ruiz", *P["ana"], "kgn--s1 kgn--person", "AR", 24),
         _kg_node("acct", "ACCOUNT", "Meridian", *P["acct"], "kgn--s1"),
-        _kg_node("promise", "COMMITMENT", "Options by Monday", *P["promise"], "kgn--s1"),
+        _kg_node("promise", "COMMITMENT", "Options due today", *P["promise"], "kgn--s1"),
         _kg_node("email", "EMAIL", "Renewal pricing?", *P["email"], "kgn--s1"),
         _kg_node("call", "CALL", "Budget moves to April", *P["call"], "kgn--s1"),
         _kg_node("rule", "PLAYBOOK RULE", "Over 10% needs a director", *P["rule"], "kgn--s2 kgn--rule"),
@@ -371,7 +356,7 @@ def kg_story(items, link):
             '<g class="kgw-tag" transform="translate(172 560)"><rect width="196" height="30" rx="15"/><text x="98" y="20" text-anchor="middle">Your cloud · owned by you</text></g></g>')
     svg = f'<svg viewBox="-6 -6 552 616" aria-hidden="true">{defs}{wall}{core_bg}{edges}{core}{"".join(out_nodes)}{ask}{answer}</svg>'
     lis = "".join(
-        f'<li class="kg__item" data-kg-step="{k + 1}"><span class="label">{k + 1:02d}</span><h3>{h}</h3><p>{t}</p></li>'
+        f'<li class="kg__item" data-kg-step="{k + 1}"><h3>{h}</h3><p>{t}</p></li>'
         for k, (h, t) in enumerate(items))
     alt = ("Illustrative example of the Enterprise Knowledge Graph: a renewal deal connected to its owner Maya Chen, the contact Ana Ruiz, "
            "the account Meridian, an email, a call and a commitment. Asked whether 12% off is allowed, the graph follows the playbook rule "
@@ -381,22 +366,17 @@ def kg_story(items, link):
 <div class="kg__viz lg" data-kg-viz data-state="3" role="img" aria-label="{alt}">{svg}</div></div>'''
 
 
-def define(term, body_html):
-    return (f'<div class="define lg" data-reveal="scale"><div class="stack"><p class="label eyebrow">Definition</p>'
-            f'<h2 class="t-title-1" data-reveal="words">{term}</h2></div><p class="define__body" data-reveal="fade">{body_html}</p></div>')
-
-
 def statement(h2, text, steps=None, side=""):
     s = ""
     if steps:
-        lis = "".join(f'<li class="lg-thick" data-pop><span class="tick" aria-hidden="true">{k + 1:02d}</span><span>{t}</span></li>' for k, (t, ic) in enumerate(steps))
+        lis = "".join(f'<li class="lg-thick" data-pop><span>{t}</span></li>' for k, (t, ic) in enumerate(steps))
         s = f'<ol class="steps-mini" role="list" aria-hidden="true">{lis}</ol>'
-    return (f'<div class="statement lg" data-reveal="scale"><span class="pool" style="width:60%;height:90%;right:-10%;top:5%" aria-hidden="true"></span>'
+    return (f'<div class="statement lg" data-reveal="scale">'
             f'<div><h2 class="t-title-1" data-reveal="words">{h2}</h2><p class="t-body-lg" data-reveal="fade">{text}</p></div><div>{s}{side}</div></div>')
 
 
 LAYER_CONTENT = [
-    ("Only you", ["Meridian renewal", "Email from Ana", "Options by Monday"]),
+    ("Only you", ["Meridian renewal", "Email from Ana", "Options due today"]),
     ("Your team", ["Discounts over 10% need a director", "Multi-year renewals up to 8%"]),
     ("Everyone", ["No sends without approval", "Runs in your cloud"]),
 ]
@@ -408,11 +388,11 @@ def layers(items):
         scope, chips = LAYER_CONTENT[k]
         cs = "".join(f'<span>{c}</span>' for c in chips)
         glass = " lg" if k == 2 else ""
-        return (f'<div class="nest__box nest__box--{k}{glass}" data-pane="{k}"><div class="nest__head"><span class="nest__n">{k + 1:02d}</span>'
+        return (f'<div class="nest__box nest__box--{k}{glass}" data-pane="{k}"><div class="nest__head">'
                 f'<b>{items[k][0]}</b><span class="nest__scope">{scope}</span></div><div class="nest__chips">{cs}</div>{inner}</div>')
     viz = box(2, box(1, box(0)))
     foot = '<p class="nest__foot"><i></i>Every suggestion Scout makes respects all three</p>'
-    lis = "".join(f'<li class="lg" data-reveal="card" data-layer="{k}" tabindex="-1"><span class="layer__n" aria-hidden="true">{k + 1:02d}</span><div><h3>{h}</h3><p>{t}</p></div></li>'
+    lis = "".join(f'<li class="lg" data-reveal="card" data-layer="{k}" tabindex="-1"><div><h3>{h}</h3><p>{t}</p></div></li>'
                   for k, (h, t) in enumerate(items))
     return f'<div class="layers"><div class="nest" aria-hidden="true" data-stackviz>{viz}{foot}</div><ol class="layer-list" role="list">{lis}</ol></div>'
 
@@ -430,8 +410,8 @@ def cta(h2, ctas):
     steps = "".join(f'<li class="lg-thick" data-pop><span class="cta__n" aria-hidden="true">{k + 1:02d}</span><div><b>{t}</b><span>{d}</span></div></li>'
                     for k, (t, d) in enumerate(CTA_STEPS))
     return f'''<section class="cta" data-cta><div class="container"><div class="cta__slab lg">
-<span class="pool" aria-hidden="true"></span>
-<div class="cta__copy"><div class="cta__mascot" aria-hidden="true" data-cta-mascot>{mascot_svg("cta")}</div><p class="label eyebrow">Next step</p><h2 class="t-title-1" data-reveal="words">{h2}</h2>{actions(ctas, lg=True)}</div>
+
+<div class="cta__copy"><div class="cta__mascot" aria-hidden="true" data-cta-mascot>{mascot_svg("cta")}</div><h2 class="t-title-1" data-reveal="words">{h2}</h2>{actions(ctas, lg=True)}</div>
 <div class="cta__side"><p class="label">What happens next</p><ol class="cta__steps" role="list">{steps}</ol></div>
 </div></div></section>'''
 

@@ -7,7 +7,7 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
-  --canvas: #F3F2F5;
+  --canvas: #FAFAFB;
   --surface: #FBFBFB;
   --surface-sunken: #E7E5EC;
   --ink: #14121F;
@@ -37,7 +37,7 @@
 
   --font-display: "Funnel Display", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font); /* owner spec 29 Dec 2026: no monospace labels */
 
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
   --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
@@ -50,25 +50,6 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-micro: 120ms; --t-control: 240ms;
 
-  /* Liquid Glass variants (ui.md 4.1) */
-  /* Liquid Glass, after Apple's HIG (Materials) and "Meet Liquid Glass" (WWDC25). Three variants:
-     regular: blurs and brightens what is behind it so text stays legible (most glass)
-     clear:   highly translucent, only for small chips over rich visuals
-     thick:   menus and sheets that hold a lot of text
-     Glass is lit from the top-left: a bright specular edge there, a fainter one at the bottom-right,
-     and a soft glow just inside the rim where a real glass edge bends light. */
-  --lg-fill: linear-gradient(165deg, rgb(255 255 255 / 34%), rgb(255 255 255 / 26%) 60%, rgb(255 255 255 / 30%));
-  --lg-clear: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 10%));
-  --lg-thick: linear-gradient(165deg, rgb(255 255 255 / 72%), rgb(255 255 255 / 60%));
-  --lg-edge: rgb(255 255 255 / 45%);
-  --lg-rim: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / 95%), inset -1px -1px 1px -0.5px rgb(255 255 255 / 55%),
-            inset 0 0 0 1px rgb(255 255 255 / 22%), inset 0 0 22px -4px rgb(255 255 255 / 38%), 0 0 0 0.5px rgb(20 18 31 / 7%);
-  --lg-blur: blur(20px) saturate(160%) brightness(1.02);
-  --lg-blur-clear: blur(10px) saturate(160%);
-  --lg-blur-thick: blur(30px) saturate(160%) brightness(1.04);
-  /* Text inside glass is one step darker, so the glass can stay clear (ui.md 2.3, worst case: 26% white over --aura-1, no brightness boost) */
-  --ink-3-glass: #504E64;      /* 5.1:1 */
-  --accent-text-glass: #5E14D2; /* 5.3:1 */
 
   --max: 1180px;
   --nav-h: 60px;
@@ -106,15 +87,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ph { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn-text); font-family: var(--font-mono); font-size: 0.85em; font-weight: 600; outline: 1px dashed currentColor; outline-offset: -1px; }
 
 /* Page light: soft violet aura fixed behind everything, so glass has something to bend */
-.aura { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.aura i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.85; }
-.aura i:nth-child(1) { width: 52vmax; height: 40vmax; left: -14vmax; top: -12vmax; background: var(--aura-2); opacity: 1; }
-.aura i:nth-child(2) { width: 46vmax; height: 38vmax; right: -16vmax; top: 6vmax; background: var(--aura-1); opacity: 0.85; }
-.aura i:nth-child(3) { width: 44vmax; height: 32vmax; left: 26vw; bottom: -16vmax; background: var(--aura-3); opacity: 0.85; }
-.aura i:nth-child(4) { width: 34vmax; height: 26vmax; left: 8vw; top: 46vh; background: var(--aura-1); opacity: 0.55; }
-.aura i:nth-child(5) { width: 30vmax; height: 24vmax; right: 4vw; top: 52vh; background: var(--aura-2); opacity: 0.8; }
-/* Local light pools placed behind glass groups */
-.pool { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); pointer-events: none; background: var(--aura-1); opacity: 0.55; }
 
 /* ---------- 3. Type ---------- */
 .display, .t-display, .t-title-1, .t-title-2, .stat-num { font-family: var(--font-display); font-optical-sizing: auto; }
@@ -125,7 +97,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .t-body-lg { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.55; }
 .t-callout { font-size: 0.9375rem; line-height: 1.5; }
 .t-caption { font-size: 0.875rem; line-height: 1.45; }
-.label, .t-label { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.label, .t-label { font-size: 0.875rem; line-height: 1.35; font-weight: 600; color: var(--ink-3); }
 .eyebrow { color: var(--accent-text); }
 .muted { color: var(--ink-2); }
 .accent { color: var(--accent-text); }
@@ -158,60 +130,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .head--center { justify-items: center; text-align: center; }
 .head--center .head__title { justify-items: center; }
 
-/* ---------- 5. Liquid Glass ---------- */
-.lg, .lg-clear, .lg-thick {
-  position: relative; isolation: isolate;
-  background: var(--lg-fill);
-  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
-  border: 1px solid var(--lg-edge);
-  box-shadow: var(--lg-rim), var(--sh-2);
-  --ink-3: var(--ink-3-glass); --accent-text: var(--accent-text-glass);
-}
-.lg-clear { background: var(--lg-clear); -webkit-backdrop-filter: var(--lg-blur-clear); backdrop-filter: var(--lg-blur-clear); }
-.lg-thick { background: var(--lg-thick); -webkit-backdrop-filter: var(--lg-blur-thick); backdrop-filter: var(--lg-blur-thick); box-shadow: var(--lg-rim), var(--sh-3); }
-/* Specular rim: light catches the top-left edge strongly and the bottom-right edge faintly */
-.lg::before, .lg-clear::before, .lg-thick::before {
-  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(135deg, rgb(255 255 255 / 100%), rgb(255 255 255 / 25%) 22%, rgb(255 255 255 / 0%) 45%, rgb(255 255 255 / 0%) 70%, rgb(255 255 255 / 70%) 92%, rgb(201 178 255 / 60%));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-/* Light that follows the pointer across interactive glass (set by main.js) */
-.lg[data-sheen]::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 75%), transparent 45%);
-  transition: opacity 400ms var(--ease);
-}
-.lg[data-sheen]:hover::after { opacity: 1; }
-/* Edge lensing (main.js, Chromium only): an SVG displacement map bends the backdrop near the rim, like the edge of real glass.
-   Everywhere else the blur, brightness and rim above give the same look without the bend. */
-.lg[data-lens], .lg-thick[data-lens], .btn--secondary[data-lens] {
-  -webkit-backdrop-filter: var(--lens-filter, var(--lg-blur)); backdrop-filter: var(--lens-filter, var(--lg-blur));
-}
-.lg-thick[data-lens] { -webkit-backdrop-filter: var(--lens-filter, var(--lg-blur-thick)); backdrop-filter: var(--lens-filter, var(--lg-blur-thick)); }
-/* Scroll edge effect: content that scrolls under the floating nav fades and blurs, so the nav stays legible */
-.site-header::before {
-  content: ""; position: fixed; inset: 0 0 auto; height: calc(var(--nav-h) + var(--s-3) + 36px); z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(243 242 245 / 78%), rgb(243 242 245 / 0%));
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent);
-  opacity: 0; transition: opacity var(--t-control) var(--ease);
-}
-.is-scrolled .site-header::before { opacity: 1; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lg, .lg-clear, .lg-thick { background: var(--surface); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .lg, .lg-clear, .lg-thick, .lg[data-lens], .lg-thick[data-lens], .btn--secondary[data-lens] { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .site-header::before { background: var(--canvas); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask: none; mask: none; height: calc(var(--nav-h) + var(--s-3) * 2); }
-  .aura, .pool { display: none; }
-}
-@media (prefers-contrast: more) {
-  .lg, .lg-clear, .lg-thick, .lg[data-lens], .lg-thick[data-lens], .btn--secondary[data-lens] { background: var(--surface); border-color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-  .site-header::before { display: none; }
-  .lg::before, .lg-clear::before, .lg-thick::before, .lg[data-sheen]::after { display: none; }
-  .aura, .pool { display: none; }
-}
+/* ---------- 5. Surfaces: solid fill and a 1px border (ui.md 4) ---------- */
+.lg, .lg-clear, .lg-thick { position: relative; isolation: isolate; background: var(--surface); border: 1px solid var(--line); }
+.lg-thick { box-shadow: var(--sh-2); }
+@media (prefers-contrast: more) { .lg, .lg-clear, .lg-thick { border-color: var(--ink); box-shadow: none; } }
 
 /* ---------- 6. Buttons ---------- */
 .btn {
@@ -219,7 +141,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: 44px; min-width: 44px; padding: 0 20px;
-  border-radius: var(--r-pill); border: 1px solid var(--btn-bd);
+  border-radius: var(--r-sm); border: 1px solid var(--btn-bd);
   background: var(--btn-bg); color: var(--btn-fg);
   font-size: 0.9375rem; font-weight: 550; line-height: 1; letter-spacing: -0.005em; white-space: nowrap; text-decoration: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -230,29 +152,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--lg { min-height: 52px; padding: 0 26px; font-size: 1rem; }
 .btn .icon { width: 18px; height: 18px; transition: transform var(--t-control) var(--ease); }
 .btn:hover .icon--arrow { transform: translateX(3px); }
-.btn--primary {
-  --btn-bg: var(--accent); --btn-fg: #FFFFFF;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 50%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 1px 2px rgb(20 18 31 / 18%), 0 10px 24px -10px rgb(118 41 247 / 70%);
-}
+.btn--primary { --btn-bg: var(--accent); --btn-fg: #FFFFFF; }
 .btn--primary:hover { --btn-bg: var(--accent-hover); }
 .btn--dark { --btn-bg: var(--ink); --btn-fg: var(--canvas); }
-.btn--secondary {
-  --btn-fg: var(--ink);
-  background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
-  border-color: var(--lg-edge); box-shadow: var(--lg-rim), var(--sh-1);
-}
-.btn--secondary:hover { filter: brightness(1.04); }
-.btn--secondary::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(80% 120% at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 85%), transparent 60%); transition: opacity var(--t-micro) var(--ease); }
-.btn--secondary:active::after { opacity: 1; }
+.btn--secondary { --btn-fg: var(--ink); --btn-bg: var(--surface); --btn-bd: var(--line-strong); }
+.btn--secondary:hover { --btn-bg: var(--surface-sunken); }
 .btn--outline { --btn-bd: var(--line-strong); }
 .btn--quiet { --btn-fg: var(--accent-text); padding-inline: var(--s-2); }
 .btn--quiet:hover { text-decoration: underline; }
 .btn[aria-disabled="true"], .btn:disabled { --btn-bg: var(--surface-sunken); --btn-fg: var(--ink-3); background-image: none; box-shadow: none; cursor: not-allowed; transform: none; }
 .btn[aria-busy="true"] { cursor: progress; }
 .btn--icon { padding: 0; width: 44px; }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .btn--secondary { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line-strong); } }
 
 .link-arrow { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 550; text-decoration: none; color: var(--accent-text); }
 .link-arrow:hover { text-decoration: underline; }
@@ -261,13 +171,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- 7. Site nav ---------- */
 .site-header { position: fixed; inset: var(--s-3) 0 auto; z-index: 50; padding-inline: var(--s-3); pointer-events: none; }
-.nav { pointer-events: auto; max-width: var(--max); margin-inline: auto; height: var(--nav-h); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4); border-radius: var(--r-pill); position: relative; isolation: isolate; }
-/* The nav glass is its own layer: an element with backdrop-filter would stop the dropdown menus inside the nav from blurring the page */
+.nav { pointer-events: auto; max-width: var(--max); margin-inline: auto; height: var(--nav-h); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4); border-radius: var(--r-md); position: relative; isolation: isolate; }
+/* The nav surface is its own layer behind the nav content */
 .nav > .nav__glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-right: var(--s-3); margin-right: auto; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
 .logo-mark { display: block; flex: none; object-fit: contain; }
 .nav-list { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.nav-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--t-control) var(--ease); }
+.nav-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--t-control) var(--ease); }
 .nav-link:hover { background: rgb(118 41 247 / 8%); }
 .nav-link[aria-current="page"], .nav-link[data-active="true"] { background: rgb(118 41 247 / 10%); color: var(--accent-text); }
 .nav-link .icon { width: 14px; height: 14px; transition: transform var(--t-control) var(--ease); }
@@ -360,7 +270,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card--link a.stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card--role h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.2vw, 1.9rem); letter-spacing: -0.03em; line-height: 1.05; }
 .card--role { min-height: 0; }
-.card--highlight { background: linear-gradient(180deg, rgb(235 224 253 / 85%), rgb(235 224 253 / 65%)); }
+.card--highlight { background: var(--accent-tint); }
 .card__visual { margin: calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-2); border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; aspect-ratio: 4 / 3; }
 
 /* ---------- 11. Metrics (results you can see) ---------- */
@@ -393,45 +303,34 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- 13. Moments table (what Scout gathers) ---------- */
 /* Tables are one Liquid Glass panel: a frosted header band, white hairlines that read like glass edges,
    rows that lift into thicker glass on hover, and small clear-glass chips (ui.md 4.2 allows chips on glass). */
-.table-glass { position: relative; isolation: isolate; }
-.table-glass__pool { width: 46%; height: 70%; }
-.table-glass__pool--a { left: -4%; top: 8%; }
-.table-glass__pool--b { right: -2%; bottom: -6%; background: var(--aura-3); opacity: 0.6; }
-.table-wrap { overflow-x: auto; border-radius: var(--r-xl); padding: 6px;
-  box-shadow: var(--lg-rim), 0 1px 0 rgb(255 255 255 / 60%), 0 24px 60px -30px rgb(56 24 140 / 35%), var(--sh-1); }
+.table-wrap { overflow-x: auto; border-radius: var(--r-lg); padding: 0; }
 .table-wrap:focus-visible { outline-offset: 4px; }
 table { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; }
 caption { text-align: left; }
-th, td { text-align: left; vertical-align: top; padding: 18px 22px; border-bottom: 1px solid rgb(255 255 255 / 85%); box-shadow: 0 1px 0 rgb(118 41 247 / 7%); line-height: 1.5; }
-thead th { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; color: var(--ink-3); white-space: nowrap; padding-top: 16px; padding-bottom: 14px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 72%), rgb(255 255 255 / 48%)); border-bottom-color: #FFFFFF; }
-thead tr > :first-child { border-top-left-radius: calc(var(--r-xl) - 6px); }
-thead tr > :last-child { border-top-right-radius: calc(var(--r-xl) - 6px); }
+th, td { text-align: left; vertical-align: top; padding: 18px 22px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+thead th { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; padding-top: 16px; padding-bottom: 14px;
+  background: var(--surface-sunken); }
+thead tr > :first-child { border-top-left-radius: calc(var(--r-lg) - 1px); }
+thead tr > :last-child { border-top-right-radius: calc(var(--r-lg) - 1px); }
 tbody tr:last-child > * { border-bottom: 0; box-shadow: none; }
 tbody th { font-weight: 600; color: var(--ink); }
 td { color: var(--ink-2); }
 tbody tr > * { transition: background-color var(--t-control) var(--ease); }
-tbody tr:hover > * { background: rgb(255 255 255 / 62%); }
+tbody tr:hover > * { background: var(--canvas); }
 tbody tr:hover > :first-child { box-shadow: inset 3px 0 0 var(--accent); }
-tbody tr:last-child > :first-child { border-bottom-left-radius: calc(var(--r-xl) - 6px); }
-tbody tr:last-child > :last-child { border-bottom-right-radius: calc(var(--r-xl) - 6px); }
+tbody tr:last-child > :first-child { border-bottom-left-radius: calc(var(--r-lg) - 1px); }
+tbody tr:last-child > :last-child { border-bottom-right-radius: calc(var(--r-lg) - 1px); }
 .col-scout { background: rgb(235 224 253 / 55%); color: var(--ink); }
-thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg, rgb(235 224 253 / 85%), rgb(235 224 253 / 60%)); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .table-glass__pool { display: none; }
-  thead th, tbody tr:hover > * { background: var(--surface-sunken); }
-  .col-scout { background: var(--accent-tint); }
-}
+thead .col-scout { color: var(--accent-text); background: var(--accent-tint); }
+@media (prefers-contrast: more) { .col-scout { background: var(--accent-tint); } }
 .table-note { margin-top: var(--s-4); color: var(--ink-2); font-size: 0.9375rem; max-width: 80ch; }
 .moments td:nth-child(2) { width: 46%; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: var(--r-pill); color: var(--ink); font-size: 0.875rem; white-space: nowrap;
-  background: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 70%)); border: 1px solid #FFFFFF;
-  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 50%), 0 0 0 1px rgb(118 41 247 / 12%), 0 2px 6px -2px rgb(56 24 140 / 18%); }
+.chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: var(--r-sm); color: var(--ink); font-size: 0.875rem; white-space: nowrap; background: var(--canvas); border: 1px solid var(--line); }
 @media (prefers-contrast: more) { .chip { background: var(--surface); border-color: var(--ink); box-shadow: none; } }
 .moments td:last-child { color: var(--ink); font-weight: 500; }
 .moments td:last-child::before { content: "→"; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; font-size: 0.8125rem; vertical-align: 1px;
-  color: #FFFFFF; background: linear-gradient(160deg, var(--accent), var(--accent-hover)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 3px 8px -2px rgb(118 41 247 / 45%); }
+  color: #FFFFFF; background: var(--accent); }
 
 /* ---------- 14. Definition ---------- */
 .define { border-radius: var(--r-xl); padding: clamp(var(--s-5), 4vw, var(--s-7)); display: grid; gap: var(--s-5); }
@@ -520,14 +419,12 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
    with the same rim light, so text stays readable and glass is never stacked on glass (ui.md 4.2). */
 .nest { display: grid; gap: var(--s-3); }
 .nest__box { position: relative; isolation: isolate; display: grid; gap: 10px; border-radius: var(--r-xl); padding: 16px 18px 18px; transition: box-shadow var(--t-control) var(--ease); }
-.nest__box::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%) 38%); mix-blend-mode: soft-light; }
 .nest__box--2 { padding: 18px 20px 20px; }
 .nest__box--2::after { display: none; }
 .nest__box--1 { margin-top: 4px; border-radius: calc(var(--r-xl) - 8px); background: rgb(255 255 255 / 86%); box-shadow: var(--lg-rim), 0 0 0 1px rgb(118 41 247 / 10%), 0 12px 28px -14px rgb(56 24 140 / 28%); }
 .nest__box--0 { margin-top: 4px; border-radius: calc(var(--r-xl) - 14px); color: #FFFFFF;
-  background: radial-gradient(120% 140% at 20% 0%, rgb(169 123 255 / 55%), transparent 55%), linear-gradient(160deg, var(--accent), var(--accent-hover));
+  background: var(--accent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 14%), 0 16px 32px -14px rgb(118 41 247 / 55%); }
-.nest__box--0::after { background: linear-gradient(180deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 45%); mix-blend-mode: normal; }
 .nest__head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
 .nest__head b { font-weight: 600; font-size: 1rem; }
 .nest__n { font: 500 0.75rem var(--font-mono); letter-spacing: 0.06em; color: var(--accent-text); }
@@ -573,7 +470,6 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
 
 /* ---------- 19. Product features ---------- */
 .feature__viz { position: relative; }
-.feature__viz::before { content: ""; position: absolute; inset: 8% 6%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, var(--aura-1), transparent); filter: blur(40px); opacity: 0.9; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .feature__viz::before { display: none; } }
 .phase { padding-block: var(--s-8); }
 .feature { display: grid; gap: var(--s-6); align-items: center; padding-block: var(--s-6); }
@@ -700,3 +596,16 @@ html.lenis, html.lenis body { height: auto; }
   .lg::before, .lg-clear::before, .lg-thick::before, .lg::after { display: none; }
 }
 @media print { .site-header, .stage, .aura, .pool, .frag, .site-footer { display: none; } }
+
+/* ---------- Results, quotes, legal, booking (spec 29 Dec 2026) ---------- */
+.metric__viz--none { height: 112px; }
+.hours__bar b { background: transparent; color: var(--accent-text); border: 2px dashed var(--accent); }
+.quotes { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.quote { margin: 0; padding: var(--s-6); border-radius: var(--r-lg); display: grid; gap: var(--s-3); align-content: start; }
+.quote blockquote { margin: 0; font-size: 1.25rem; line-height: 1.45; color: var(--ink); }
+.quote figcaption { color: var(--ink-3); font-size: 0.875rem; }
+.cell-list { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s-1); }
+.footer-legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.booking-frame { width: 100%; height: 600px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.confirm[hidden] { display: none; }
+@media (max-width: 1000px) { .metric__viz--none { display: none; } }

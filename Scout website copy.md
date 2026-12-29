@@ -6,20 +6,20 @@ Headings show page structure. Links show target URLs. Text in [SQUARE BRACKETS] 
 
 # Page: /
 
-Title tag: AI Sales Assistant for Enterprise Revenue Teams | Scout  
+Title tag: AI Sales Assistant for Enterprise Revenue Teams | Scout
 Meta description: Scout is an AI sales assistant powered by an Enterprise Knowledge Graph. It gathers what sellers need before every meeting, email and call.
 
 AI sales assistant and chief of staff for enterprise revenue teams
 
-## Less time gathering information. More time moving deals forward.
+## Start the day knowing which customer is waiting on you.
 
-Powered by an Enterprise Knowledge Graph of how your company sells, Scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step.
+Scout reads your CRM, email, calendar and calls, then briefs you before each meeting, reply and call. Nothing is sent without your approval.
 
 [Book a demo](/book-a-demo) [See a day with Scout](/demo)
 
 Scout screenshot: Daily Brief
 
-Early results from one deployment at a global financial technology company
+Early results from one deployment at a global financial technology company, as reported in client interviews.
 
 80%
 
@@ -35,25 +35,25 @@ improvement in customer responsiveness and timeliness
 
 [Read the case study →](/customers/financial-technology)
 
-### The Enterprise Knowledge Graph behind every answer
+### How Scout knows your pricing rules and promises
 
-Search finds documents. The graph connects what they mean for a deal, so Scout can tell a seller what matters and why.
+Ask about a discount and Scout finds the rule, the approver and the deal it applies to.
 
-#### It connects
+#### Connects people, deals and conversations
 
 People, accounts, deals, conversations and commitments across your systems.
 
-#### It knows your rules
+#### Applies your pricing and approval rules
 
 Your playbook, pricing rules, approvals and guardrails, applied to the deal in front of the seller.
 
-#### It stays yours
+#### You own the knowledge
 
-Your enterprise always owns the knowledge in it.
+Your enterprise owns it, deployed in your AWS, Google Cloud or Azure environment.
 
 [See how the knowledge graph works →](/product/enterprise-knowledge-graph)
 
-### The hidden work before every sales action
+### What Scout pulls together, task by task
 
 | When a seller needs to | Scout brings together | So they can |
 | --- | --- | --- |
@@ -65,31 +65,7 @@ Your enterprise always owns the knowledge in it.
 | Review the pipeline | Activity, risks, stalled steps | Decide where to spend time |
 | Plan a renewal or expansion | Service quality from ServiceNow: open cases, SLA performance, escalations | Address service issues early |
 
-### What is an AI sales assistant?
-
-An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your [CRM, email, calendar and calls](/integrations) , learns your playbook and suggests the next step on each deal. See the [features](/product) or [how it compares](/compare) .
-
-### Why revenue teams choose Scout
-
-#### Learns how you sell
-
-Your playbook, rules and approvals shape what each seller sees.
-
-[How it works →](/how-it-works)
-
-#### Works across your systems
-
-CRM, email, calls and content, with nothing to rip out.
-
-[Integrations →](/integrations)
-
-#### Runs in your cloud
-
-Deployed in your AWS, Google Cloud or Azure environment.
-
-[Security →](/security)
-
-### Built for the people who answer for revenue
+### Who uses Scout and who approves it
 
 #### Chief revenue officer
 
@@ -111,13 +87,9 @@ Put the playbook and the right content into each seller's day.
 
 #### Chief executive officer
 
-A business case grounded in early results, with clear terms on where data goes.
+See what one deployment saved, and where your data goes.
 
 [See the results →](/customers/financial-technology)
-
-### Why now
-
-AI can now do more than answer questions. It can gather context across systems, draft the next step and wait for a person to approve it.
 
 ### How Scout works
 
@@ -149,9 +121,9 @@ The seller decides what is sent or changed.
 | --- | --- | --- |
 | CRM copilot | Work inside the CRM | Context across CRM, email, calls and content |
 | Call intelligence | What was said on calls | Calls connected to the deal and the next step |
-| General assistant | Any question, when asked | A daily view built around selling |
+| General assistant | Broad help across many tasks | A daily sales view, your playbook rules and a next step per deal |
 
-### See Scout on your sales motion
+### See Scout with your CRM and playbook
 
 [Book a demo](/book-a-demo) [Read the results](/customers/financial-technology)
 
@@ -159,20 +131,18 @@ The seller decides what is sent or changed.
 
 # Page: /product
 
-Title tag: AI for Sales Meetings, Emails and Follow-Ups | Scout  
+Title tag: AI for Sales Meetings, Emails and Follow-Ups | Scout
 Meta description: See how Scout helps sellers prepare for meetings, reply to client emails, get ready for calls, follow up and check post-sales service quality in ServiceNow.
-
-Product
 
 ## AI for sales meetings, email replies, calls and follow-ups
 
-Every sales action starts with gathering information. Scout does that work across the sales cycle: prepare, engage, close and after the sale.
+Scout gathers what you need before meetings, during deals and after the sale.
 
 ### Prepare: walk in ready
 
 #### Daily Brief
 
-Start on what matters
+Lists today’s priorities
 
 Priorities from email, calendar and CRM.
 
@@ -180,7 +150,7 @@ Screenshot: Daily Brief
 
 #### Meeting Scheduling
 
-Less back and forth
+Books meetings and flags clashes
 
 Set up meetings and spot conflicts.
 
@@ -188,7 +158,7 @@ Screenshot: Meeting Scheduling
 
 #### Meeting Prep
 
-Better customer conversations
+Shows history, open deals and content
 
 Account history, call insights, open deals and content.
 
@@ -198,7 +168,7 @@ Screenshot: Meeting Prep
 
 #### Inbox Assistant
 
-Faster replies
+Drafts replies for you to send
 
 Drafts with deal context, reviewed and sent by you.
 
@@ -206,7 +176,7 @@ Screenshot: Inbox Assistant
 
 #### Chat and Account Briefing
 
-Answers without hunting
+Answers questions about any account
 
 Before a call or reply, ask about accounts, deals, email and meetings.
 
@@ -214,7 +184,7 @@ Screenshot: Chat and Account Briefing
 
 #### Post-Meeting Assistant
 
-Commitments kept
+Drafts follow-ups after meetings
 
 Follow-ups and next steps drafted for approval.
 
@@ -224,7 +194,7 @@ Screenshot: Post-Meeting Assistant
 
 #### Opportunity Assist
 
-Cleaner pipeline data
+Proposes CRM updates with evidence
 
 Evidence-backed CRM updates you approve.
 
@@ -232,7 +202,7 @@ Screenshot: Opportunity Assist
 
 #### Deal Approvals
 
-Less chasing
+Routes discounts for approval
 
 Route approvals and see where each stands.
 
@@ -242,7 +212,7 @@ Screenshot: Deal Approvals
 
 #### Service Insight
 
-Know how the customer is being served
+Shows open support cases
 
 See post-sales service quality from ServiceNow, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.
 
@@ -256,12 +226,12 @@ Screenshot: Service Insight
 
 # Page: /product/enterprise-knowledge-graph
 
-Title tag: Enterprise Knowledge Graph for Sales | Scout  
+Title tag: Enterprise Knowledge Graph for Sales | Scout
 Meta description: Scout’s Enterprise Knowledge Graph connects people, accounts, deals, conversations and sales rules so sellers get answers that fit your business.
 
 Enterprise Knowledge Graph
 
-## The knowledge graph that understands how your company sells
+## One map of your deals, people and pricing rules
 
 Scout connects your people, accounts, deals, conversations and rules, so every answer reflects the way your business works.
 
@@ -319,7 +289,7 @@ Admins set the limits everyone works within.
 
 Your enterprise always owns its knowledge. Sellers see only what they are already authorized to see.
 
-### See your sales process as a graph
+### See your own deals mapped
 
 [Book a demo](/book-a-demo) [Architecture for AI leaders](/solutions/ai-it-leaders)
 
@@ -327,12 +297,10 @@ Your enterprise always owns its knowledge. Sellers see only what they are alread
 
 # Page: /how-it-works
 
-Title tag: How an AI Sales Chief of Staff Works | Scout  
+Title tag: How an AI Sales Chief of Staff Works | Scout
 Meta description: How Scout connects your CRM, email, calendar, calls and playbook, recommends the next step and waits for the seller to approve it.
 
-How it works
-
-## How an AI sales chief of staff learns your business
+## How Scout learns your rules and deals
 
 Scout connects your systems, builds an Enterprise Knowledge Graph of how you sell, and acts with your approval.
 
@@ -362,7 +330,7 @@ People decide what is sent or changed.
 
 ### One example: a discount request
 
-This is what knowing how your company sells looks like.
+How Scout handles it, step by step.
 
 The email
 
@@ -408,10 +376,8 @@ Admins set the limits everyone works within.
 
 # Page: /demo
 
-Title tag: AI Sales Assistant Demo: A Seller's Day | Scout  
+Title tag: AI Sales Assistant Demo: A Seller's Day | Scout
 Meta description: Follow one seller's day with Scout, from the morning brief and meeting prep to follow-up and CRM updates, using a fictional account.
-
-See it in action
 
 ## A day with an AI sales assistant
 
@@ -419,11 +385,7 @@ Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also f
 
 ### Six steps
 
-### Watch the walkthrough
-
-90-second captioned video [TO RECORD]
-
-### Try it with your own sales motion
+### See it with your own accounts
 
 [Book a demo](/book-a-demo)
 
@@ -457,14 +419,12 @@ Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also f
 
 # Page: /integrations
 
-Title tag: AI Sales Assistant for Salesforce and CRM | Scout  
+Title tag: AI Sales Assistant for Salesforce and CRM | Scout
 Meta description: Scout is designed to work with Salesforce, other major CRMs, email, calls, content tools and ServiceNow, without replacing them.
-
-Integrations
 
 ## An AI assistant for Salesforce and your whole sales stack
 
-Scout can integrate with the providers below, with nothing to rip out or migrate.
+Scout can integrate with the providers below. Keep the systems you have.
 
 ### What Scout reads and writes
 
@@ -493,16 +453,14 @@ Using something else? We connect through APIs or MCP servers. Product names belo
 
 # Page: /solutions/revenue-leaders
 
-Title tag: Sales Productivity AI for Revenue Leaders | Scout  
+Title tag: Sales Productivity AI for Revenue Leaders | Scout
 Meta description: For CROs: reduce seller admin work, keep CRM data current and see which deals need attention, with AI that sellers use in their daily routine.
 
-For revenue leaders
-
-## Improve sales productivity with AI your sellers use every day
+## Cut admin time and see which deals have gone quiet
 
 For chief revenue officers and chief executives who need time back for customers and a clearer view of deals.
 
-Early results from one deployment at a global financial technology company
+Early results from one deployment at a global financial technology company, as reported in client interviews.
 
 80%
 
@@ -553,12 +511,10 @@ Ask which deals have gone silent and act on them.
 
 # Page: /solutions/ai-it-leaders
 
-Title tag: Governed Sales AI for AI and IT Leaders | Scout  
+Title tag: Governed Sales AI for AI and IT Leaders | Scout
 Meta description: For Chief AI Officers and IT leaders: sales AI deployed in your cloud, with clear data flows, user permissions and human approval.
 
-For AI and IT leaders
-
-## Governed sales AI your chief AI officer can approve
+## What your AI and security teams need to approve Scout
 
 Clear data flows, the access rules you already have and a person approving every change.
 
@@ -596,9 +552,6 @@ Everything runs in your cloud environment. Actions that change records wait for 
 | Permissions | Users see only what they are already authorized to see. |
 | Human oversight | Drafts are reviewed and changes are approved. |
 | Audit trail | Actions and reasoning are logged for review. |
-| Testing before release | [DESCRIBE TESTING AND EVALUATION] |
-| Retention | [RETENTION PERIODS] |
-
 ### Review the architecture with us
 
 [Get the architecture brief](/book-a-demo) [Security details](/security)
@@ -607,12 +560,10 @@ Everything runs in your cloud environment. Actions that change records wait for 
 
 # Page: /solutions/revenue-enablement
 
-Title tag: AI Sales Enablement in the Seller's Day | Scout  
+Title tag: AI Sales Enablement in the Seller's Day | Scout
 Meta description: For revenue enablement teams: put your playbook, rules and the right content into each seller's meeting prep and follow-up.
 
-For revenue enablement
-
-## AI for revenue enablement, inside the seller's day
+## Put your playbook where sellers already work
 
 Put your playbook and content where sellers already work.
 
@@ -666,10 +617,8 @@ Add teams and business units.
 
 # Page: /security
 
-Title tag: Sales AI Security: Deployed in Your Cloud | Scout  
+Title tag: Sales AI Security: Deployed in Your Cloud | Scout
 Meta description: How Scout is deployed in your AWS, Google Cloud or Azure environment, where data flows, which models are used and what you control.
-
-Security
 
 ## Sales AI deployed in your own cloud
 
@@ -717,9 +666,7 @@ Retention and data processor depend on the model and hosting option. Some Claude
 | Access | Your sign-in and existing permissions |
 | Approval | A person approves drafts and record changes |
 | Audit logs | Actions are recorded for review |
-| Encryption | [ENCRYPTION DETAILS] |
-| Retention | [RETENTION PERIODS] |
-| Certifications | [CERTIFICATIONS ACTUALLY HELD] |
+| Security assessment | Scout deploys into your cloud, so you assess it under your own security programme, such as ISO 27001 or SOC 2. |
 
 ### Bring your security team
 
@@ -729,17 +676,17 @@ Retention and data processor depend on the model and hosting option. Some Claude
 
 # Page: /customers/financial-technology
 
-Title tag: AI Sales Assistant Case Study: Fintech | Scout  
+Title tag: AI Sales Assistant Case Study: Fintech | Scout
 Meta description: Early results from an AI sales assistant deployment at a global financial technology company: usage, admin time and customer responsiveness.
 
 Case study · Global financial technology company
 
-## AI in sales: less searching, more selling
+## A daily sales assistant for about 2,000 reps
 
 A Claude-powered sales intelligence agent built around the seller's day, for about 2,000 sales reps.
 
 
-Early results from one deployment at a global financial technology company
+Early results from one deployment at a global financial technology company, as reported in client interviews.
 
 80%
 
@@ -811,32 +758,28 @@ Authorized access, reviewed drafts and approved changes.
 
 # Page: /about
 
-Title tag: About Scout: Built by Sales Executives  
-Meta description: Scout was started in September 2026 by sales executives who understand broken sales processes. Why we built it and what our mission is.
+Title tag: About Scout: Built by Sales and Transformation Leaders
+Meta description: Scout was started in September 2026 by sales and transformation leaders. Why we built it and what our mission is.
 
 About us · Started September 2026
 
-## Built by sales executives who have lived the problem
+## Built by sales and transformation leaders
 
-Scout was started by sales executives who understand how broken sales processes have become.
+Scout was started in September 2026 by sales and transformation leaders.
 
 ### Why we built Scout
 
-Sellers are hired to build relationships and close business. Too much of their day goes to hunting for context, updating systems and chasing approvals. More tools have not fixed this. We built Scout to be the chief of staff we wished we had.
-
-### The moment that started it
-
-[ONE REAL STORY FROM A FOUNDER'S SALES CAREER]
+Sellers lose hours finding context, updating systems and chasing approvals. Scout does that preparation for them.
 
 ### Founders
 
-#### [FOUNDER NAME]
+#### Enterprise sales leader
 
-[SALES BACKGROUND]
+An executive who has led major enterprise sales teams and run start-ups as they scaled.
 
-#### [FOUNDER NAME]
+#### Transformation leader
 
-[SALES BACKGROUND]
+More than 20 years in technology, including top-tier management consulting. Co-founded an enterprise platform services firm, grew it past 30 enterprise deals and led it to acquisition.
 
 ### Our mission
 
@@ -856,7 +799,7 @@ Scout recommends. People approve.
 
 We deploy in your environment.
 
-### Fix your sales day with us
+### See Scout on a day like yours
 
 [Book a demo](/book-a-demo)
 
@@ -864,10 +807,8 @@ We deploy in your environment.
 
 # Page: /faq
 
-Title tag: AI Sales Assistant FAQ: Data, CRM and Rollout | Scout  
+Title tag: AI Sales Assistant FAQ: Data, CRM and Rollout | Scout
 Meta description: Answers on what an AI sales assistant does, which CRMs Scout works with, where your data goes, approvals and rollout.
-
-FAQ
 
 ## Questions buyers ask about Scout
 
@@ -877,7 +818,7 @@ Value, rollout, ownership, data, systems and limits.
 
 #### What is an AI sales assistant?
 
-Software that helps sellers prepare for meetings, respond to customers and follow through. Scout does this using your CRM, email, calendar, calls and playbook.
+An AI sales assistant is software that helps sellers prepare, respond and follow through. Scout goes further as a chief of staff: it reads your [CRM, email, calendar and calls](/integrations) , learns your playbook and suggests the next step on each deal. See the [features](/product) or [how it compares](/compare) .
 
 #### What is the Enterprise Knowledge Graph?
 
@@ -935,14 +876,12 @@ Very little. We estimate a one-hour session for each team, with support during t
 
 # Page: /resources
 
-Title tag: Sales AI Guides and Resources | Scout  
+Title tag: Sales AI Guides and Resources | Scout
 Meta description: Guides on cutting the time sellers spend gathering information, and on deploying sales AI in your own cloud.
-
-Resources
 
 ## Guides for revenue and AI leaders
 
-Practical writing on selling with AI.
+Guides on seller preparation and running sales AI in your own cloud.
 
 ### Latest guides
 
@@ -966,10 +905,8 @@ What to check about processors and retention before you deploy.
 
 # Page: /compare
 
-Title tag: Scout vs CRM Copilots and Call Intelligence Tools  
+Title tag: Scout vs CRM Copilots and Call Intelligence Tools
 Meta description: How an AI sales chief of staff differs from CRM copilots, call intelligence and general AI assistants.
-
-Compare
 
 ## Scout compared with other sales AI tools
 
@@ -979,8 +916,8 @@ Many teams use several of these together. This shows where each usually focuses.
 
 |  | CRM copilot | Call intelligence | General assistant | Scout |
 | --- | --- | --- | --- | --- |
-| Usual focus | Work inside the CRM | Calls and meetings | Any question | The whole sales day |
-| Starting point | A record | A recording | A prompt | A daily brief |
+| Usual focus | Work inside the CRM | Calls and meetings | Broad help across many tasks | The whole sales day |
+| Starting point | A record | A recording | A question, with connected data | A daily brief |
 | Company playbook | Varies | Varies | Usually set up by you | Built into the Enterprise Knowledge Graph |
 | Deployment | Varies | Varies | Varies | Built in your cloud |
 
@@ -992,10 +929,8 @@ Many teams use several of these together. This shows where each usually focuses.
 
 # Page: /resources/reduce-sales-information-gathering
 
-Title tag: Reduce Time Sales Reps Spend Searching | Scout  
+Title tag: Reduce Time Sales Reps Spend Searching | Scout
 Meta description: Sales reps lose time gathering information before they can prepare, reply or follow up. See what each moment needs and how to cut the work.
-
-Guide
 
 ## The hidden work before every sales action
 
@@ -1048,10 +983,8 @@ An assistant can collect the history for the task in hand, point to where each f
 
 # Page: /resources/deploy-sales-ai-in-your-own-cloud
 
-Title tag: Deploy Sales AI in Your Own Cloud: Data Guide  
+Title tag: Deploy Sales AI in Your Own Cloud: Data Guide
 Meta description: Running sales AI in AWS, Google Cloud or Azure does not by itself settle where data goes. Here is what to check.
-
-Guide
 
 ## Deploying sales AI in your own cloud: what stays there
 
@@ -1101,10 +1034,8 @@ The last question matters for sales AI, because CRM, email and call tools are of
 
 # Page: /book-a-demo
 
-Title tag: Book a Demo of Scout, the AI Sales Assistant  
+Title tag: Book a Demo of Scout, the AI Sales Assistant
 Meta description: Book a Scout demo and see how an AI sales assistant would fit your CRM, sales process and cloud environment.
-
-Get started
 
 ## Book a demo of Scout
 
@@ -1142,7 +1073,7 @@ One team, a baseline and agreed measures.
 
 #### Pick a time
 
-[CALENDAR BOOKING]
+We will agree a time by email.
 
 ---
 
@@ -1150,8 +1081,8 @@ One team, a baseline and agreed measures.
 
 Header: Product (Features, Knowledge graph, How it works, Integrations) · Solutions (Revenue leaders, AI and IT leaders, Revenue enablement) · Security · Customers · Book a demo
 
-Footer, Product: AI sales assistant features (/product), Enterprise Knowledge Graph (/product/enterprise-knowledge-graph), How it works (/how-it-works), A day with Scout (/demo), CRM and sales integrations (/integrations)  
-Footer, Solutions: For revenue leaders (/solutions/revenue-leaders), For AI and IT leaders (/solutions/ai-it-leaders), For revenue enablement (/solutions/revenue-enablement), Security (/security)  
-Footer, Learn: Case study (/customers/financial-technology), Compare sales AI tools (/compare), FAQ (/faq), Guides (/resources)  
-Footer, Company: About us (/about), Book a demo (/book-a-demo)  
-Footer legal line: Scout, the AI sales chief of staff · LaunchScout AI · Contact: [CONTACT EMAIL] · Security: [SECURITY EMAIL] · Privacy, terms and cookie policies [TO DRAFT]
+Footer, Product: AI sales assistant features (/product), Enterprise Knowledge Graph (/product/enterprise-knowledge-graph), How it works (/how-it-works), A day with Scout (/demo), CRM and sales integrations (/integrations)
+Footer, Solutions: For revenue leaders (/solutions/revenue-leaders), For AI and IT leaders (/solutions/ai-it-leaders), For revenue enablement (/solutions/revenue-enablement), Security (/security)
+Footer, Learn: Case study (/customers/financial-technology), Compare sales AI tools (/compare), FAQ (/faq), Guides (/resources)
+Footer, Company: About us (/about), Book a demo (/book-a-demo)
+Footer legal line: Scout, the AI sales chief of staff · LaunchScout AI · Contact: contact@launchscout.ai · Security: contact@launchscout.ai · Privacy policy · Cookie policy · Terms of use

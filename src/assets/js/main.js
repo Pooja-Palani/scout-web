@@ -72,94 +72,6 @@ function initSheet() {
   matchMedia('(min-width: 961px)').addEventListener('change', (m) => m.matches && set(false));
 }
 
-/* ---------------- Liquid Glass sheen: light follows the pointer ---------------- */
-function initSheen() {
-  if (!matchMedia('(pointer: fine)').matches) return;
-  $$('[data-sheen]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
-}
-
-/* ---------------- Liquid Glass: press light, scroll edge, edge lensing ---------------- */
-function initGlass() {
-  // Press light: glass controls brighten where they are touched (Apple: controls "come to life" on interaction)
-  $$('.btn--secondary').forEach((b) => b.addEventListener('pointerdown', (e) => {
-    const r = b.getBoundingClientRect();
-    b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }));
-  // Scroll edge effect behind the floating nav
-  const root = document.documentElement;
-  const edge = () => root.classList.toggle('is-scrolled', scrollY > 8);
-  addEventListener('scroll', edge, { passive: true }); edge();
-
-  // Edge lensing: Chromium can run an SVG filter inside backdrop-filter. Safari and Firefox keep the plain glass.
-  const ok = !!window.chrome && CSS.supports('backdrop-filter', 'url(#x) blur(1px)')
-    && !matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches;
-  if (!ok) return;
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-  document.body.appendChild(svg);
-  let seq = 0;
-  // Displacement map for a rounded rectangle: neutral grey inside, and in a band along the rim each pixel
-  // samples a little further in along the edge normal, so the backdrop bends like light through a glass edge.
-  const mapFor = (w, h, r, band) => {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d'); const img = ctx.createImageData(w, h); const d = img.data;
-    const hw = w / 2, hh = h / 2;
-    for (let j = 0; j < h; j++) {
-      for (let i = 0; i < w; i++) {
-        const px = i + 0.5 - hw, py = j + 0.5 - hh;
-        const ax = Math.abs(px) - (hw - r), ay = Math.abs(py) - (hh - r);
-        let dist, nx = 0, ny = 0;
-        if (ax > 0 && ay > 0) { const q = Math.hypot(ax, ay) || 1; dist = r - q; nx = Math.sign(px) * ax / q; ny = Math.sign(py) * ay / q; }
-        else if (hw - Math.abs(px) < hh - Math.abs(py)) { dist = hw - Math.abs(px); nx = Math.sign(px); }
-        else { dist = hh - Math.abs(py); ny = Math.sign(py); }
-        let t = dist > 0 ? Math.max(0, 1 - dist / band) : 0; t *= t;
-        const k = (j * w + i) * 4;
-        d[k] = 128 - nx * t * 127; d[k + 1] = 128 - ny * t * 127; d[k + 2] = 128; d[k + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0); return c.toDataURL();
-  };
-  const build = (el) => {
-    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
-    if (w < 12 || h < 12) return;
-    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
-    if (!el._lens) {
-      const id = `lens-${++seq}`;
-      const f = document.createElementNS(NS, 'filter');
-      f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '100%'); f.setAttribute('height', '100%');
-      f.setAttribute('color-interpolation-filters', 'sRGB'); f.setAttribute('primitiveUnits', 'userSpaceOnUse');
-      const im = document.createElementNS(NS, 'feImage'); im.setAttribute('x', '0'); im.setAttribute('y', '0'); im.setAttribute('preserveAspectRatio', 'none'); im.setAttribute('result', 'map');
-      const dm = document.createElementNS(NS, 'feDisplacementMap');
-      dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map'); dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
-      f.append(im, dm); svg.appendChild(f);
-      el._lens = { id, im, dm, w: 0, h: 0 };
-    }
-    const L = el._lens; if (L.w === w && L.h === h) return;
-    L.w = w; L.h = h;
-    const band = Math.max(8, Math.min(22, h * 0.36));
-    L.im.setAttribute('width', w); L.im.setAttribute('height', h); L.im.setAttribute('href', mapFor(w, h, r, band));
-    L.dm.setAttribute('scale', String(Math.round(Math.min(36, h * 0.55))));
-    const thick = el.classList.contains('lg-thick');
-    // Blur first, then bend, so the bend stays visible on the softened backdrop
-    el.style.setProperty('--lens-filter', thick
-      ? `blur(30px) url(#${L.id}) saturate(160%) brightness(1.04)`
-      : `blur(20px) url(#${L.id}) saturate(160%) brightness(1.02)`);
-    el.setAttribute('data-lens', '');
-  };
-  // Functional layer only (Apple: Liquid Glass is for controls and navigation): nav, menus, sheet, glass buttons
-  const targets = $$('.nav__glass, .menu.lg-thick, .sheet.lg-thick, .btn--secondary');
-  const ro = new ResizeObserver((entries) => entries.forEach((en) => requestAnimationFrame(() => build(en.target))));
-  targets.forEach((el) => ro.observe(el));
-}
-
 /* ---------------- Demo: six steps as ARIA tabs ---------------- */
 function initDemo() {
   const root = $('[data-demo]'); if (!root) return;
@@ -198,7 +110,7 @@ function initDemo() {
     if (!runway) return;
     on = wideQ.matches;
     runway.classList.toggle('is-on', on);
-    // Pinned: a single glass card holds all steps (never glass on glass)
+    // Pinned: a single card holds all steps
     $('.demo__panels', root).classList.toggle('lg', on);
     $$('.demo__panel', root).forEach((p) => p.classList.toggle('lg', !on));
     if (!on) { runway.style.height = ''; return; }
@@ -328,25 +240,33 @@ function initForm() {
     summary.hidden = true;
     if (form.elements.website.value) return; // honeypot
     const endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      status.textContent = '[FORM BACKEND NOT CONNECTED] Your details were checked but not sent.';
-      return;
-    }
     const btn = form.querySelector('[type="submit"]');
     btn.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+      // Netlify Forms accepts URL-encoded script submissions, not multipart FormData
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
       if (!res.ok) throw new Error(res.status);
       form.hidden = true;
       const c = $('#form-confirm'); c.hidden = false; c.querySelector('h2').focus();
     } catch {
-      status.textContent = 'We could not send your request. Check your connection and try again.';
+      status.textContent = 'We could not send your request. Check your connection and try again, or email contact@launchscout.ai.';
     } finally { btn.removeAttribute('aria-busy'); }
   });
   summary.addEventListener('click', (e) => {
     const a = e.target.closest('a'); if (!a) return;
     e.preventDefault(); form.elements[a.getAttribute('href').slice(1)].focus();
   });
+}
+
+/* ---------------- Booking calendar: Google loads only after a click ---------------- */
+function initBooking() {
+  $$('[data-booking]').forEach((b) => b.addEventListener('click', () => {
+    const slot = $('#' + b.getAttribute('aria-controls'));
+    if (slot.firstChild) return;
+    const f = document.createElement('iframe');
+    f.src = b.dataset.booking; f.title = 'Book a Scout demo'; f.className = 'booking-frame';
+    slot.appendChild(f); b.setAttribute('aria-disabled', 'true'); f.focus();
+  }));
 }
 
 /* ---------------- 3D scenes, loaded after the page is interactive ---------------- */
@@ -357,4 +277,4 @@ function init3D() {
   ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300);
 }
 
-initMenus(); initSheet(); initSheen(); initGlass(); initDemo(); initForm(); init3D();
+initMenus(); initSheet(); initDemo(); initForm(); initBooking(); init3D();

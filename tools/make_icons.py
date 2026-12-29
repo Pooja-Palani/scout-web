@@ -31,7 +31,7 @@ icon("apple-touch-icon.png", 180, 0.16, "#FBFBFB")
 
 og = f'''<body style="margin:0;width:1200px;height:630px;background:radial-gradient(60% 90% at 78% 40%,rgba(118,41,247,.55),transparent 70%),#020112;font-family:-apple-system,Helvetica,Arial;color:#F4F3FA;position:relative;overflow:hidden">
 <div style="position:absolute;left:80px;top:78px;display:flex;align-items:center;gap:20px"><img src="{SRC}" style="width:84px"><span style="font-size:46px;font-weight:700;letter-spacing:-.01em">Scout</span></div>
-<div style="position:absolute;left:80px;top:290px;font-size:68px;line-height:1.08;font-weight:600;letter-spacing:-.025em;width:760px">Less time gathering information.<br><span style="color:#B8B6CC">More time moving deals forward.</span></div>
+<div style="position:absolute;left:80px;top:290px;font-size:68px;line-height:1.08;font-weight:600;letter-spacing:-.025em;width:760px">Start the day knowing which customer is waiting on you.</div>
 <img src="{SRC}" style="position:absolute;right:90px;top:120px;width:330px;filter:drop-shadow(0 30px 60px rgba(118,41,247,.6))"></body>'''
 shot(og, os.path.join(OUT, "og.png"), 1200, 630, transparent=False)
 for f in sorted(os.listdir(OUT)): print(f, os.path.getsize(os.path.join(OUT, f)))

@@ -8,13 +8,15 @@ Every page is server-rendered HTML at its real URL (handoff: SEO build requireme
 """
 import json
 import os
+import re
 import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "build"))
 
-from components import sprite, icon, logo, placeholders  # noqa: E402
+import config  # noqa: E402
+from components import sprite, icon, logo  # noqa: E402
 import pages  # noqa: E402
 
 # Replace before launch. The handoff does not give a domain yet.
@@ -83,9 +85,9 @@ def footer(path):
 <div class="footer-grid"><div class="footer-brand" data-reveal="footer"><a class="brand" href="/" aria-label="Scout home">{logo(30)}<span>Scout</span></a>
 <p>Scout, the AI sales chief of staff</p></div>{cols}</div>
 <div class="footer-legal"><span>Scout, the AI sales chief of staff</span><span aria-hidden="true">·</span><span>LaunchScout AI</span><span aria-hidden="true">·</span>
-<span>Contact: [CONTACT EMAIL]</span><span aria-hidden="true">·</span><span>Security: [SECURITY EMAIL]</span><span aria-hidden="true">·</span>
-<span id="privacy">Privacy, terms and cookie policies [TO DRAFT]</span></div>
-</div></footer>'''
+<span>Contact: <a href="mailto:{config.CONTACT_EMAIL}">{config.CONTACT_EMAIL}</a></span><span aria-hidden="true">·</span><span>Security: <a href="mailto:{config.CONTACT_EMAIL}">{config.CONTACT_EMAIL}</a></span><span aria-hidden="true">·</span>
+<a href="/privacy/"{cur("/privacy/", path)}>Privacy policy</a><span aria-hidden="true">·</span><a href="/cookies/"{cur("/cookies/", path)}>Cookie policy</a><span aria-hidden="true">·</span><a href="/terms/"{cur("/terms/", path)}>Terms of use</a>
+</div></div></footer>'''
 
 
 def breadcrumb_ld(crumbs):
@@ -109,7 +111,7 @@ def render(p):
     robots = '<meta name="robots" content="noindex">' if PRELAUNCH or path == "/404.html" else ""
     has3d = "data-mascot" in p["body"] or "data-graph" in p["body"]
     preload = '<link rel="modulepreload" href="/assets/js/scene.js">' if has3d else ""
-    main = placeholders(p["body"])
+    main = p["body"]
     return f'''<!doctype html>
 <html lang="en" class="no-js">
 <head>
@@ -127,9 +129,9 @@ def render(p):
 <meta property="og:image" content="{SITE}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Scout: less time gathering information, more time moving deals forward">
+<meta property="og:image:alt" content="Scout: start the day knowing which customer is waiting on you">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F3F2F5">
+<meta name="theme-color" content="#FAFAFB">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
@@ -151,17 +153,32 @@ def render(p):
 </head>
 <body>
 {sprite()}
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 {header(path)}
 <main id="main" tabindex="-1">
 {main}
 </main>
-{placeholders(footer(path))}
+{footer(path)}
 <div class="sr-only" aria-live="polite" id="live"></div>
 </body>
 </html>
 '''
+
+
+# The build fails if an unfilled [PLACEHOLDER] would reach a visitor, in a page or in a script message
+PLACEHOLDER = re.compile(r"\[[A-Z][^\]a-z]{2,}\]")
+
+
+def check_placeholders():
+    bad = []
+    for base, _, files in os.walk(DIST):
+        for f in files:
+            if not f.endswith((".html", ".js")) or "vendor" in base:
+                continue
+            with open(os.path.join(base, f), encoding="utf-8") as fh:
+                bad += [f"{os.path.relpath(os.path.join(base, f), DIST)}: {m}" for m in PLACEHOLDER.findall(fh.read())]
+    if bad:
+        sys.exit("Unfilled placeholders:\n  " + "\n  ".join(bad))
 
 
 def out_file(path):
@@ -188,6 +205,7 @@ def main():
         fh.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     with open(os.path.join(DIST, "robots.txt"), "w") as fh:
         fh.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    check_placeholders()
     print(f"Built {len(urls)} pages + 404 into dist/ (site={SITE}, prelaunch={PRELAUNCH})")
 
 

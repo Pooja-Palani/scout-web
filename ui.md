@@ -1,7 +1,7 @@
 # Scout UI rules
 
 Single source of truth for every UI change on the Scout website and product UI.
-If a rule here conflicts with a reference image, this file wins. If a change needs a new rule, add it here in the same change.
+If a rule here conflicts with a reference image, this file wins. The owner's master spec of 29 December 2026 set the current visual design (flat surfaces), copy and launch rules. If a change needs a new rule, add it here in the same change.
 
 Sources: Apple Human Interface Guidelines, Apple's Liquid Glass material (WWDC25), apple.com layout habits, WCAG 2.2 AA, `motion-guide.md`.
 Reference images (`ui-reference/`) and the Dribbble shot are inspiration for motion and polish only. Never copy their brand, copy, logos, badges, art, color scheme, dark hero, notch, card rhythm or section layouts.
@@ -12,7 +12,7 @@ Reference images (`ui-reference/`) and the Dribbble shot are inspiration for mot
 2. No raw hex, px, ms or shadow values in components. Use the tokens in section 2.
 3. Every new color pair needs a measured contrast ratio. Add it to section 2.3 if it is new.
 4. Every interactive element gets all states from section 9 (default, hover, focus-visible, active, disabled, plus loading or selected where they apply).
-5. Every glass surface gets the three fallbacks from section 4.4.
+5. Boxes follow section 4.
 6. Every animation gets a reduced-motion version (section 10).
 7. Before finishing, run the checklist in section 14 and report any item you could not verify.
 8. Keep the copy, heading order and URLs from `Scout website copy.md` unless the content owner agrees a change (see `Scout developer handoff.md`).
@@ -35,7 +35,7 @@ All tokens are CSS custom properties on `:root`. Dark-surface tokens apply insid
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--canvas` | `#F3F2F5` | Page background |
+| `--canvas` | `#FAFAFB` | Page background |
 | `--surface` | `#FBFBFB` | Cards, panels, inputs |
 | `--surface-sunken` | `#E7E5EC` | Wells, table headers, solid glass fallback |
 | `--ink` | `#14121F` | Primary text, dark buttons |
@@ -76,7 +76,7 @@ Rules:
 - Fonts (self-hosted from `src/assets/fonts`, SIL Open Font License):
   - Display (`--font-display`): **Funnel Display**, weight 600, tight tracking. H1, H2, big numbers, feature taglines.
   - Text and UI (`--font`): **Geist**, weights 400 to 600. Body, buttons, nav, tables, forms.
-  - Labels and data (`--font-mono`): **Geist Mono**, weight 500, uppercase with 0.06em tracking. Eyebrows, table headers, metadata, step numbers.
+  - Labels and data (`--font-mono`): **Geist** (no monospace; `--font-mono` points at `--font`). Sentence case, no tracking.
 - Never use the system font or Inter as the visible face. Never add a fourth family.
 - Sizes in `rem`, never `px`, so text follows browser settings. Base `1rem = 16px`.
 - No body text under `0.875rem` (14px). No text under `0.75rem` (12px) anywhere, and 12px only for uppercase labels.
@@ -158,69 +158,25 @@ Do not use: `--accent` as small text on dark surfaces (use `--accent-on-dark`), 
 - Respect safe areas: `padding-inline: max(var(--s-5), env(safe-area-inset-left))`.
 - Never place essential content or controls under the fixed nav. Use `scroll-padding-top` equal to the nav height.
 
-## 4. Liquid Glass
+## 4. Surfaces
 
-Based on Apple's Human Interface Guidelines (Materials), "Adopting Liquid Glass" and "Meet Liquid Glass" (WWDC25). Apple's points, applied here:
-- Liquid Glass is a functional layer for controls and navigation that floats above content, and content should "peek through" it.
-- The regular variant blurs and adjusts the luminosity of what is behind it so text stays legible. Use it for anything with a lot of text.
-- The clear variant is highly translucent and only for elements over visually rich backgrounds.
-- Thicker materials give better contrast for text. Thinner ones keep context visible.
-- Use scroll edge effects where content scrolls under bars. Controls come to life when touched. Do not stack glass on glass.
-- Honor reduced transparency and increased contrast.
+Owner decision, master spec 29 December 2026. It replaces the earlier Liquid Glass design. Do not reintroduce blur, gradients, glows or background blobs.
 
-Every box on the site uses glass (owner decision), in two tiers:
-- **Functional layer:** nav, menus, mobile sheet and glass buttons. These get the full Liquid Glass treatment, including edge lensing.
-- **Content layer:** cards, tables, panels, closing slab and footer. These use the same glass without lensing, so content stays calm.
-
-Glass only reads as glass with color behind it, so every page has the aura (`.aura`, five blurred violet and blue fields fixed behind the page) and sections may add `.pool` light.
-
-### 4.1 Variants
-
-| Class | Fill (white) | Backdrop | Use |
-| --- | --- | --- | --- |
-| `.lg-clear` | 16% to 10% | blur 10px, saturate 160% | Small chips over visuals. Text `--ink` or `--ink-2` only |
-| `.lg` (regular) | 34% to 26% | blur 20px, saturate 160%, brightness 1.02 | Default for every box and the nav |
-| `.lg-thick` | 72% to 60% | blur 30px, saturate 160%, brightness 1.04 | Menus, mobile sheet, form card |
-
-Every glass box has these parts:
-- **Light:** the glass is lit from the top-left (`--lg-rim`). It has a bright 1.5px specular edge top-left, a fainter one bottom-right, a 22px glow just inside the rim where a glass edge bends light, and a 0.5px dark hairline so the shape holds on pale backgrounds.
-- **Specular rim** (`::before`): a gradient border, bright at the top-left corner and again near the bottom-right.
-- **Pointer sheen:** interactive cards add `data-sheen`, so a soft light follows the pointer (fine pointers only).
-- **Press light:** `.btn--secondary` brightens under the finger or pointer while pressed.
-
-### 4.2 Functional layer extras
-
-- **Edge lensing** (`initGlass` in `main.js`): for `.nav__glass`, `.menu`, `.sheet` and `.btn--secondary`, an SVG displacement map is generated for each element's size and radius and placed in `backdrop-filter` (blur, then bend). The backdrop bends inward along a band about 36% of the element's height (8–22px) at the rim, like the edge of real glass. It runs in Chromium only. Safari and Firefox keep the plain glass, which looks complete on its own. It is skipped under reduced transparency and increased contrast. Maps rebuild on resize (ResizeObserver).
-- **The nav glass is a separate layer** (`.nav__glass` inside `.nav`). A `backdrop-filter` on the nav itself would stop the dropdown menus inside it from blurring the page.
-- **Scroll edge effect:** once the page scrolls, a band behind the nav fades content to `--canvas` and blurs it lightly (`.site-header::before`, `.is-scrolled`). Under reduced transparency the band is solid `--canvas`.
-
-### 4.3 Rules
-
-- Keep glass clear. Do not make it more opaque to fix legibility. Glass classes remap `--ink-3` and `--accent-text` to darker glass variants, measured in 2.3 at the worst case (26% white over `--aura-1` with no brightness boost).
-- Text on glass uses `--ink`, `--ink-2`, `--ink-3` or `--accent-text` only (remapped automatically). On `.lg-clear`, only `--ink` and `--ink-2`.
-- Never place anything darker than `--aura-1` behind glass that holds text. Product illustrations and dark fills are opaque and are not glass.
-- Glass on glass is allowed only for small chips inside a panel. Never nest two text-holding glass panels, and never put `backdrop-filter` on an element that contains other glass (use a separate glass layer, like `.nav__glass`).
-- Inputs inside glass stay solid `--surface` with a `--line-strong` border.
-- Dark surfaces are used only inside illustrations and the Scout node in diagrams. Pages have no dark hero or dark banners.
-- Never animate blur radius or the lens map.
-
-### 4.4 Required fallbacks
-
-Already in `scout.css` for every glass class, including lensed elements:
-- No `backdrop-filter` support: solid `--surface`.
-- `prefers-reduced-transparency: reduce`: solid `--surface`, no aura, pools or lensing. The scroll edge band is solid.
-- `prefers-contrast: more`: solid `--surface`, `--ink` border, no rim, sheen, aura, pools, lensing or scroll edge band.
-- Check them with `python3 tools/cdp.py shot URL out.png --media prefers-reduced-transparency=reduce` (or `prefers-contrast=more`).
+- Page background: flat `--canvas` (`#FAFAFB`).
+- Boxes (`.lg`, `.lg-clear`, `.lg-thick`, class names kept from the old design): solid `--surface`, `1px` `--line` border, no backdrop blur. `.lg-thick` (menus, mobile sheet, form card) adds `--sh-2`.
+- Highlight card and selected rows: `--accent-tint`.
+- `prefers-contrast: more`: `--ink` border, no shadow.
+- Text tokens in section 2.1 apply directly on `--surface` and `--canvas`.
 
 ## 5. Buttons
 
-All buttons: minimum `44px` height and `44px` width, `--t-callout` size, weight 600, label in sentence case, `--r-pill`, `padding-inline: 20px`. Label is a verb phrase ("Book a demo").
+All buttons: minimum `44px` height and `44px` width, `--t-callout` size, weight 600, label in sentence case, `--r-sm` (8px) corners, flat fill, no glow or gradient, `padding-inline: 20px`. Label is a verb phrase ("Book a demo").
 
 | Variant | Look | Use |
 | --- | --- | --- |
 | Primary | `--accent` fill, white text, hover `--accent-hover` | One per view: "Book a demo" |
 | Dark | `--ink` fill, `--canvas` text | Product UI primary ("Start with the top one") when the page already shows a violet element |
-| Secondary | `.lg` glass fill, `--ink` text, white edge | Alongside a primary |
+| Secondary | `--surface` fill, `--ink` text, `--line-strong` border | Alongside a primary |
 | Outline | Transparent, 1px `--line-strong` border | Low emphasis |
 | Quiet text | No border, `--accent-text` text, underline on hover | Inline "Read more" links |
 | Destructive | `--crit-bg` fill, `--crit-text` text | Delete, remove |
@@ -445,7 +401,7 @@ Follows `motion-guide.md`, filtered through these rules.
 - Use fictional data only. Never real names, emails or customer data.
 - Every illustration, 2D or 3D, tells the same story, so a visitor can follow it from page to page. The canon lives in the `build/mocks.py` docstring; change it there first:
   - Tuesday morning. Maya Chen (seller) owns the Meridian Logistics renewal: Proposal stage, two-year term, close date moved from Mar 31 to Apr 30.
-  - On last week's call Ana Ruiz (VP Operations, Meridian) said the budget review moved to April. Maya promised renewal options by Monday. Ana emailed yesterday at 4:18 PM asking for them, so the Daily Brief puts that reply first.
+  - On last week's call Ana Ruiz (VP Operations, Meridian) said the budget review moved to April. Maya promised renewal options by today, Tuesday. Ana emailed yesterday at 4:18 PM asking for them, so the Daily Brief puts that reply first.
   - Tom Becker (Procurement, Meridian) joins today's 10:00 check-in. The pricing follow-up is booked for Thursday at 2:00.
   - Ana asked for 12%. The playbook rule is "over 10% needs the regional director", then finance. Meridian has 2 open P1 cases in ServiceNow.
   - Other accounts: Northwind Freight (pilot, wants a second site), Altamira Foods and Kite Retail (no reply in two weeks), Cobalt Health (new, Priya Shah via Lena Kraus). Maya's manager is Sam Patel. Other sellers: Jonas Weber, Aisha Khan.
@@ -481,22 +437,29 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ## 12. Signature detail
 
-The signature is the light itself: violet aura behind Liquid Glass, with the specular rim and pointer sheen on every box. There is no notch or divider shape. Do not reintroduce shapes from the reference frames.
+The product screens and the source cards around the mascot carry the page. No aura, glass or decorative shapes.
 
 ## 13. Content rules for UI text
+
+- State what Scout does. No slogans (master spec 29 December 2026, Part 2).
+- Eyebrow labels only when they add information (the home descriptor, the case study line, the About start date, the results caveat). Never one that repeats the breadcrumb or heading.
+- Numbers `01, 02, 03` only for real sequences: "How Scout works" and "What happens next". Demo steps and references inside illustrations are sequences too. Cards, layers and statements are not numbered.
+- Each result graphic must show only data we have. "About 3 hours": the With Scout bar is shorter and the gap is an outlined "3 h saved" segment. "30%" has no chart until real time-series data exists.
+- Launch switches live in `build/config.py`: encryption, retention and testing lines (`SECURITY_CONFIRMED`), client quotes (`QUOTES_APPROVED`), `BOOKING_URL`. Never switch one on without the confirmation it names. Claim no certification.
+- No `[BRACKETED]` placeholders: the build fails on one.
 
 - Sentence case for buttons, tabs, headings and labels.
 - Buttons are verbs. Links say where they go.
 - No exclamation marks, no emoji in UI chrome, no "Oops".
 - Error text says what happened and what to do next.
 - Numbers use units and context ("About 3 hours less admin work a week").
-- Keep all placeholders in the handoff as visible `[BRACKETED]` text until filled. Never invent replacements.
+- Leave out anything still unconfirmed. Never invent replacements.
 
 ## 14. Pre-merge checklist (the agent runs this on every UI change)
 
 - [ ] Only tokens used. No raw colors, sizes or shadows.
 - [ ] Text contrast at least 4.5:1, non-text at least 3:1, measured for new pairs.
-- [ ] Glass used only where 4.1 allows, never on glass, all three fallbacks present, worst-case contrast checked.
+- [ ] Flat surfaces only: no blur, gradients or glows (section 4).
 - [ ] One Primary button per view. All buttons 44px, correct variant.
 - [ ] All states from section 9 implemented, with a visible focus ring.
 - [ ] Keyboard-only walkthrough done. Menus close on Esc and outside click. Focus returns correctly.
@@ -504,6 +467,7 @@ The signature is the light itself: violet aura behind Liquid Glass, with the spe
 - [ ] Images have alt text or `alt=""`. Complex visuals have a text alternative.
 - [ ] Animations use transform and opacity, have a reduced-motion version, and content shows without JS.
 - [ ] Layout checked at 320px, 390px, 820px, 1440px, and at 200% and 400% zoom.
+- [ ] Table wrappers show no scrollbar at 1024px and 1440px.
 - [ ] Reduced-transparency, increased-contrast and reduced-motion modes checked.
 - [ ] No copy, logos, certifications or figures that the handoff marks unconfirmed.
 - [ ] `ui.md` updated if a new token, component or rule was added.
@@ -521,3 +485,5 @@ The signature is the light itself: violet aura behind Liquid Glass, with the spe
 | Dark mode for marketing site | Not planned. Product UI has a dark mode |
 | Framework | Python static generator (`build/build.py`, no Node on this machine) with GSAP, three.js and Lenis vendored in `src/assets/vendor`. Can move to Astro later without changing tokens or markup |
 | Accent | Violet `#7629F7` only. Text variant `--accent-text`, dark variant `--accent-on-dark` |
+
+> Where older component or page notes in this file mention glass, `.lg` blur, aura, pools, lensing or mono labels, section 4 and the master spec win.
