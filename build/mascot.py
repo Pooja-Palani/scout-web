@@ -1,6 +1,6 @@
 """Scout the beagle puppy as flat SVG (master spec Part 5). One source for the hero fallback, the call-to-action art
-and the concept sheet. Keep colours and proportions in sync with buildMascot() in src/assets/js/scene.js."""
-TAN, TAN_D, WHITE, BROWN, BROWN_D, INK, VIOLET = "#EBB27A", "#D9975C", "#FFF8F0", "#9A6542", "#5A2430", "#2A1E2C", "#7629F7"
+and the concept sheet. Keep colours and proportions in sync with src/assets/js/dog.js (the sculpted 3D body)."""
+TAN, TAN_D, WHITE, BROWN, BROWN_D, INK, VIOLET = "#D48A45", "#B46A2C", "#FFF8EF", "#A95E2A", "#4A332A", "#2A1E2C", "#7629F7"   # = DOG_COLORS in src/assets/js/dog.js
 TONGUE, BLUSH = "#F2899A", "#F7A9A8"
 
 

@@ -6,6 +6,7 @@
 // within 4.5 s. Reduced motion renders the finished scene as one still frame.
 import * as THREE from 'three';
 import { RoomEnvironment } from '/assets/vendor/RoomEnvironment.js';
+import { BONES, DOG_COLORS, sculptDog, sculptEar, surface } from '/assets/js/dog.js';
 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = { violet: 0x7629F7, violetLight: 0xA97BFF, lilac: 0xD9C6FF, glow: 0xF1E9FF, ink: 0x090521 };
@@ -94,6 +95,7 @@ export function mount(host) {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   if (kind === 'mascot') {   // natural fur colours: neutral tone mapping keeps the tan and violet true
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     scene.environmentIntensity = 0.35;
   }
   const app = kind === 'mascot' ? buildMascot(scene, host) : buildGraph(scene);
@@ -162,12 +164,11 @@ export function mount(host) {
   const ctl = host.querySelector('[data-ctl]');
   let userPaused = false;
   const label = () => { if (ctl) ctl.textContent = app.done() ? 'Replay' : userPaused ? 'Play' : 'Pause'; };
-  const run = () => { if (app.play && !userPaused && !app.done() && visible && !document.hidden) { app.play(); start(); } label(); };
+  const run = () => { if (app.play && app.isReady() && !userPaused && !app.done() && visible && !document.hidden) { app.play(); start(); } label(); };
   if (app.play) {
-    if (REDUCE || !window.gsap) { app.skip(); frame(0.016); }
+    if (REDUCE || !window.gsap) app.ready.then(() => { app.skip(); frame(0.016); frame(1.2); });
     else {
-      if (ctl) ctl.hidden = false;
-      setTimeout(run, 350);
+      app.ready.then(() => { if (ctl) ctl.hidden = false; setTimeout(run, 250); });
       app.onDone = label;
       ctl?.addEventListener('click', () => {
         if (app.done()) { userPaused = false; app.play(); start(); }
@@ -194,11 +195,11 @@ export function mount(host) {
 // catches the fact each one drops and sends it to the Daily Brief. When the last one lands, the brief names the one customer to
 // answer first, with a draft waiting for approval, and Scout turns to the visitor. The floor is y = 0 and Scout faces +z at rest.
 const SOURCES = [   // visiting order, right to left; stop = where Scout stands under the card
-  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.2, 2.05, -0.9], stop: [1.8, -0.05] },
-  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 2.75, -2.6], stop: [1.6, -1.45] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 2.75, -2.6], stop: [0, -1.45] },
-  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 2.75, -2.6], stop: [-1.6, -1.45] },
-  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.2, 2.05, -0.9], stop: [-1.8, -0.05] },
+  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.2, 2.3, -0.9], stop: [1.8, -0.05] },
+  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.0, 2.95, -2.6], stop: [1.6, -1.45] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [0, 2.95, -2.6], stop: [0, -1.45] },
+  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.0, 2.95, -2.6], stop: [-1.6, -1.45] },
+  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.2, 2.3, -0.9], stop: [-1.8, -0.05] },
 ];
 const ENTER = [4.8, -0.3], REST = [-1.25, 1.2];
 
@@ -231,10 +232,13 @@ function factToken(type) {
 }
 
 function buildMascot(scene, host) {
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xE9E0FA, 1.25));
-  const key = new THREE.DirectionalLight(0xFFFFFF, 1.6); key.position.set(2, 5, 6); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xFFF6EC, 0.6); fill.position.set(-4, 2, 4); scene.add(fill);
-  const back = new THREE.DirectionalLight(0xE6DAFF, 0.9); back.position.set(0, 4, -5); scene.add(back);
+  // Studio light: a warm key that casts a soft shadow, a gentle fill, and a lilac rim that draws Scout's outline
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xEADFD6, 0.85));
+  const key = new THREE.DirectionalLight(0xFFF4E8, 2.3); key.position.set(2.5, 6, 4.5);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 18 }); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xFFE9D6, 0.55); fill.position.set(-4, 2, 4); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xD8C6FF, 1.5); rim.position.set(-2.5, 3.5, -5); scene.add(rim);
 
   const fur = (color, sheen = 0.2) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, metalness: 0, sheen, sheenRoughness: 0.8, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xFFFFFF), 0.6) });
   const M = {
@@ -253,90 +257,126 @@ function buildMascot(scene, host) {
   };
   const root = new THREE.Group(); scene.add(root);
 
-  /* ---- Scout: a chibi beagle on four legs. A big round head, a small body, a tail that wags. ---- */
-  const dog = new THREE.Group(); root.add(dog);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
-    map: canvasTexture(128, 128, (ctx) => { const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(20,18,31,.22)'); g.addColorStop(1, 'rgba(20,18,31,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); }) }));
+  /* ---- Scout: one seamless sculpted, skinned mesh (dog.js), sculpted in a worker, then dressed with eyes, nose and collar ---- */
+  const dog = new THREE.Group(); dog.scale.setScalar(1.2); root.add(dog);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.8), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+    map: canvasTexture(128, 128, (ctx) => { const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(40,24,16,.26)'); g.addColorStop(1, 'rgba(40,24,16,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); }) }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; dog.add(shadow);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ color: 0x2A1A40, opacity: 0.14 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
 
-  const body = new THREE.Group(); body.position.y = 0.62; dog.add(body);
-  body.add(ball(M.tan, 1, 0.4, 0.36, 0.6, 0, 0, -0.02, 48));
-  body.add(ball(M.tanDeep, 1, 0.34, 0.2, 0.42, 0, 0.17, -0.12, 40));      // the beagle saddle
-  body.add(ball(M.cream, 1, 0.3, 0.22, 0.46, 0, -0.14, 0.04, 40));       // belly
-  body.add(ball(M.cream, 1, 0.27, 0.3, 0.2, 0, 0.0, 0.42, 40));          // chest
-  for (const sx of [-1, 1]) body.add(ball(M.tan, 0.2, 0.9, 1.1, 1.2, sx * 0.21, -0.08, -0.36, 32));   // haunches
-  const legs = [];
-  for (const [sx, front] of [[-1, 1], [1, 1], [-1, 0], [1, 0]]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.2, -0.16, front ? 0.34 : -0.36);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 8, 16), front ? M.cream : M.tan); leg.position.y = -0.2; pivot.add(leg);
-    const paw = ball(M.cream, 0.11, 1, 0.62, 1.25, 0, -0.38, 0.03, 24); pivot.add(paw);
-    body.add(pivot); legs.push({ pivot, paw, phase: (sx > 0) === !!front ? Math.PI : 0 });   // trot: diagonal pairs move together
-  }
-  const tail = new THREE.Group(); tail.position.set(0, 0.12, -0.56); body.add(tail);
-  const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.18, -0.12), new THREE.Vector3(0, 0.4, -0.16), new THREE.Vector3(0, 0.55, -0.1)]);
-  tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 24, 0.06, 10, false), M.tan));
-  tail.add(ball(M.cream, 0.08, 1, 1.3, 1, 0, 0.58, -0.09, 16));
+  const lin = (c) => new THREE.Color(`rgb(${c[0]},${c[1]},${c[2]})`);
+  const coat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.74, metalness: 0, sheen: 0.9, sheenRoughness: 0.42, sheenColor: new THREE.Color(0xFFD7AE) });
+  M.lid = fur(lin(DOG_COLORS.tan).getHex(), 0.4);
+  let bones = [], legs = [], tail = [], neck = null, head = null, body = null, nose = null, noseBase = null, tagPivot = null;
+  const ears = [], eyes = [];
+  const mouth = new THREE.Object3D(), noseTip = new THREE.Object3D();
+  let ready = false;
+  const local = (bi, p) => new THREE.Vector3(p[0] - BONES[bi].pos[0], p[1] - BONES[bi].pos[1], p[2] - BONES[bi].pos[2]);
+  const along = (obj, n) => obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...n));
+  const sp = (from, to) => surface.point(from, to);
 
-  // Neck, collar and tag; the head sits on a pivot so it can look up at a card, dip to sniff and turn to the visitor
-  const neck = new THREE.Group(); neck.position.set(0, 0.2, 0.42); body.add(neck);
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.045, 12, 48), M.collar);
-  collar.rotation.x = Math.PI / 2 - 0.55; collar.position.set(0, 0.04, 0.02); neck.add(collar);
-  const tagPivot = new THREE.Group(); tagPivot.position.set(0, -0.08, 0.2); neck.add(tagPivot);
-  const tag = new THREE.Group(); tag.position.y = -0.1; tag.scale.setScalar(0.8); tagPivot.add(tag);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 32), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
-  tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.01, 6, 32), M.collar));
-  const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.3); mark.position.z = 0.015; tag.add(mark);
-
-  const head = new THREE.Group(); head.position.set(0, 0.36, 0.12); head.scale.setScalar(0.5); neck.add(head);
-  head.add(ball(M.tan, 1, 1.1, 0.96, 1.0, 0, 0, 0, 64));
-  for (const sx of [-1, 1]) head.add(ball(M.tan, 0.55, 1, 0.9, 1, sx * 0.5, -0.36, 0.32, 40));
-  const blaze = ball(M.cream, 1, 0.2, 0.62, 0.22, 0, 0.3, 0.86); blaze.rotation.x = -0.22; head.add(blaze);
-  const MUZZLE = [[0, -0.42, 0.7, 0.62, 0.46, 0.52], [0, -0.84, 0.86, 0.22, 0.176, 0.198], [-0.15, -0.5, 1.1, 0.23, 0.18, 0.19], [0.15, -0.5, 1.1, 0.23, 0.18, 0.19]];
-  for (const [x, y, z, rx, ry, rz] of MUZZLE) head.add(ball(M.cream, 1, rx, ry, rz, x, y, z, 40));
-  // A calm, closed smile drawn on the muzzle surface (a soft ω under the nose)
-  const surfZ = (x, y) => Math.max(...MUZZLE.map(([cx, cy, cz, rx, ry, rz]) => {
-    const q = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2; return q > 0 ? cz + rz * Math.sqrt(q) : -9;
-  })) + 0.012;
-  const smilePts = [];
-  for (const sx of [-1, 1]) {
-    const pts = [];
-    for (let i = 0; i <= 14; i++) {
-      const a = 3.8 + (5.95 - 3.8) * (i / 14);
-      const x = sx * (0.15 + 0.19 * Math.cos(a)), y = -0.52 + 0.15 * Math.sin(a);
-      pts.push(new THREE.Vector3(x, y, surfZ(x, y)));
+  function assemble(d, ear) {
+    const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);   // vertex colours are painted in sRGB
+    for (let i = 0; i < d.colors.length; i++) d.colors[i] = toLin(d.colors[i]);
+    for (let i = 0; i < ear.colors.length; i++) ear.colors[i] = toLin(ear.colors[i]);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(d.positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(d.normals, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(d.colors, 3));
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(d.skinIndex, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(d.skinWeight, 4));
+    geo.setIndex(new THREE.BufferAttribute(d.index, 1));
+    bones = BONES.map((b) => { const o = new THREE.Bone(); o.name = b.name; return o; });
+    BONES.forEach((b, i) => { const pp = b.parent < 0 ? [0, 0, 0] : BONES[b.parent].pos; bones[i].position.set(b.pos[0] - pp[0], b.pos[1] - pp[1], b.pos[2] - pp[2]); if (b.parent >= 0) bones[b.parent].add(bones[i]); });
+    const mesh = new THREE.SkinnedMesh(geo, coat);
+    mesh.add(bones[0]); dog.add(mesh);
+    const saved = dog.position.clone(), savedR = dog.rotation.y; dog.position.set(0, 0, 0); dog.rotation.y = 0; dog.updateMatrixWorld(true);
+    mesh.bind(new THREE.Skeleton(bones));
+    dog.position.copy(saved); dog.rotation.y = savedR;
+    mesh.castShadow = true; mesh.frustumCulled = false;
+    [body, neck, head] = [bones[0], bones[1], bones[2]];
+    tail = [bones[3], bones[4]];
+    legs = [0, 1, 2, 3].map((i) => {
+      const upper = bones[5 + i * 2], lower = bones[6 + i * 2], front = i < 2, sx = i % 2 ? 1 : -1;
+      const foot = new THREE.Object3D(); foot.position.set(0, -0.3, front ? 0.06 : 0.09); lower.add(foot);
+      return { upper, lower, front, foot, phase: (sx > 0) === front ? Math.PI : 0 };
+    });
+    const H = 2;
+    // eyes: glossy and deep brown, set into their sockets, with lids for blinks and the happy squint
+    for (const { p, n } of d.eyes) {
+      const socket = new THREE.Group(); socket.position.copy(local(H, [p[0] - n[0] * 0.03, p[1] - n[1] * 0.03, p[2] - n[2] * 0.03])); along(socket, n); head.add(socket);
+      const eye = new THREE.Group(); eye.scale.set(1, 1.06, 0.8); socket.add(eye);
+      eye.add(ball(M.eye, 0.078, 1, 1, 1, 0, 0, 0, 32));
+      eye.add(ball(M.shine, 0.024, 1, 1, 0.7, 0.025, 0.032, 0.066, 12));
+      eye.add(ball(M.shine, 0.011, 1, 1, 0.7, -0.026, -0.026, 0.07, 10));
+      const cap = (bottom) => {
+        const g = new THREE.Mesh(new THREE.SphereGeometry(0.084, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.lid);
+        const pivot = new THREE.Group(); if (bottom) pivot.rotation.z = Math.PI; pivot.add(g); eye.add(pivot); return pivot;
+      };
+      eyes.push({ eye, upper: cap(false), lower: cap(true) });
     }
-    if (sx < 0) pts.reverse(); smilePts.push(...(sx < 0 ? pts : pts.slice(1)));
+    // nose, with a highlight
+    const np = sp([0, 1.22, 1.7], [0, 1.16, 0.9]);
+    nose = new THREE.Group(); nose.position.copy(local(H, [np.p[0] - np.n[0] * 0.025, np.p[1] - np.n[1] * 0.025, np.p[2] - np.n[2] * 0.025])); along(nose, np.n); head.add(nose);
+    nose.add(ball(M.nose, 0.07, 1.3, 0.82, 0.85, 0, 0, 0, 32));
+    nose.add(ball(M.shine, 0.018, 1.5, 0.7, 0.5, -0.03, 0.026, 0.055, 10));
+    noseBase = nose.scale.clone();
+    noseTip.position.copy(local(H, [np.p[0] + np.n[0] * 0.08, np.p[1] + np.n[1] * 0.08, np.p[2] + np.n[2] * 0.08])); head.add(noseTip);
+    // a calm closed smile (a soft ω under the nose), drawn on the muzzle surface
+    const onFace = (x, y) => { const s = sp([x, y, 1.7], [x * 0.6, y, 0.7]); return new THREE.Vector3(...s.p).addScaledVector(new THREE.Vector3(...s.n), 0.006).sub(new THREE.Vector3(...BONES[H].pos)); };
+    const ny = np.p[1] - 0.06, pts = [];
+    for (const sx of [-1, 1]) {
+      const side = [];
+      for (let i = 0; i <= 12; i++) { const a = 3.75 + (5.9 - 3.75) * (i / 12); side.push(onFace(sx * (0.07 + 0.08 * Math.cos(a)), ny - 0.045 + 0.05 * Math.sin(a))); }
+      if (sx < 0) side.reverse(); pts.push(...(sx < 0 ? side : side.slice(1)));
+    }
+    head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 40, 0.011, 8, false), M.line));
+    head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(onFace(0, np.p[1] - 0.045), onFace(0, ny - 0.095)), 2, 0.01, 8, false), M.line));
+    const mp = sp([0, 1.0, 1.6], [0, 1.0, 0.8]); mouth.position.copy(local(H, [mp.p[0], mp.p[1] + 0.02, mp.p[2] + 0.06])); head.add(mouth);
+    for (const sx of [-1, 1]) {
+      const b = sp([sx * 0.42, 1.17, 1.4], [sx * 0.22, 1.12, 0.7]);
+      const m = ball(M.blush, 1, 0.075, 0.045, 0.01, 0, 0, 0, 20); m.position.copy(local(H, b.p.map((v, i) => v + b.n[i] * 0.004))); along(m, b.n); head.add(m);
+    }
+    // ears: separately sculpted flaps that hang from the head and swing on springs
+    const earGeo = new THREE.BufferGeometry();
+    earGeo.setAttribute('position', new THREE.BufferAttribute(ear.positions, 3));
+    earGeo.setAttribute('normal', new THREE.BufferAttribute(ear.normals, 3));
+    earGeo.setAttribute('color', new THREE.BufferAttribute(ear.colors, 3));
+    earGeo.setIndex(new THREE.BufferAttribute(ear.index, 1));
+    const earMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.78, sheen: 0.9, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xE8B88A) });
+    for (const sx of [-1, 1]) {
+      const r = sp([sx * 0.9, 1.43, 0.5], [0, 1.43, 0.5]);
+      const pivot = new THREE.Group(); pivot.position.copy(local(H, [r.p[0] + sx * 0.01, r.p[1], r.p[2] - 0.02])); head.add(pivot);
+      const flap = new THREE.Mesh(earGeo, earMat); flap.scale.x = sx; flap.castShadow = true; pivot.add(flap);
+      ears.push({ pivot, sx, z: spring(70, 7), x: spring(70, 7) });
+    }
+    // violet collar hugging the neck, with the white Scout tag
+    const cc = [0, 0.86, 0.44], ax = new THREE.Vector3(0, 0.24, 0.14).normalize();
+    const side = sp([0.8, cc[1], cc[2]], cc), rad = Math.hypot(side.p[0] - cc[0], side.p[1] - cc[1], side.p[2] - cc[2]);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.012, 0.034, 14, 64), M.collar);
+    collar.position.copy(local(1, cc)); collar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax); collar.castShadow = true; neck.add(collar);
+    const front = sp([0, cc[1] - 0.08, 1.2], [0, cc[1] - 0.04, cc[2]]);
+    tagPivot = new THREE.Group(); tagPivot.position.copy(local(1, [front.p[0], front.p[1], front.p[2] + 0.03])); neck.add(tagPivot);
+    const tag = new THREE.Group(); tag.position.y = -0.07; tag.rotation.x = -0.25; tagPivot.add(tag);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 32), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
+    tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 32), M.collar));
+    const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.24); mark.position.z = 0.012; tag.add(mark);
+    ready = true;
   }
-  head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smilePts, false, 'centripetal'), 48, 0.022, 8, false), M.line));
-  const philtrum = [0, 1, 2, 3].map((i) => { const y = -0.42 - i * 0.06; return new THREE.Vector3(0, y, surfZ(0, y)); });
-  head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(philtrum), 8, 0.02, 8, false), M.line));
-  const nose = ball(M.nose, 0.17, 1.3, 0.86, 0.9, 0, -0.29, 1.23, 32); head.add(nose);
-  head.add(ball(M.shine, 0.045, 1.4, 0.7, 0.5, -0.07, -0.22, 1.36, 12));
-  for (const sx of [-1, 1]) { const b = ball(M.blush, 1, 0.16, 0.1, 0.02, sx * 0.66, -0.3, 0.86, 24); b.rotation.y = sx * 0.66; head.add(b); }
-  const mouth = new THREE.Object3D(); mouth.position.set(0, -0.86, 1.12); head.add(mouth);   // where a fetched fact is held
-  const noseTip = new THREE.Object3D(); noseTip.position.set(0, -0.29, 1.42); head.add(noseTip);
-
-  // Eyes: glossy, with upper and lower lids that rotate over the eye to blink and to smile
-  const eyes = [];
-  for (const sx of [-1, 1]) {
-    const socket = new THREE.Group(); socket.position.set(sx * 0.42, 0.04, 0.9); socket.rotation.y = sx * 0.36; head.add(socket);
-    const eye = new THREE.Group(); eye.scale.set(1, 1.08, 0.62); socket.add(eye);
-    eye.add(ball(M.eye, 0.17, 1, 1, 1, 0, 0, 0, 32));
-    eye.add(ball(M.shine, 0.05, 1, 1, 0.8, 0.05, 0.065, 0.14, 12));
-    eye.add(ball(M.shine, 0.022, 1, 1, 0.8, -0.055, -0.055, 0.15, 10));
-    const cap = (bottom) => {
-      const g = new THREE.Mesh(new THREE.SphereGeometry(0.182, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.tan);
-      const pivot = new THREE.Group(); if (bottom) pivot.rotation.z = Math.PI; pivot.add(g); eye.add(pivot); return pivot;
-    };
-    eyes.push({ eye, upper: cap(false), lower: cap(true) });
-  }
-  const ears = [];
-  for (const sx of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.9, 0.46, 0.06);
-    pivot.add(ball(M.ear, 1, 0.36, 0.78, 0.16, sx * 0.06, -0.6, 0, 36));
-    head.add(pivot); ears.push({ pivot, sx, z: spring(70, 7), x: spring(70, 7) });
-  }
+  const readyP = new Promise((resolve) => {
+    const cell = innerWidth >= 640 && (navigator.hardwareConcurrency || 4) >= 4 ? 0.02 : 0.026;
+    const done = (d, ear) => { assemble(d, ear); resolve(); };
+    const sync = () => done(sculptDog(cell), sculptEar());
+    try {
+      const w = new Worker('/assets/js/dog-worker.js', { type: 'module' });
+      w.onmessage = (e) => { w.terminate(); done(e.data.d, e.data.ear); };
+      w.onerror = () => { w.terminate(); sync(); };
+      w.postMessage({ cell });
+    } catch { sync(); }
+  });
   const tagSwing = spring(60, 5);
+
 
   /* ---- The systems, the facts they drop, paw prints and scent ---- */
   const cards = SOURCES.map((s, i) => {
@@ -423,7 +463,12 @@ function buildMascot(scene, host) {
     .to(S, { lookUp: 0.3, duration: 0.4 }, at - 0.2)
     .call(() => { finish(); hello = 0; S.happy = 1.8; }, null, at + 0.1);
 
+  function floatCards(t, energy) {   // cards float gently
+    cards.forEach((c, i) => { c.card.position.y = SOURCES[i].pos[1] + Math.sin(t * 0.9 + c.card.userData.phase) * 0.05 * energy; });
+  }
   const api = {
+    ready: readyP,
+    isReady: () => ready,
     fit(cam, size) {
       camera = cam;
       cam.position.set(0, 3.3, 10.4);
@@ -444,10 +489,16 @@ function buildMascot(scene, host) {
       const want = speed > 0.35 ? Math.atan2(vx, vz) : Math.atan2(S.fx - S.x, S.fz - S.z);
       heading += wrapAngle(want - heading) * (1 - Math.exp(-9 * dt));
       dog.position.set(S.x, 0, S.z); dog.rotation.y = heading;
+      floatCards(t, energy);
+      if (!ready) return;
       const a = clamp(speed / 2.2, 0, 1);
       gait += speed * dt * 6.2;
       const sg = Math.sin(gait);
-      for (const l of legs) l.pivot.rotation.x = Math.sin(gait + l.phase) * 0.62 * a;
+      for (const l of legs) {   // trot: the upper leg swings, the lower leg folds as it comes forward
+        const ph = gait + l.phase;
+        l.upper.rotation.x = Math.sin(ph) * 0.55 * a;
+        l.lower.rotation.x = Math.max(0, -Math.cos(ph)) * (l.front ? 0.8 : 0.55) * a;
+      }
       const breathe = Math.sin(t * 2.2) * 0.006 * energy;
       body.position.y = 0.62 + Math.abs(sg) * 0.045 * a + breathe;
       body.rotation.z = sg * 0.035 * a;
@@ -455,7 +506,7 @@ function buildMascot(scene, host) {
       // paw prints: each time a diagonal pair lands
       if (a > 0.3 && Math.sign(sg) !== Math.sign(lastSin)) {
         for (const l of legs) if (Math.sin(gait + l.phase) < 0.1) {
-          const pr = prints[nextPrint++ % prints.length]; l.paw.getWorldPosition(v3);
+          const pr = prints[nextPrint++ % prints.length]; l.foot.getWorldPosition(v3);
           pr.m.position.set(v3.x, 0.003, v3.z); pr.m.rotation.z = -heading; pr.life = 1;
         }
       }
@@ -465,7 +516,7 @@ function buildMascot(scene, host) {
       // head: looks up at a card, dips and twitches to sniff, then follows the pointer once the brief is ready
       sniffing = Math.max(0, sniffing - dt);
       const sn = sniffing > 0 ? Math.sin(t * 38) * 0.5 + 0.5 : 0;
-      nose.scale.set(1.3 * (1 + sn * 0.1), 0.86 * (1 - sn * 0.06), 0.9);
+      nose.scale.set(noseBase.x * (1 + sn * 0.12), noseBase.y * (1 - sn * 0.08), noseBase.z);
       if (sniffing > 0 && Math.random() < dt * 22) {
         const pf = puffs[nextPuff++ % puffs.length]; noseTip.getWorldPosition(pf.s.position);
         v3b.set(S.fx - S.x, 0, S.fz - S.z).normalize();
@@ -485,15 +536,16 @@ function buildMascot(scene, host) {
       // ears flop with the trot and the turn; the tag swings
       const vy = (neck.rotation.y + heading - prevHeadRy) / dt; prevHeadRy = neck.rotation.y + heading;
       for (const e of ears) {
-        e.pivot.rotation.z = e.sx * (0.08 + k * 0.1) - neck.rotation.z * 0.7 + clamp(e.z.step(clamp(-e.sx * vy * 0.05 + sg * 0.25 * a, -0.35, 0.35), dt), -0.4, 0.4);
+        e.pivot.rotation.z = e.sx * (0.3 + k * 0.1) - neck.rotation.z * 0.7 + clamp(e.z.step(clamp(-e.sx * vy * 0.05 + sg * 0.25 * a, -0.35, 0.35), dt), -0.4, 0.4);
         e.pivot.rotation.x = clamp(e.x.step(S.lookUp * 0.35 - Math.abs(sg) * 0.2 * a, dt), -0.4, 0.45);
       }
       tagPivot.rotation.z = clamp(tagSwing.step(clamp(-vy * 0.08 + sg * 0.3 * a, -0.3, 0.3), dt), -0.35, 0.35);
       // tail: always a little wag, a big one when happy
       S.happy = Math.max(0, S.happy - dt);
       const joy = Math.min(1, S.happy / 0.5);
-      tail.rotation.z = Math.sin(t * (7 + joy * 9)) * (0.25 + joy * 0.35 + a * 0.15);
-      tail.rotation.x = -0.15 - joy * 0.15;
+      const wagW = 7 + joy * 9, wagA = 0.25 + joy * 0.35 + a * 0.15;
+      tail[0].rotation.z = Math.sin(t * wagW) * wagA; tail[1].rotation.z = Math.sin(t * wagW - 0.9) * wagA * 0.8;
+      tail[0].rotation.x = -0.1 - joy * 0.15;
       // eyes: blink, look where Scout looks, smile with the lower lids when happy
       if (t > blinkAt && blinkT < 0) blinkT = 0;
       let blink = 0;
@@ -506,10 +558,9 @@ function buildMascot(scene, host) {
         e.upper.rotation.x = THREE.MathUtils.lerp(OPEN, Math.PI / 2 - 0.05, blink);
         e.lower.rotation.x = THREE.MathUtils.lerp(-OPEN, 0.55, joy);
       }
-      // cards float gently; a caught fact drops from its card into Scout's mouth, then rides there
+      // a caught fact drops from its card into Scout's mouth, then rides there
       cards.forEach((c, i) => {
-        const ph = c.card.userData.phase, base = SOURCES[i].pos;
-        c.card.position.y = base[1] + Math.sin(t * 0.9 + ph) * 0.05 * energy;
+        const base = SOURCES[i].pos;
         if (!c.held) return;
         mouth.getWorldPosition(v3);
         v3b.set(base[0], base[1] - 0.3, base[2]);
