@@ -1,6 +1,7 @@
 """Scout the beagle puppy as flat SVG (master spec Part 5). One source for the hero fallback, the call-to-action art
 and the concept sheet. Keep colours and proportions in sync with buildMascot() in src/assets/js/scene.js."""
-TAN, TAN_D, WHITE, BROWN, BROWN_D, INK, VIOLET = "#D69A5B", "#B87C41", "#FBF7F1", "#6B4128", "#4E2E1C", "#1B1420", "#7629F7"
+TAN, TAN_D, WHITE, BROWN, BROWN_D, INK, VIOLET = "#EBB27A", "#D9975C", "#FFF8F0", "#9A6542", "#5A2430", "#2A1E2C", "#7629F7"
+TONGUE, BLUSH = "#F2899A", "#F7A9A8"
 
 
 def tag(x, y):
@@ -11,7 +12,7 @@ def tag(x, y):
 
 def head(cx, cy, tilt=0, squint=False):
     eye = (lambda x: f'<path d="M{x-8} {cy-6}q8-8 16 0" fill="none" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>') if squint else \
-          (lambda x: f'<ellipse cx="{x}" cy="{cy-6}" rx="8" ry="10" fill="{INK}"/><circle cx="{x+3}" cy="{cy-10}" r="3" fill="#fff"/>')
+          (lambda x: f'<ellipse cx="{x}" cy="{cy-6}" rx="10" ry="11.5" fill="{INK}"/><circle cx="{x+3.5}" cy="{cy-10.5}" r="3.6" fill="#fff"/><circle cx="{x-3.5}" cy="{cy-1}" r="1.6" fill="#fff"/>')
     ear = lambda s: (f'<path d="M{cx+s*48} {cy-52}C{cx+s*96} {cy-58} {cx+s*108} {cy+8} {cx+s*92} {cy+52}C{cx+s*84} {cy+72} {cx+s*60} {cy+66} {cx+s*56} {cy+40}'
                      f'C{cx+s*52} {cy+8} {cx+s*44} {cy-20} {cx+s*48} {cy-52}Z" fill="{BROWN}"/>')
     return (f'<g transform="rotate({tilt} {cx} {cy+60})">'
@@ -19,8 +20,11 @@ def head(cx, cy, tilt=0, squint=False):
             f'<path d="M{cx-12} {cy-66}C{cx-6} {cy-20} {cx-18} {cy+2} {cx-40} {cy+22}C{cx-52} {cy+50} {cx-24} {cy+68} {cx} {cy+68}'
             f'C{cx+24} {cy+68} {cx+52} {cy+50} {cx+40} {cy+22}C{cx+18} {cy+2} {cx+6} {cy-20} {cx+12} {cy-66}Z" fill="{WHITE}"/>'
             f'{ear(-1)}{ear(1)}{eye(cx-32)}{eye(cx+32)}'
-            f'<path d="M{cx-13} {cy+18}q13-9 26 0q-3 14-13 15q-10-1-13-15Z" fill="{INK}"/>'
-            f'<path d="M{cx} {cy+33}v8M{cx-14} {cy+44}q7 7 14-3q7 10 14 3" fill="none" stroke="{BROWN_D}" stroke-width="3" stroke-linecap="round"/></g>')
+            # open, happy smile with the tongue showing, under two cheeks; soft blush
+            f'<path d="M{cx-17} {cy+40}q17 30 34 0Z" fill="{BROWN_D}"/><path d="M{cx-9} {cy+52}q9 12 18 0q-9-6-18 0Z" fill="{TONGUE}"/>'
+            f'<ellipse cx="{cx-12}" cy="{cy+38}" rx="14" ry="10" fill="{WHITE}"/><ellipse cx="{cx+12}" cy="{cy+38}" rx="14" ry="10" fill="{WHITE}"/>'
+            f'<path d="M{cx-13} {cy+18}q13-9 26 0q-3 14-13 15q-10-1-13-15Z" fill="{INK}"/><ellipse cx="{cx-4}" cy="{cy+20}" rx="4" ry="2" fill="#fff" opacity=".8"/>'
+            f'<ellipse cx="{cx-50}" cy="{cy+20}" rx="11" ry="7" fill="{BLUSH}" opacity=".5"/><ellipse cx="{cx+50}" cy="{cy+20}" rx="11" ry="7" fill="{BLUSH}" opacity=".5"/></g>')
 
 
 def collar(cx, y):
@@ -45,7 +49,7 @@ def sit():
             f'<path d="M172 236C156 280 160 340 172 372H228C240 340 244 280 228 236Z" fill="{WHITE}"/>'
             f'<ellipse cx="136" cy="352" rx="34" ry="28" fill="{TAN_D}"/><ellipse cx="264" cy="352" rx="34" ry="28" fill="{TAN_D}"/>'
             f'<path d="M180 300v68M220 300v68" stroke="{WHITE}" stroke-width="28" stroke-linecap="round"/>'
-            + paw(176, 374, 22) + paw(224, 374, 22) + head(200, 150) + collar(200, 208))
+            + paw(176, 374, 22) + paw(224, 374, 22) + f'<g transform="translate(200 158) scale(1.14) translate(-200 -158)">' + head(200, 158) + '</g>' + collar(200, 228))
 
 
 def tilt():

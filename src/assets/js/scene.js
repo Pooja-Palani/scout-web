@@ -1,5 +1,5 @@
 // Scout 3D scenes (three.js).
-// - mascot: Scout, a matte 3D beagle puppy, with source cards (email, calendar, CRM, call, service) that feed it context.
+// - mascot: Scout, a friendly matte 3D beagle puppy, with flat source cards (email, calendar, CRM, call, service) whose threads lead to it.
 // - graph: the Enterprise Knowledge Graph as round entities joined by light, with a question walking the graph.
 // Motion rules (ui.md 10.1): loaded after the page is interactive, SVG poster first, no pause button needed because
 // motion only runs while the visitor interacts and settles within 5 s (WCAG 2.2.2). Reduced motion renders one still frame.
@@ -32,52 +32,38 @@ function glow(color, size, opacity = 1, additive = false) {
   s.scale.setScalar(size); return s;
 }
 
-const glassMat = () => new THREE.MeshPhysicalMaterial({
-  color: 0xFFFFFF, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
-  iridescence: 0.55, iridescenceIOR: 1.3, sheen: 0.6, sheenColor: new THREE.Color(C.lilac),
-  transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.4,
-});
-
-/** A liquid-glass card in 3D with two lines of text: a mono type label and a value. */
-function glassCard({ type, text, w = 1.9, h = 0.7, solid = false }) {
+/** A source card drawn like the site's cards: white, 1px border, a violet label and a value, all sentence case. */
+function sourceCard({ type, text, w = 1.86, h = 0.58 }) {
   const g = new THREE.Group();
-  const mat = solid
-    ? new THREE.MeshPhysicalMaterial({ color: 0x5A14D6, emissive: 0x3A0C9A, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 })
-    : glassMat();
-  const r = Math.min(h, w) * 0.3;
-  const shape = new THREE.Shape();
-  shape.moveTo(-w / 2 + r, -h / 2); shape.lineTo(w / 2 - r, -h / 2); shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-  shape.lineTo(w / 2, h / 2 - r); shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); shape.lineTo(-w / 2 + r, h / 2);
-  shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); shape.lineTo(-w / 2, -h / 2 + r); shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 6, curveSegments: 20 });
-  geo.translate(0, 0, -0.02);
-  const box = new THREE.Mesh(geo, mat);
-  box.renderOrder = 2; g.add(box);
-
   const px = 256; // texture pixels per world unit
-  const c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px);
+  const pad = 6;  // room for the border and a soft shadow
+  const c = document.createElement('canvas'); c.width = Math.round(w * px) + pad * 2; c.height = Math.round(h * px) + pad * 2;
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const rr = (x, y, ww, hh, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + ww, y, x + ww, y + hh, r); ctx.arcTo(x + ww, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + ww, y, r); ctx.closePath(); };
   const draw = () => {
     ctx.clearRect(0, 0, c.width, c.height);
-    const pad = 0.16 * px;
+    const W = c.width - pad * 2, H = c.height - pad * 2, r = 0.12 * px;
+    ctx.save(); ctx.shadowColor = 'rgba(20,18,31,.08)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    rr(pad, pad, W, H, r); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
+    rr(pad + 1, pad + 1, W - 2, H - 2, r); ctx.lineWidth = 2; ctx.strokeStyle = '#DDDBE4'; ctx.stroke();
+    const x = pad + 0.16 * px;
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `500 ${Math.round(0.105 * px)}px "Geist Mono", ui-monospace, monospace`;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(0.012 * px)}px`;
-    ctx.fillStyle = solid ? 'rgba(255,255,255,.82)' : '#6A1FE0';
-    ctx.fillText(type.toUpperCase(), pad, c.height * 0.42);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.font = `600 ${Math.round(0.155 * px)}px "Geist", system-ui, sans-serif`;
-    ctx.fillStyle = solid ? '#FFFFFF' : '#14121F';
-    let t = text; while (ctx.measureText(t).width > c.width - pad * 2 && t.length > 4) t = t.slice(0, -2) + '…';
-    ctx.fillText(t, pad, c.height * 0.74);
+    ctx.font = `600 ${Math.round(0.115 * px)}px "Geist", system-ui, sans-serif`;
+    ctx.fillStyle = '#6A1FE0';
+    ctx.fillText(type, x, pad + H * 0.42);
+    ctx.font = `600 ${Math.round(0.142 * px)}px "Geist", system-ui, sans-serif`;
+    ctx.fillStyle = '#14121F';
+    let t = text; while (ctx.measureText(t).width > W - 0.32 * px && t.length > 4) t = t.slice(0, -2) + '…';
+    ctx.fillText(t, x, pad + H * 0.74);
     tex.needsUpdate = true;
   };
   draw();
   document.fonts?.ready.then(draw);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-  label.position.z = 0.062; label.renderOrder = 3; g.add(label);
-  g.userData = { box, label, mat, w, h };
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(w * c.width / (c.width - pad * 2), h * c.height / (c.height - pad * 2)), mat);
+  label.renderOrder = 3; g.add(label);
+  g.userData = { label, mat, w, h };
   return g;
 }
 
@@ -180,32 +166,33 @@ export function mount(host) {
 }
 
 /* ------------------------------------------------------------------ Scout the beagle puppy and the source cards */
-const SOURCES = [
-  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.35, 0.35, -0.4] },
-  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [2.3, 1.45, -0.6] },
-  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.12, -0.05, 0.15] },
-  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.05, -1.55, 0.7] },
-  { type: 'ServiceNow', text: '2 open P1 cases', pos: [1.75, -1.7, 0.2] },
-];
+const SOURCES = [   // two columns either side of Scout, clear of its ears
+  { type: 'Outlook', text: 'Ana: renewal pricing?', pos: [-2.28, 0.45, 0] },
+  { type: 'Calendar', text: 'Tue 10:00 check-in', pos: [2.28, 1.2, 0] },
+  { type: 'Salesforce', text: 'Renewal · Proposal', pos: [2.32, -0.15, 0] },
+  { type: 'Gong call', text: 'Budget moves to April', pos: [-2.3, -1.35, 0] },
+  { type: 'ServiceNow', text: '2 open P1 cases', pos: [2.28, -1.5, 0] },
+]
 
-// Natural beagle colours plus the brand violet collar. Keep in sync with build/mascot.py.
-const DOG = { tan: 0xD69A5B, tanDeep: 0xB87C41, white: 0xFBF7F1, brown: 0x6B4128, ink: 0x1B1420 };
+// Soft, warm beagle colours that sit on the near-white site, plus the brand violet collar. Keep in sync with build/mascot.py.
+const DOG = { tan: 0xEBB27A, tanDeep: 0xD9975C, cream: 0xFFF8F0, ear: 0x9A6542, ink: 0x2A1E2C, mouth: 0x5A2430, tongue: 0xF2899A, blush: 0xF7A9A8 };
 
 function buildMascot(scene) {
-  // Soft, even light: the puppy is matte, so it needs a key, a fill and a faint violet rim, not glossy highlights
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xE8DDF8, 0.9));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 4.5, 6); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xFFF4E8, 0.5); fill.position.set(-4, 1, 3); scene.add(fill);
-  const rim = new THREE.PointLight(C.violetLight, 14, 12); rim.position.set(-2.5, 2.5, -3); scene.add(rim);
+  // Bright, soft studio light with a faint violet bounce from below, so the puppy belongs to the site's palette
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xE9E0FA, 1.25));
+  const key = new THREE.DirectionalLight(0xFFFFFF, 1.6); key.position.set(2, 4, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xFFF6EC, 0.6); fill.position.set(-4, 1.5, 4); scene.add(fill);
+  const back = new THREE.DirectionalLight(0xE6DAFF, 0.8); back.position.set(0, 3, -5); scene.add(back);
 
-  // Matte, slightly velvety materials (sheen reads as short fur); only the nose and eyes are glossy
-  const fur = (color, sheen = 0.25) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.85, metalness: 0, sheen, sheenRoughness: 0.7, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xFFFFFF), 0.5) });
+  const fur = (color, sheen = 0.2) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, metalness: 0, sheen, sheenRoughness: 0.8, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xFFFFFF), 0.6) });
   const M = {
-    tan: fur(DOG.tan), tanDeep: fur(DOG.tanDeep), white: fur(DOG.white, 0.15), brown: fur(DOG.brown),
-    nose: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
-    eye: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    shine: new THREE.MeshBasicMaterial({ color: 0xFFFFFF }),
-    mouth: new THREE.MeshStandardMaterial({ color: 0x4E2E1C, roughness: 0.8 }),
+    tan: fur(DOG.tan), tanDeep: fur(DOG.tanDeep), cream: fur(DOG.cream, 0.1), ear: fur(DOG.ear, 0.25),
+    nose: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.25 }),
+    eye: new THREE.MeshPhysicalMaterial({ color: DOG.ink, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    shine: new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }),
+    mouth: new THREE.MeshStandardMaterial({ color: DOG.mouth, roughness: 0.75 }),
+    tongue: new THREE.MeshStandardMaterial({ color: DOG.tongue, roughness: 0.55 }),
+    blush: new THREE.MeshBasicMaterial({ color: DOG.blush, transparent: true, opacity: 0.45, depthWrite: false }),
     collar: new THREE.MeshStandardMaterial({ color: C.violet, roughness: 0.55 }),
     tag: new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }),
   };
@@ -215,81 +202,81 @@ function buildMascot(scene) {
   };
 
   const root = new THREE.Group(); scene.add(root);
-  const dog = new THREE.Group(); dog.scale.setScalar(0.95); dog.position.y = -0.05; root.add(dog);
+  // Chibi proportions: a big round head on a small sitting body
+  const dog = new THREE.Group(); dog.scale.setScalar(0.86); dog.position.y = 0.12; root.add(dog);
 
-  // Body: sitting, tan back, white chest, rounded haunches, brown saddle
   const body = new THREE.Group(); dog.add(body);
-  body.add(ball(M.tan, 1, 0.74, 0.8, 0.7, 0, -1.12, -0.05));
-  body.add(ball(M.brown, 1, 0.56, 0.48, 0.48, 0, -0.98, -0.32));
-  const chest = ball(M.white, 1, 0.46, 0.66, 0.42, 0, -1.08, 0.34); body.add(chest);
-  for (const sx of [-1, 1]) body.add(ball(M.tanDeep, 0.42, 1, 0.8, 1.15, sx * 0.52, -1.66, 0.02));
+  body.add(ball(M.tan, 1, 0.66, 0.72, 0.6, 0, -1.28, -0.05));
+  const chest = ball(M.cream, 1, 0.4, 0.56, 0.36, 0, -1.22, 0.3); body.add(chest);
+  for (const sx of [-1, 1]) body.add(ball(M.tanDeep, 0.36, 1, 0.78, 1.15, sx * 0.44, -1.72, 0.04));
 
-  // Front legs on shoulder pivots, so one paw can lift
   const legs = [];
   for (const sx of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.26, -1.3, 0.44);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.4, 8, 20), M.white); leg.position.y = -0.3; pivot.add(leg);
-    pivot.add(ball(M.white, 0.2, 1, 0.62, 1.3, 0, -0.62, 0.1));
+    const pivot = new THREE.Group(); pivot.position.set(sx * 0.22, -1.42, 0.36);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.26, 8, 20), M.cream); leg.position.y = -0.22; pivot.add(leg);
+    pivot.add(ball(M.cream, 0.18, 1, 0.66, 1.25, 0, -0.46, 0.08));
     dog.add(pivot); legs.push(pivot);
   }
 
-  // Tail: a tapered curve on a pivot so it can wag, with the white beagle tip
-  const tail = new THREE.Group(); tail.position.set(0.12, -1.6, -0.58); dog.add(tail);
-  const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.2, 0.35, -0.22), new THREE.Vector3(0.32, 0.8, -0.3), new THREE.Vector3(0.3, 1.12, -0.2)]);
-  tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 32, 0.085, 12, false), M.tan));
-  tail.add(ball(M.white, 0.12, 1, 1.2, 1, 0.3, 1.16, -0.2, 24));
+  const tail = new THREE.Group(); tail.position.set(0.1, -1.6, -0.5); dog.add(tail);
+  const tailCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.18, 0.3, -0.18), new THREE.Vector3(0.26, 0.66, -0.22), new THREE.Vector3(0.2, 0.92, -0.12)]);
+  tail.add(new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 32, 0.08, 12, false), M.tan));
+  tail.add(ball(M.cream, 0.11, 1, 1.2, 1, 0.2, 0.96, -0.12, 24));
 
-  // Collar with the Scout tag
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.075, 16, 64), M.collar);
-  collar.rotation.x = Math.PI / 2 - 0.3; collar.position.set(0, -0.36, 0.08); dog.add(collar);
-  const tag = new THREE.Group(); tag.position.set(0, -0.62, 0.74); tag.rotation.x = -0.22; dog.add(tag);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 40), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
-  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.018, 8, 40), M.collar); tag.add(rimRing);
-  const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.62); mark.position.z = 0.03; tag.add(mark);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.065, 16, 64), M.collar);
+  collar.rotation.x = Math.PI / 2 - 0.3; collar.position.set(0, -0.62, 0.06); dog.add(collar);
+  const tag = new THREE.Group(); tag.position.set(0, -0.86, 0.6); tag.rotation.x = -0.2; dog.add(tag);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 40), M.tag); disc.rotation.x = Math.PI / 2; tag.add(disc);
+  tag.add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.016, 8, 40), M.collar));
+  const mark = chevronBadge('#7629F7'); mark.scale.setScalar(0.54); mark.position.z = 0.028; tag.add(mark);
 
-  // Head
-  const head = new THREE.Group(); head.position.y = 0.5; dog.add(head);
-  head.add(ball(M.tan, 1, 1.05, 0.92, 0.95, 0, 0, 0, 64));
-  head.add(ball(M.white, 1, 0.2, 0.55, 0.22, 0, 0.18, 0.8));
-  head.add(ball(M.white, 1, 0.54, 0.4, 0.46, 0, -0.32, 0.72, 56));
-  head.add(ball(M.nose, 0.13, 1.25, 0.85, 0.9, 0, -0.17, 1.17, 32));
-  for (const sx of [-1, 1]) {
-    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 8, 24, Math.PI), M.mouth);
-    smile.rotation.z = Math.PI; smile.position.set(sx * 0.07, -0.38, 1.14); smile.rotation.y = sx * 0.25; head.add(smile);
-  }
+  // Head: big and round, white blaze and muzzle, glossy eyes with two highlights, an open smile and soft blush
+  const head = new THREE.Group(); head.position.y = 0.32; dog.add(head);
+  head.add(ball(M.tan, 1.08, 1.06, 0.94, 0.96, 0, 0, 0, 64));
+  head.add(ball(M.cream, 1, 0.17, 0.5, 0.2, 0, 0.32, 0.86));
+  head.add(ball(M.cream, 1, 0.58, 0.44, 0.48, 0, -0.38, 0.7, 56));
+  // open smile: the mouth sits under two puffy cheeks, so only its lower half shows, with the tongue inside
+  const mouthG = new THREE.Group(); mouthG.position.set(0, -0.6, 1.02); head.add(mouthG);
+  mouthG.add(ball(M.mouth, 1, 0.17, 0.14, 0.1, 0, 0, 0, 32));
+  const tongue = ball(M.tongue, 1, 0.1, 0.075, 0.08, 0, -0.06, 0.04, 24); mouthG.add(tongue);
+  for (const sx of [-1, 1]) head.add(ball(M.cream, 0.2, 1, 0.8, 0.85, sx * 0.13, -0.44, 1.03, 32));
+  head.add(ball(M.nose, 0.15, 1.3, 0.88, 0.9, 0, -0.24, 1.17, 32));
+  head.add(ball(M.shine, 0.04, 1.4, 0.7, 0.5, -0.06, -0.18, 1.29, 12));
+  for (const sx of [-1, 1]) { const b = ball(M.blush, 1, 0.15, 0.09, 0.02, sx * 0.6, -0.22, 0.82, 24); b.rotation.y = sx * 0.62; head.add(b); }
   const eyes = [];
   for (const sx of [-1, 1]) {
-    const eye = new THREE.Group(); eye.position.set(sx * 0.37, 0.06, 0.84); eye.rotation.y = sx * 0.35;
-    eye.add(ball(M.eye, 0.115, 1, 1.1, 0.6, 0, 0, 0, 32));
-    eye.add(ball(M.shine, 0.032, 1, 1, 1, 0.035, 0.045, 0.06, 12));
+    const eye = new THREE.Group(); eye.position.set(sx * 0.4, 0.02, 0.9); eye.rotation.y = sx * 0.38;
+    eye.add(ball(M.eye, 0.165, 1, 1.08, 0.62, 0, 0, 0, 36));
+    eye.add(ball(M.shine, 0.045, 1, 1, 0.6, 0.045, 0.06, 0.08, 14));
+    eye.add(ball(M.shine, 0.02, 1, 1, 0.6, -0.05, -0.05, 0.085, 10));
     head.add(eye); eyes.push(eye);
   }
-  // Long floppy ears hang from pivots and swing a little behind the head's movement
   const ears = [];
   for (const sx of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx * 0.78, 0.4, 0.06);
-    const ear = ball(M.brown, 1, 0.32, 0.78, 0.15, sx * 0.04, -0.62, 0, 40); pivot.add(ear);
-    pivot.rotation.z = sx * 0.1; head.add(pivot); ears.push(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(sx * 0.84, 0.44, 0.1);
+    pivot.add(ball(M.ear, 1, 0.34, 0.66, 0.15, sx * 0.06, -0.52, 0, 40));
+    pivot.rotation.z = sx * 0.16; head.add(pivot); ears.push(pivot);
   }
 
-  // Source cards with threads of light into Scout
+  // Source cards with threads that end at Scout's outline; the dots fade out before they reach it
   const cards = SOURCES.map((s, i) => {
-    const card = glassCard({ type: s.type, text: s.text, w: 2.15, h: 0.68 });
+    const card = sourceCard({ type: s.type, text: s.text });
     card.userData.base = new THREE.Vector3(...s.pos);
     card.userData.phase = i * 1.3;
     root.add(card);
     const geo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 24 }, () => new THREE.Vector3()));
-    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.22 }));
-    root.add(line);
-    const pulse = glow(C.violet, 0.22, 0.9); root.add(pulse);
-    return { card, line, pulse, off: i / SOURCES.length };
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.25, depthWrite: false }));
+    line.renderOrder = 1; root.add(line);
+    const pulse = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, depthWrite: false, toneMapped: false }));
+    pulse.renderOrder = 2; root.add(pulse);
+    return { card, line, pulse, off: i / SOURCES.length, end: new THREE.Vector3() };
   });
-  const target = new THREE.Vector3(0, 0.45, 0.4);
-  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), target);
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
+  const centre = new THREE.Vector3(0, 0.1, 0.3);
 
-  // Behaviour (spec Part 5): blink, a tail wag with a brief squint, a head tilt with one raised paw, and the head turns toward the pointer
-  let blinkAt = 1.4, blinkT = -1, hello = -1, happy = 1.4, headRy = 0, headRx = 0, earLag = 0, earLagX = 0;
+  let blinkAt = 1.4, blinkT = -1, hello = -1, happy = 1.6, headRy = 0, headRx = 0, earLag = 0, earLagX = 0;
   const easeInOut = (k) => k * k * (3 - 2 * k);
+  const smooth = THREE.MathUtils.smoothstep;
 
   return {
     fit(cam, size) {
@@ -297,34 +284,30 @@ function buildMascot(scene) {
       cam.position.set(0, 0.15, portrait ? 13.5 : 11.2);
       cam.lookAt(0, 0, 0);
     },
-    wave() { hello = 0; happy = 1.6; },
+    wave() { hello = 0; happy = 1.8; },
     update(t, dt, p, scroll, energy) {
-      // breathing, not bobbing: a puppy sits still
-      chest.scale.y = 0.66 * (1 + Math.sin(t * 2.2) * 0.012 * energy);
+      chest.scale.y = 0.56 * (1 + Math.sin(t * 2.2) * 0.015 * energy);
       body.position.y = Math.sin(t * 2.2) * 0.008 * energy;
 
-      // greeting: head tilt and one raised paw, eased in and out
       let k = 0;
       if (hello >= 0) {
         hello += dt;
         k = easeInOut(Math.min(1, hello / 0.4)) * easeInOut(Math.min(1, Math.max(0, (1.9 - hello) / 0.45)));
         if (hello > 1.9) hello = -1;
       }
-      legs[1].rotation.x = -k * 1.25 + Math.sin(hello * 9) * 0.08 * k;
+      legs[1].rotation.x = -k * 1.3 + Math.sin(hello * 9) * 0.08 * k;
       legs[1].rotation.z = k * 0.15;
 
-      // gaze: the head turns gently toward the pointer
-      headRy = damp(headRy, p.x * 0.5, 5, dt);
-      headRx = damp(headRx, p.y * 0.22, 5, dt);
-      head.rotation.set(headRx, headRy, -p.x * 0.06 + k * 0.32);
-      dog.rotation.y = p.x * 0.14;
+      // a friendly default tilt; the head follows the pointer
+      headRy = damp(headRy, p.x * 0.45, 5, dt);
+      headRx = damp(headRx, p.y * 0.2, 5, dt);
+      head.rotation.set(headRx, headRy, 0.07 - p.x * 0.05 + k * 0.3);
+      dog.rotation.y = p.x * 0.12;
 
-      // ears follow the head a beat late
       earLag = damp(earLag, -headRy * 0.5 - k * 0.25, 3.2, dt);
       earLagX = damp(earLagX, -headRx * 0.6, 3.2, dt);
-      ears.forEach((e, i) => { const sx = i ? 1 : -1; e.rotation.z = sx * 0.1 + earLag * 0.35 + Math.sin(t * 2.2 + i) * 0.015 * energy; e.rotation.x = earLagX; });
+      ears.forEach((e, i) => { const sx = i ? 1 : -1; e.rotation.z = sx * 0.16 + earLag * 0.35 + Math.sin(t * 2.2 + i) * 0.015 * energy; e.rotation.x = earLagX; });
 
-      // blink, and a brief squint while the tail wags
       if (energy > 0.5 && t > blinkAt && blinkT < 0) blinkT = 0;
       let eyeY = 1;
       if (blinkT >= 0) {
@@ -333,34 +316,39 @@ function buildMascot(scene) {
         if (blinkT >= 1) { blinkT = -1; blinkAt = t + 2.6 + Math.random() * 2.4; }
       }
       let wag = 0;
-      if (happy > 0) { happy -= dt; wag = Math.min(1, happy / 0.4); eyeY = Math.min(eyeY, 0.3 + (1 - wag) * 0.7); }
+      if (happy > 0) { happy -= dt; wag = Math.min(1, happy / 0.4); eyeY = Math.min(eyeY, 0.32 + (1 - wag) * 0.68); }
       eyes.forEach((e) => (e.scale.y = eyeY));
-      tail.rotation.z = Math.sin(t * 15) * 0.55 * wag + Math.sin(t * 3) * 0.12 * energy;
+      tongue.position.y = -0.06 - wag * 0.015;
+      // a happy dog: a little wag all the time, a big one on hello
+      tail.rotation.z = Math.sin(t * 15) * 0.55 * wag + Math.sin(t * 5) * 0.16 * energy;
       tail.rotation.x = -0.1 * wag;
 
-      // cards drift and are pulled into Scout as the hero scrolls away
-      const pull = THREE.MathUtils.smoothstep(scroll, 0.05, 0.85);
+      const pull = smooth(scroll, 0.05, 0.85);
       for (const c of cards) {
-        const { card, line, pulse } = c;
+        const { card, line, pulse, end } = c;
         const b = card.userData.base, ph = card.userData.phase;
         const bob = Math.sin(t * 0.9 + ph) * 0.07 * energy;
         card.position.set(
-          THREE.MathUtils.lerp(b.x + p.x * 0.12 * b.z, target.x, pull),
-          THREE.MathUtils.lerp(b.y + bob - p.y * 0.08 * b.z, target.y, pull),
-          THREE.MathUtils.lerp(b.z, target.z, pull));
-        card.rotation.y = -b.x * 0.07 + p.x * 0.18 + Math.sin(t * 0.6 + ph) * 0.05 * energy;
-        card.rotation.x = p.y * 0.12 + Math.cos(t * 0.7 + ph) * 0.04 * energy;
+          THREE.MathUtils.lerp(b.x + p.x * 0.08, centre.x, pull),
+          THREE.MathUtils.lerp(b.y + bob - p.y * 0.08 * b.z, centre.y, pull),
+          THREE.MathUtils.lerp(b.z, centre.z, pull));
+        card.rotation.y = -b.x * 0.06 + p.x * 0.14 + Math.sin(t * 0.6 + ph) * 0.04 * energy;
+        card.rotation.x = p.y * 0.1 + Math.cos(t * 0.7 + ph) * 0.03 * energy;
         card.scale.setScalar(1 - pull * 0.75);
         const fade = 1 - pull;
-        card.userData.mat.opacity = 0.5 * fade;
-        card.userData.label.material.opacity = fade;
-        curve.v0.copy(card.position);
-        curve.v1.set(card.position.x * 0.45, card.position.y * 0.2 + 0.9, card.position.z + 0.6);
+        card.userData.mat.opacity = fade;
+
+        // the thread runs from the card's inner edge to Scout's outline, never into the puppy
+        const side = Math.sign(card.position.x) || 1;
+        curve.v0.set(card.position.x - side * card.userData.w * 0.5 * card.scale.x, card.position.y, card.position.z);
+        end.set(side * 1.12, clamp(card.position.y * 0.5 + 0.1, -1.2, 0.8), 0.2);
+        curve.v2.copy(end);
+        curve.v1.set((curve.v0.x + end.x) / 2, (curve.v0.y + end.y) / 2 + 0.25, (curve.v0.z + end.z) / 2);
         line.geometry.setFromPoints(curve.getPoints(23));
-        line.material.opacity = 0.22 * fade;
-        const f = (t * 0.32 + c.off) % 1;
+        line.material.opacity = 0.25 * fade;
+        const f = (t * 0.3 + c.off) % 1;
         curve.getPoint(f, pulse.position);
-        pulse.material.opacity = Math.sin(f * Math.PI) * 0.9 * fade * (0.35 + energy * 0.65);
+        pulse.material.opacity = smooth(f, 0, 0.15) * (1 - smooth(f, 0.7, 0.92)) * 0.85 * fade * (0.35 + energy * 0.65);
       }
       root.position.y = scroll * 0.6;
     },

@@ -386,18 +386,20 @@ Follows `motion-guide.md`, filtered through these rules.
 
 ### 10.1 3D (three.js) and the Scout mascot
 
-- Scout, the mascot, is an original beagle puppy (master spec 29 December 2026, Part 5). It is soft, matte 3D with simple shapes: neither photorealistic nor clip art.
-  - Colours: natural tan `#D69A5B`, deep tan `#B87C41`, white `#FBF7F1` and dark brown `#6B4128`, with a brand violet collar and a white Scout chevron tag.
-  - It has no tongue-out slapstick, costumes or speech bubbles.
-  - It appears in the Home hero (3D, surrounded by the source cards) and in every closing call to action (static SVG).
+- Scout, the mascot, is an original, friendly beagle puppy with chibi proportions: a big round head on a small sitting body (master spec 29 December 2026, Part 5). It is soft, matte 3D with simple shapes: neither photorealistic nor clip art.
+  - Colours, kept warm and light so it sits on the near-white site: tan `#EBB27A`, deep tan `#D9975C`, cream `#FFF8F0` and ear brown `#9A6542`, with a brand violet collar and a white Scout chevron tag.
+  - The face always reads happy: large glossy eyes with two highlights, an open smile with a little tongue under two cheeks, and a soft blush.
+  - No tongue-out slapstick, costumes or speech bubbles.
+  - It appears in the Home hero and in every closing call to action (static SVG).
+- Source cards around the puppy are drawn like the site's cards: white, `1px` `--line` border, a sentence-case violet label and the value. No glass and no mono type. Threads run from each card's inner edge to the puppy's outline, and their violet dots fade out before they arrive, so nothing passes into the puppy.
 - Keep the proportions and colours in sync between two files: `build/mascot.py` (SVG, also used by `concepts/`) and `buildMascot()` in `src/assets/js/scene.js`.
-- The puppy is built from three.js primitives, not a GLB file, so no model or loader is downloaded. Materials are `MeshPhysicalMaterial`, roughness about `0.85`, with a light sheen for fur. Only the eyes and nose are glossy. The mascot uses neutral tone mapping so the natural colours stay true.
+- The puppy is built from three.js primitives, not a GLB file, so no model or loader is downloaded. Fur is `MeshPhysicalMaterial` with roughness about `0.9` and a light sheen. Only the eyes and nose are glossy. The mascot uses neutral tone mapping so the colours stay true.
 - Behaviour:
   - It blinks.
-  - On load and on hello, the tail wags with a brief eye squint.
+  - Its tail wags a little all the time.
+  - On load and on hello, it gives a big wag with a happy squint.
   - Clicking or tapping the stage ("Say hello to Scout") tilts the head and raises one paw.
-  - The head turns gently toward the pointer.
-  - The ears follow the head a beat late.
+  - Its head turns gently toward the pointer, and the ears follow a beat late.
   - It breathes; it does not bob.
 - 3D is used only for hero visuals: the puppy on Home and the knowledge graph on `/product/enterprise-knowledge-graph/`. Do not add more WebGL canvases per page.
 - A static SVG poster renders first and stays if WebGL is missing. The canvas fades in over it.
