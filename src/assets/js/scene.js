@@ -223,18 +223,21 @@ const CARD_W = 1.14, CARD_H = 0.8;
 const ENTER = [4.6, 0.9], REST = [0.1, 0.6];   // rest spot: the centre of the stage
 // Scout taps each card with a front paw and keeps its face to the visitor. It stands beside the card, on the side
 // toward the centre of the stage, its body turned three-quarters toward the camera (TURN) and the card out to the side
-// (SIDE, measured from the camera direction), so the raised paw reaches it. The card floats down to meet the paw.
-const TURN = 0.45, SIDE = 1.75, PAW = 0.95, PAW_Y = 1.05;   // body turn, card direction, body-to-paw distance, paw height
+// (SIDE, measured from the camera direction). The card floats down and toward the paw to meet it.
+const TURN = 0.45, SIDE = 1.75, PAW = 0.95, PAW_Y = 1.19, PAW_R = 0.02, PAW_AT = [0.614, 0.803];   // PAW_AT: the paw tip at full reach, sideways and forward of Scout (measured)   // body turn, card direction, body-to-paw distance, paw height
 for (const [i, s] of SOURCES.entries()) {
   const th = s.deg * Math.PI / 180;
   s.pos = [Math.sin(th) * ARC.r, s.y, ARC.cz - Math.cos(th) * ARC.r];
   s.yaw = -th * 0.55;
   s.side = i < 3 ? 1 : -1;   // +1: the card is on Scout's left (world +x). One switch, after the middle card, through facing the visitor
-  const inner = -s.side * CARD_W * 0.42;   // the end of the lower edge nearest Scout
+  const inner = -s.side * CARD_W * 0.36;   // the end of the lower edge nearest Scout
   s.tap = [s.pos[0] + Math.cos(s.yaw) * inner, s.pos[2] - Math.sin(s.yaw) * inner + 0.03];
   const a = s.side * SIDE;
   s.stand = [s.tap[0] - Math.sin(a) * PAW, s.tap[1] - Math.cos(a) * PAW];
   s.face = Math.atan2(-s.stand[0], 10.8 - s.stand[1]) + s.side * TURN;   // three-quarters to the camera (x 0, z 10.8)
+  // where the raised paw's tip ends up (PAW_AT, measured in Scout's own frame); the card floats there to meet it
+  const ox = s.side * PAW_AT[0], oz = PAW_AT[1], f = s.face;
+  s.meet = [s.stand[0] + ox * Math.cos(f) + oz * Math.sin(f) - s.tap[0], s.stand[1] - ox * Math.sin(f) + oz * Math.cos(f) - s.tap[1]];
   s.dip = Math.max(0, s.y - CARD_H / 2 - PAW_Y);
 }
 const standAt = (s) => s.stand;
@@ -323,7 +326,8 @@ function buildMascot(scene, host) {
     legs = [0, 1, 2, 3].map((i) => {
       const upper = bones[5 + i * 2], lower = bones[6 + i * 2], front = i < 2, sx = i % 2 ? 1 : -1;
       const foot = new THREE.Object3D(); foot.position.set(0, -0.3, front ? 0.06 : 0.09); lower.add(foot);
-      return { upper, lower, front, foot, phase: (sx > 0) === front ? Math.PI : 0 };
+      const tip = new THREE.Object3D(); tip.position.set(0, -0.35, 0.09); lower.add(tip);   // the leading point of the paw when it reaches up
+      return { upper, lower, front, foot, tip, phase: (sx > 0) === front ? Math.PI : 0 };
     });
     const H = 2;
     // eyes: glossy and deep brown, set into their sockets, with lids for blinks and the happy squint
@@ -431,6 +435,7 @@ function buildMascot(scene, host) {
   const Q = { lookUp: 0, curious: 0, reach: 0, look: 0, idle: 0, tilt: 1, sit: 0, paw: 0 };
   const SIT = 0.42, DROP = 0.3, HIP = [0, -0.04, -0.38];   // how far Scout leans back and lowers its hips to sit, and the hip point it pivots on
   let gaitAmt = 0;
+  const contact = new THREE.Vector3(), headAt = new THREE.Vector3(); let touching = -1;   // the raised paw's tip in world space, and the card it is reaching for
   const smooth = THREE.MathUtils.smoothstep;
 
   // The chip floats off the card and drops into the brief. It lives in a layer under the canvas, so it passes behind
@@ -460,7 +465,7 @@ function buildMascot(scene, host) {
     ch.classList.remove('is-ping'); void ch.offsetWidth; ch.classList.add('is-ping');
   }
   function reset() {
-    S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.reach = 0; S.look = 0; S.sit = 0; S.paw = 0; S.tap = 0; S.hd = 0; S.fx = 0; S.fz = 4;
+    S.x = ENTER[0]; S.z = ENTER[1]; S.lookUp = 0; S.curious = 0; S.idle = 0; S.reach = 0; S.look = 0; S.sit = 0; S.paw = 0; S.tap = 0; S.hd = 0; S.fx = 0; S.fz = 4; touching = -1;
     prevX = S.x; prevZ = S.z; heading = -Math.PI / 2; speed = 0;
     cards.forEach((c) => { c.card.userData.setOn(false); Object.assign(c.card.userData, { nudge: 0, dip: 0, op: 0, rise: 1 }); });
     chips.forEach((ch) => ch.classList.remove('is-in'));
@@ -487,7 +492,7 @@ function buildMascot(scene, host) {
     tl.to(S, { idle: 0, duration: 0.5, ease: 'sine.inOut' }, at);
     SOURCES.forEach((s, i) => {
       const c = cards[i], ud = c.card.userData;
-      tl.call(() => { S.fx = s.tap[0]; S.fz = s.tap[1]; S.hd = s.face; S.side = s.side; S.tilt = s.side; }, null, at)
+      tl.call(() => { S.fx = s.tap[0]; S.fz = s.tap[1]; S.hd = s.face; S.side = s.side; S.tilt = s.side; touching = i; }, null, at)
         .to(S, { look: 1, duration: 0.5, ease: 'sine.inOut' }, at);                                  // look at the card it is going to
       walk(standAt(s), 1.8);
       tl.to(S, { curious: 1, lookUp: 0.55, duration: 0.5, ease: 'sine.inOut' }, at - 0.35)          // looks up at the card with interest, face to the visitor
@@ -523,11 +528,16 @@ function buildMascot(scene, host) {
   function floatCards(t, energy) {   // cards drift gently in place; a sniffed card leans toward Scout and settles back
     cards.forEach((c, i) => {
       const s = SOURCES[i], ud = c.card.userData, ph = t * 0.7 + ud.phase;
-      const n = ud.nudge, push = n * 0.09;
+      const n = ud.nudge, push = n * 0.03;
+      let y = s.pos[1] + Math.sin(ph) * 0.035 * energy - ud.rise * 0.18 - ud.dip;
+      // contact stop: while the paw is up, the card's lower edge never sinks below the paw, so the tap meets it and
+      // lifts it a touch instead of passing through
+      if (i === touching && Q.paw > 0.05) y = Math.max(y, contact.y + PAW_R + CARD_H / 2);
+      const w = s.dip > 0 ? clamp(ud.dip / s.dip, 0, 1) : 0;   // as the card floats down it also comes to where the paw will be
       c.card.position.set(
-        s.pos[0] + Math.sin(ph * 0.6) * 0.015 * energy + ud.dir.x * push,
-        s.pos[1] + Math.sin(ph) * 0.035 * energy - ud.rise * 0.18 - ud.dip,
-        s.pos[2] + ud.dir.z * push);
+        s.pos[0] + Math.sin(ph * 0.6) * 0.015 * energy + ud.dir.x * push + s.meet[0] * w,
+        y,
+        s.pos[2] + ud.dir.z * push + s.meet[1] * w);
       c.card.rotation.y = s.yaw; c.card.rotation.x = Math.sin(ph * 0.8) * 0.02 * energy - n * 0.07;
       c.card.rotation.z = Math.sin(ph * 0.5) * 0.012 * energy;
       c.card.scale.setScalar(1 + n * 0.03);
@@ -599,17 +609,23 @@ function buildMascot(scene, host) {
         if (!l.front) continue;
         const sx = legs.indexOf(l) % 2 ? 1 : -1;
         if (sx === S.side) {
-          l.upper.rotation.x = THREE.MathUtils.lerp(l.upper.rotation.x, -2.3 - 0.2 * tq, pq);
-          l.upper.rotation.z = S.side * (0.85 + 0.08 * tq) * pq;
-          l.lower.rotation.x = THREE.MathUtils.lerp(l.lower.rotation.x, 0.3 - 0.15 * tq, pq);   // the wrist stays nearly straight, so the toes and pads face the card
-        } else { l.upper.rotation.z = 0; l.upper.rotation.x -= 0.12 * pq; }
+          // the shoulder leads and the elbow follows: the elbow folds as the leg comes up, then opens as the paw reaches,
+          // so the leg travels in a soft arc instead of swinging up stiff and straight
+          const lift = smooth(pq, 0, 0.85), reachOut = smooth(pq, 0.35, 1);
+          l.upper.rotation.x = THREE.MathUtils.lerp(l.upper.rotation.x, -1.95 - 0.16 * tq, lift);
+          l.upper.rotation.z = S.side * (0.62 + 0.05 * tq) * reachOut;
+          l.lower.rotation.x = THREE.MathUtils.lerp(l.lower.rotation.x, 0.22 + 0.75 * Math.sin(Math.PI * pq) * (1 - reachOut * 0.6) - 0.12 * tq, pq);
+        } else { l.upper.rotation.z = -S.side * 0.07 * pq; l.upper.rotation.x -= 0.1 * pq; }   // the standing front leg braces a little outward
       }
       const breathe = Math.sin(t * 2.2) * 0.006 * energy;
-      body.rotation.z = sg * 0.035 * a + S.tilt * 0.02 * rq - S.side * 0.07 * pq;
-      body.rotation.x = -0.04 * a + 0.07 * rq - th - 0.2 * pq;
+      body.rotation.z = sg * 0.035 * a + S.tilt * 0.02 * rq - S.side * 0.09 * pq;   // weight rolls onto the standing leg
+      body.rotation.x = -0.04 * a + 0.07 * rq - th - 0.3 * pq;   // and back onto the hind legs, so the chest lifts
       const c0 = Math.cos(-th), s0 = Math.sin(-th);   // keep the hips in place while the body leans back, then lower them
-      body.position.set(0, 0.62 + Math.abs(sg) * 0.045 * a + breathe - 0.025 * rq + HIP[1] - (HIP[1] * c0 - HIP[2] * s0) - DROP * Q.sit,
-        0.06 * rq + HIP[2] - (HIP[1] * s0 + HIP[2] * c0));
+      // the weight shifts away from the raised paw, and the hips settle a little as the chest lifts
+      body.position.set(-S.side * 0.035 * pq, 0.62 + Math.abs(sg) * 0.045 * a + breathe - 0.025 * rq + HIP[1] - (HIP[1] * c0 - HIP[2] * s0) - DROP * Q.sit - 0.015 * pq,
+        0.06 * rq + HIP[2] - (HIP[1] * s0 + HIP[2] * c0) - 0.03 * pq);
+      // where the raised paw is, for the card's contact stop and Scout's gaze
+      if (pq > 0.01) { const tl2 = legs[S.side > 0 ? 1 : 0]; tl2.tip.updateWorldMatrix(true, false); tl2.tip.getWorldPosition(contact); }
       // paw prints: each time a diagonal pair lands
       if (a > 0.3 && Math.sign(sg) !== Math.sign(lastSin)) {
         for (const l of legs) if (Math.sin(gait + l.phase) < 0.1) {
@@ -630,11 +646,20 @@ function buildMascot(scene, host) {
       const nod = k * Math.sin(hello * 14) * 0.08;
       // before it gets there Scout glances toward the card; the head leads and the body follows
       const toCard = clamp(wrapAngle(Math.atan2(S.fx - S.x, S.fz - S.z) - heading), -0.75, 0.75) * Q.look;
-      const yaw = clamp(heading + Q.idle * clamp(p.x * 0.6, -0.6, 0.6) + toCard * 0.45 * (1 - 0.6 * Q.paw), -1.6, 1.6) - heading;   // the face stays toward the visitor
+      // as the paw reaches the card, Scout looks right at the point of contact: the head turns part of the way (never
+      // so far that the face leaves the visitor) and the eyes do the rest
+      head.getWorldPosition(headAt);
+      const fx = contact.x - headAt.x, fy = contact.y - headAt.y, fz = contact.z - headAt.z;
+      const focus = smooth(Q.paw, 0.4, 1);
+      const aimYaw = wrapAngle(Math.atan2(fx, fz) - heading), aimPitch = Math.atan2(fy, Math.hypot(fx, fz));
+      const yawFree = toCard * 0.45 * (1 - focus);
+      const yawWant = clamp(heading + Q.idle * clamp(p.x * 0.6, -0.6, 0.6) + yawFree + clamp(aimYaw, -0.9, 0.9) * 0.55 * focus, -1.2, 1.2) - heading;   // the face stays toward the visitor
+      const yaw = yawWant;
+      const eyeYaw = clamp((aimYaw - yaw) * focus, -0.42, 0.42), lookAim = THREE.MathUtils.lerp(Q.lookUp, clamp(aimPitch / 0.5 * 0.8, -0.4, 1.1), focus);
       neck.position.set(BONES[1].pos[0] - BONES[0].pos[0], BONES[1].pos[1] - BONES[0].pos[1] + 0.015 * rq, BONES[1].pos[2] - BONES[0].pos[2] + 0.09 * rq);
       head.rotation.set(-0.2 * rq + sn * 0.04, 0, 0);   // the head stays level as the neck stretches, so the nose leads
       // a curious tilt while Scout studies a card; the head eases, never snaps
-      neck.rotation.set(-Q.lookUp * 0.5 + 0.16 * rq + sn * 0.02 + trotBob + nod - Q.idle * p.y * 0.2 + 0.1 * a, yaw, Q.curious * 0.14 * Q.tilt + k * 0.2 + Q.idle * -p.x * 0.05);
+      neck.rotation.set(-lookAim * 0.5 + 0.16 * rq + sn * 0.02 + trotBob + nod - Q.idle * p.y * 0.2 + 0.1 * a, yaw, Q.curious * 0.14 * Q.tilt + k * 0.2 + Q.idle * -p.x * 0.05);
       // the sculpted face moves too: brows lift with interest, cheeks rise into the smile
       const joyF = Math.min(1, S.happy / 0.6);
       browUp = damp(browUp, Math.max(Q.curious, k * 0.8, Q.idle * Math.max(0, -p.y) * 0.6), 5, dt);
@@ -665,8 +690,8 @@ function buildMascot(scene, host) {
         if (blinkT >= 1) { blinkT = -1; blinkAt = t + (Math.random() < 0.2 ? 0.15 : 2.6 + Math.random() * 2.8); }
       }
       // eyes turn toward what Scout looks at (the card above, or the visitor's pointer)
-      gazeX = damp(gazeX, -Q.lookUp * 0.28 + 0.1 * rq + Q.idle * p.y * 0.22, 9, dt);
-      gazeY = damp(gazeY, Q.idle * p.x * 0.3 + toCard * 0.3, 9, dt);
+      gazeX = damp(gazeX, -lookAim * 0.28 - Math.max(0, aimPitch - lookAim * 0.4) * 0.35 * focus + 0.1 * rq + Q.idle * p.y * 0.22, 9, dt);
+      gazeY = damp(gazeY, Q.idle * p.x * 0.3 + toCard * 0.3 * (1 - focus) + eyeYaw, 9, dt);
       for (const e of eyes) {
         e.eye.rotation.set(gazeX, gazeY, 0);
         e.upper.rotation.x = THREE.MathUtils.lerp(OPEN + Q.curious * 0.12, Math.PI / 2 - 0.05, blink);
