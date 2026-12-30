@@ -12,7 +12,6 @@ export const DOG_COLORS = {
   white: [0xFF, 0xF8, 0xEF],    // blaze, muzzle, chest, socks and tail tip
   ear: [0xA9, 0x5E, 0x2A],
   collar: [0x76, 0x29, 0xF7],   // brand violet
-  pad: [0x5A, 0x3B, 0x38],      // paw pads: a soft dark brown
 };
 
 // ------------------------------------------------------------ distance helpers
@@ -172,19 +171,6 @@ function paint(x, y, z, near, nrm) {
   const fur = 0.985 + noise(x * 30, y * 30, z * 30) * 0.03;
   const earM = 1 - smoothstep(0.004, 0.02, tagD('ear'));
   const earTip = smoothstep(1.1, 0.88, y);
-  // paw pads: painted on the soles only where the surface faces straight down, a main pad and three toe pads per paw,
-  // so they follow the sculpt and never show as specks from the side
-  let pad = 0;
-  if (y < 0.06 && nrm[1] < -0.55 && tagD('paw') < 0.02) {
-    const down = smoothstep(-0.55, -0.85, nrm[1]);
-    for (const [sx, f] of LEGS) {
-      const px = sx * 0.17, pz = f ? 0.4 : -0.33, d = 1;   // toes point forward on every paw
-      const e = (cx, cz, rx, rz) => 1 - smoothstep(0.75, 1, Math.hypot((x - cx) / rx, (z - cz) / rz));
-      let m = e(px, pz - 0.02 * d, 0.06, 0.05);
-      for (const o of [-1, 0, 1]) m = Math.max(m, e(px + o * 0.062, pz + (0.085 - Math.abs(o) * 0.02) * d, 0.03, 0.03));
-      pad = Math.max(pad, m * down);
-    }
-  }
   const out = [0, 0, 0];
   for (let i = 0; i < 3; i++) {
     let c = C.tan[i] + (C.tanDeep[i] - C.tan[i]) * topShade;
@@ -192,7 +178,6 @@ function paint(x, y, z, near, nrm) {
     c = c + (C.white[i] - c) * white;
     const ec = C.ear[i] + (C.saddle[i] - C.ear[i]) * earTip * 0.45;
     c = c + (ec - c) * earM;
-    c = c + (C.pad[i] - c) * pad;
     out[i] = c * (white > 0.5 && earM < 0.5 ? 1 : fur) / 255;
   }
   return out;

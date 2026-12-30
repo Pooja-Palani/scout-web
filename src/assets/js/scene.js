@@ -224,7 +224,8 @@ const ENTER = [4.6, 0.9], REST = [0.1, 0.6];   // rest spot: the centre of the s
 // Scout taps each card with a front paw and keeps its face to the visitor. It stands beside the card, on the side
 // toward the centre of the stage, its body turned three-quarters toward the camera (TURN) and the card out to the side
 // (SIDE, measured from the camera direction). The card floats down and toward the paw to meet it.
-const TURN = 0.45, SIDE = 1.75, PAW = 0.95, PAW_Y = 1.19, PAW_R = 0.02, PAW_AT = [0.614, 0.803];   // PAW_AT: the paw tip at full reach, sideways and forward of Scout (measured)   // body turn, card direction, body-to-paw distance, paw height
+const PAW_BODY = 0.2, PAW_TOE = 0.07;   // the paw's reach in front of its middle and its toe tip (world units, with a little air)
+const TURN = 0.45, SIDE = 1.75, PAW = 0.95, PAW_Y = 1.19, PAW_AT = [0.614, 0.803], FACE_TAP = 0.14;   // PAW_AT: the paw tip at full reach, sideways and forward of Scout (measured)   // body turn, card direction, body-to-paw distance, paw height
 for (const [i, s] of SOURCES.entries()) {
   const th = s.deg * Math.PI / 180;
   s.pos = [Math.sin(th) * ARC.r, s.y, ARC.cz - Math.cos(th) * ARC.r];
@@ -238,7 +239,7 @@ for (const [i, s] of SOURCES.entries()) {
   // where the raised paw's tip ends up (PAW_AT, measured in Scout's own frame); the card floats there to meet it
   const ox = s.side * PAW_AT[0], oz = PAW_AT[1], f = s.face;
   s.meet = [s.stand[0] + ox * Math.cos(f) + oz * Math.sin(f) - s.tap[0], s.stand[1] - ox * Math.sin(f) + oz * Math.cos(f) - s.tap[1]];
-  s.dip = Math.max(0, s.y - CARD_H / 2 - PAW_Y);
+  s.dip = Math.max(0, s.y - CARD_H / 2 - (PAW_Y - FACE_TAP));   // the paw meets the card's front face, a little above its lower edge
 }
 const standAt = (s) => s.stand;
 
@@ -435,7 +436,7 @@ function buildMascot(scene, host) {
   const Q = { lookUp: 0, curious: 0, reach: 0, look: 0, idle: 0, tilt: 1, sit: 0, paw: 0 };
   const SIT = 0.42, DROP = 0.3, HIP = [0, -0.04, -0.38];   // how far Scout leans back and lowers its hips to sit, and the hip point it pivots on
   let gaitAmt = 0;
-  const contact = new THREE.Vector3(), headAt = new THREE.Vector3(); let touching = -1;   // the raised paw's tip in world space, and the card it is reaching for
+  const contact = new THREE.Vector3(), pawMid = new THREE.Vector3(), headAt = new THREE.Vector3(), cn = new THREE.Vector3(); let touching = -1;   // the raised paw's tip in world space, and the card it is reaching for
   const smooth = THREE.MathUtils.smoothstep;
 
   // The chip floats off the card and drops into the brief. It lives in a layer under the canvas, so it passes behind
@@ -530,14 +531,20 @@ function buildMascot(scene, host) {
       const s = SOURCES[i], ud = c.card.userData, ph = t * 0.7 + ud.phase;
       const n = ud.nudge, push = n * 0.03;
       let y = s.pos[1] + Math.sin(ph) * 0.035 * energy - ud.rise * 0.18 - ud.dip;
-      // contact stop: while the paw is up, the card's lower edge never sinks below the paw, so the tap meets it and
-      // lifts it a touch instead of passing through
-      if (i === touching && Q.paw > 0.05) y = Math.max(y, contact.y + PAW_R + CARD_H / 2);
       const w = s.dip > 0 ? clamp(ud.dip / s.dip, 0, 1) : 0;   // as the card floats down it also comes to where the paw will be
       c.card.position.set(
         s.pos[0] + Math.sin(ph * 0.6) * 0.015 * energy + ud.dir.x * push + s.meet[0] * w,
         y,
         s.pos[2] + ud.dir.z * push + s.meet[1] * w);
+      // contact stop: the paw stays in front of the card's face, never inside it. Its round volume (the middle of the
+      // paw and the tip of the toes, each with a radius) keeps the card's plane behind it, so the tap presses the card
+      // back a touch instead of cutting through it
+      if (i === touching && Q.paw > 0.02) {
+        cn.set(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+        const P = c.card.position;
+        const pen = Math.max(PAW_BODY - (pawMid.x - P.x) * cn.x - (pawMid.z - P.z) * cn.z, PAW_TOE - (contact.x - P.x) * cn.x - (contact.z - P.z) * cn.z, 0);
+        P.addScaledVector(cn, -pen * smooth(Q.paw, 0.02, 0.3));
+      }
       c.card.rotation.y = s.yaw; c.card.rotation.x = Math.sin(ph * 0.8) * 0.02 * energy - n * 0.07;
       c.card.rotation.z = Math.sin(ph * 0.5) * 0.012 * energy;
       c.card.scale.setScalar(1 + n * 0.03);
@@ -625,7 +632,7 @@ function buildMascot(scene, host) {
       body.position.set(-S.side * 0.035 * pq, 0.62 + Math.abs(sg) * 0.045 * a + breathe - 0.025 * rq + HIP[1] - (HIP[1] * c0 - HIP[2] * s0) - DROP * Q.sit - 0.015 * pq,
         0.06 * rq + HIP[2] - (HIP[1] * s0 + HIP[2] * c0) - 0.03 * pq);
       // where the raised paw is, for the card's contact stop and Scout's gaze
-      if (pq > 0.01) { const tl2 = legs[S.side > 0 ? 1 : 0]; tl2.tip.updateWorldMatrix(true, false); tl2.tip.getWorldPosition(contact); }
+      if (pq > 0.01) { const tl2 = legs[S.side > 0 ? 1 : 0]; tl2.tip.updateWorldMatrix(true, false); tl2.tip.getWorldPosition(contact); tl2.foot.getWorldPosition(pawMid); }
       // paw prints: each time a diagonal pair lands
       if (a > 0.3 && Math.sign(sg) !== Math.sign(lastSin)) {
         for (const l of legs) if (Math.sin(gait + l.phase) < 0.1) {
