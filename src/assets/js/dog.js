@@ -12,6 +12,7 @@ export const DOG_COLORS = {
   white: [0xFF, 0xF8, 0xEF],    // blaze, muzzle, chest, socks and tail tip
   ear: [0xA9, 0x5E, 0x2A],
   collar: [0x76, 0x29, 0xF7],   // brand violet
+  pad: [0x5A, 0x3B, 0x38],      // paw pads: a soft dark brown
 };
 
 // ------------------------------------------------------------ distance helpers
@@ -74,10 +75,12 @@ for (const [sx, f] of LEGS) {
     cone([x, 0.62, 0.3], [x, 0.34, 0.34], 0.125, 0.105, u, 0.1, 'leg');
     cone([x, 0.34, 0.34], [x, 0.1, 0.36], 0.105, 0.095, l, 0.06, 'leg');
     ell([x, 0.068, 0.4], [0.118, 0.072, 0.145], l, 0.06, 'paw');
+    for (const o of [-1, 0, 1]) ell([x + o * 0.066, 0.058, 0.49 - Math.abs(o) * 0.025], [0.046, 0.054, 0.06], l, 0.022, 'paw');   // three toes, with soft grooves between them
   } else {
     ell([sx * 0.18, 0.5, -0.36], [0.14, 0.21, 0.2], u, 0.12, 'thigh');
     cone([x, 0.38, -0.43], [x, 0.1, -0.38], 0.1, 0.092, l, 0.07, 'leg');
     ell([x, 0.068, -0.33], [0.112, 0.072, 0.14], l, 0.06, 'paw');
+    for (const o of [-1, 0, 1]) ell([x + o * 0.062, 0.058, -0.245 - Math.abs(o) * 0.025], [0.044, 0.052, 0.056], l, 0.022, 'paw');
   }
 }
 // collar: where the violet band sits on the neck; scene.js wraps it around the sculpted surface so it hugs from every angle
@@ -169,6 +172,19 @@ function paint(x, y, z, near, nrm) {
   const fur = 0.985 + noise(x * 30, y * 30, z * 30) * 0.03;
   const earM = 1 - smoothstep(0.004, 0.02, tagD('ear'));
   const earTip = smoothstep(1.1, 0.88, y);
+  // paw pads: painted on the soles only where the surface faces straight down, a main pad and three toe pads per paw,
+  // so they follow the sculpt and never show as specks from the side
+  let pad = 0;
+  if (y < 0.06 && nrm[1] < -0.55 && tagD('paw') < 0.02) {
+    const down = smoothstep(-0.55, -0.85, nrm[1]);
+    for (const [sx, f] of LEGS) {
+      const px = sx * 0.17, pz = f ? 0.4 : -0.33, d = 1;   // toes point forward on every paw
+      const e = (cx, cz, rx, rz) => 1 - smoothstep(0.75, 1, Math.hypot((x - cx) / rx, (z - cz) / rz));
+      let m = e(px, pz - 0.02 * d, 0.06, 0.05);
+      for (const o of [-1, 0, 1]) m = Math.max(m, e(px + o * 0.062, pz + (0.085 - Math.abs(o) * 0.02) * d, 0.03, 0.03));
+      pad = Math.max(pad, m * down);
+    }
+  }
   const out = [0, 0, 0];
   for (let i = 0; i < 3; i++) {
     let c = C.tan[i] + (C.tanDeep[i] - C.tan[i]) * topShade;
@@ -176,6 +192,7 @@ function paint(x, y, z, near, nrm) {
     c = c + (C.white[i] - c) * white;
     const ec = C.ear[i] + (C.saddle[i] - C.ear[i]) * earTip * 0.45;
     c = c + (ec - c) * earM;
+    c = c + (C.pad[i] - c) * pad;
     out[i] = c * (white > 0.5 && earM < 0.5 ? 1 : fur) / 255;
   }
   return out;
