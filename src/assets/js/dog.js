@@ -50,6 +50,7 @@ for (const sx of [-1, 1]) BONES.push({ name: `brow${sx}`, pos: [sx * 0.15, 1.37,
 for (const sx of [-1, 1]) BONES.push({ name: `cheek${sx}`, pos: [sx * 0.19, 1.11, 0.8], parent: 2 });
 for (const sx of [-1, 1]) BONES.push({ name: `ear${sx}`, pos: [sx * 0.42, 1.47, 0.48], parent: 2 });
 const B = Object.fromEntries(BONES.map((b, i) => [b.name, i]));
+const LEG_OF = BONES.map((b) => { const m = /^leg(-?1)([01])[ul]$/.exec(b.name); return m ? LEGS.findIndex(([s, f]) => s === +m[1] && f === +m[2]) : -1; });
 
 // ------------------------------------------------------------ the body volumes; each moves with one bone
 const P = [];
@@ -229,7 +230,7 @@ function polygonize(F, bmin, bmax, cell) {
 
 /** Sculpt the body. cell is the grid size in dog units (0.018 is smooth on a 700px stage). */
 export function sculptDog(cell = 0.018) {
-  const { pos, idx } = polygonize(sdf, [-0.7, -0.02, -1.0], [0.7, 1.72, 1.12], cell);
+  const { pos, idx } = polygonize(sdf, [-0.7, -0.1, -1.0], [0.7, 1.72, 1.12], cell);   // the grid starts well below the floor so the soles close (a raised paw shows them)
   const n = pos.length / 3;
   const normals = new Float32Array(n * 3), colors = new Float32Array(n * 3), skinIndex = new Uint16Array(n * 4), skinWeight = new Float32Array(n * 4);
   const near = new Float32Array(P.length);
@@ -245,9 +246,14 @@ export function sculptDog(cell = 0.018) {
     colors[v * 3] = col[0] * ao; colors[v * 3 + 1] = col[1] * ao; colors[v * 3 + 2] = col[2] * ao;
     // skin weights: bones of the volumes closest to this vertex, smoothly blended across joints
     acc.fill(0);
-    let dmin = 1e9; for (let i = 0; i < P.length; i++) dmin = Math.min(dmin, near[i]);
+    let dmin = 1e9, nearest = 0; for (let i = 0; i < P.length; i++) if (near[i] < dmin) { dmin = near[i]; nearest = i; }
+    // on a leg, weight only blends across the joint next to the vertex (its own bone and that bone's parent or child).
+    // The paw is rigid on its lower leg bone, so the raised paw keeps its round volume instead of tearing into strands.
+    const nb = P[nearest].bone, leg = LEG_OF[nb], isPaw = P[nearest].tag === 'paw';
     for (let i = 0; i < P.length; i++) {
       const e = near[i] - dmin; if (e >= 0.18) continue;
+      const bi = P[i].bone;
+      if (leg >= 0 && bi !== nb && (isPaw || (BONES[bi].parent !== nb && BONES[nb].parent !== bi))) continue;
       const w = Math.exp(-e / 0.04);
       if (P[i].mix) for (const [b, m] of P[i].mix) acc[b] += w * m; else acc[P[i].bone] += w;
     }

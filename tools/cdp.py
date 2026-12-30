@@ -98,7 +98,7 @@ def launch(port=9333):
 
 def open_page(ws, url, w, h, reduce=False, wait=3.0, mobile=False, media=""):
     ws.send("Runtime.enable"); ws.send("Page.enable"); ws.send("Log.enable"); ws.send("Network.enable"); ws.send("Network.setCacheDisabled", {"cacheDisabled": True})
-    ws.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": 1, "mobile": mobile})
+    ws.send("Emulation.setDeviceMetricsOverride", {"width": w, "height": h, "deviceScaleFactor": float(os.environ.get("CDP_DPR", "1")), "mobile": mobile})
     feats = [{"name": "prefers-reduced-motion", "value": "reduce" if reduce else "no-preference"}]
     for kv in filter(None, media.split(",")):  # e.g. prefers-reduced-transparency=reduce,prefers-contrast=more
         k, v = kv.split("="); feats.append({"name": k.strip(), "value": v.strip()})
