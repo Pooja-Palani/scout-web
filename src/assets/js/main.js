@@ -192,23 +192,28 @@ function initDemo() {
   let NAV = 84;                 // sticky top offset: set in measure() so the card sits in the middle of the screen
   const PER = 0.5;              // viewport heights of scrolling per step
   let on = false, cardH = 0, runH = 0, lock = null, lockTimer = 0;
-  const wideQ = matchMedia('(min-width: 980px) and (min-height: 700px)');
+  const wideQ = matchMedia('(min-width: 980px)');
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pin = (v) => {
+    runway.classList.toggle('is-on', v);
+    // Pinned: a single glass card holds all steps (never glass on glass)
+    $('.demo__panels', root).classList.toggle('lg', v);
+    $$('.demo__panel', root).forEach((p) => p.classList.toggle('lg', !v));
+  };
   const measure = () => {
     if (!runway) return;
-    on = wideQ.matches;
-    runway.classList.toggle('is-on', on);
-    // Pinned: a single glass card holds all steps (never glass on glass)
-    $('.demo__panels', root).classList.toggle('lg', on);
-    $$('.demo__panel', root).forEach((p) => p.classList.toggle('lg', !on));
-    if (!on) { runway.style.height = ''; return; }
     runway.style.height = '';
     runway.style.removeProperty('--demo-h');
+    if (!wideQ.matches) { on = false; pin(false); return; }
+    pin(true);
     // Tallest step decides the card height for all six
     cardH = Math.max(...$$('.demo__panel', root).map((p) => { const h = p.hidden; p.hidden = false; const v = p.offsetHeight; p.hidden = h; return v; }), $('.steps', root).offsetHeight);
+    // Pin whenever the whole card fits below the nav, so scroll moves the steps on short laptop screens too
+    const navBottom = 84;
+    on = innerHeight >= cardH + navBottom;
+    if (!on) { pin(false); return; }
     runway.style.setProperty('--demo-h', cardH + 'px');
     // Centre the card in the space below the nav (never closer to the top than the nav allows)
-    const navBottom = 84;
     NAV = Math.max(navBottom, Math.round((innerHeight - cardH) / 2));
     runway.style.setProperty('--demo-top', NAV + 'px');
     runH = Math.round(cardH + tabs.length * PER * innerHeight);
@@ -237,8 +242,16 @@ function initDemo() {
      gesture (momentum) is ignored. At step 1 going up, or step 6 going down, the page scrolls on as normal. */
   let wasIn = false, lastY = scrollY;
   // Arriving at the pinned card: from above it opens on step 1, from below on step 6, however fast the scroll was
-  const enter = (d) => { wasIn = true; const t = d > 0 ? 0 : tabs.length - 1; select(t, false, false); scrollToStep(t); };
-  const gate = (dy) => {
+  const progress = () => (NAV - runway.getBoundingClientRect().top) / span();
+  const enter = (d) => {
+    wasIn = true;
+    const p = progress();
+    // a real arrival happens at an end of the runway; anywhere in between, keep the step that is showing
+    if (p > 0.2 && p < 0.8) return;
+    const t = p <= 0.2 ? 0 : tabs.length - 1;
+    select(t, false, false); scrollToStep(t);
+  };
+  const claim = (dy) => {
     if (!on || !dy || !inZone()) return false;
     const d = dy > 0 ? 1 : -1;
     if (!wasIn) { enter(d); return true; }
@@ -249,9 +262,11 @@ function initDemo() {
     scrollToStep(j);
     return true;
   };
+  // when the steps claim a gesture, stop the browser's own wheel scroll too, or it fights the glide
+  const gate = (dy, ev) => { const c = claim(dy); if (c && ev && ev.cancelable) ev.preventDefault(); return c; };
   window.__demoGate = gate;
   // Without Lenis (reduced motion), gate the native wheel event the same way
-  addEventListener('wheel', (e) => { if (window.__lenis || e.ctrlKey) return; if (gate(e.deltaY)) e.preventDefault(); }, { passive: false });
+  addEventListener('wheel', (e) => { if (window.__lenis || e.ctrlKey) return; gate(e.deltaY, e); }, { passive: false });
 
   // Choose a step by hand: update at once, then bring the scroll position to that step's stretch
   const choose = (i, focus) => {

@@ -267,7 +267,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav { pointer-events: auto; max-width: var(--max); margin-inline: auto; height: var(--nav-h); display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-4); border-radius: var(--r-pill); position: relative; isolation: isolate; }
 /* The nav surface is its own layer behind the nav content */
 .nav > .nav__glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-right: var(--s-3); margin-right: auto; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; padding-right: var(--s-3); margin-right: auto; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; }
 .logo-mark { display: block; flex: none; object-fit: contain; }
 .nav-list { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .nav-link { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--t-control) var(--ease); }
@@ -395,7 +395,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Cloud boundary visual (Security, AI and IT leaders) */
 
 /* ---------- 9. Assemble (scattered context becomes one brief) ---------- */
-.assemble { position: relative; padding-block: var(--s-6) var(--s-9); }
+.assemble { position: relative; padding-block: var(--s-6) var(--s-9); overflow-x: clip; }   /* fragments fly in from the sides; never widen the page */
 .assemble__stage { position: relative; perspective: 1800px; perspective-origin: 50% 0%; padding-inline: 9%; }
 .assemble__window { position: relative; z-index: 1; transform-origin: 50% 0%; will-change: transform; }
 .frag { position: absolute; z-index: 2; width: 228px; padding: 12px 14px; border-radius: 16px; display: grid; gap: 4px; will-change: transform, opacity; }
@@ -670,7 +670,7 @@ thead .col-scout { color: var(--accent-text); background: linear-gradient(180deg
 .demo__panel { border-radius: var(--r-xl); padding: var(--s-5); display: grid; gap: var(--s-4); }
 .demo__panel[hidden] { display: none; }
 .demo__meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-3); }
-.demo__line { font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; max-width: 30ch; }
+.demo__line { font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; max-width: 44ch; }
 .chat { display: grid; gap: var(--s-3); padding: var(--s-5); border-radius: var(--r-lg); background: rgb(255 255 255 / 55%); }
 .bubble { display: grid; gap: var(--s-1); max-width: 82%; padding: 14px 18px; border-radius: 20px; }
 .bubble--user { justify-self: end; background: var(--accent); color: #FFFFFF; border-bottom-right-radius: 6px; }

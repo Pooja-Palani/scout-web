@@ -220,7 +220,7 @@ const SOURCES = [
 ];
 const CARD_W = 1.14, CARD_H = 0.8;
 const NOSE = 1.4;   // how far Scout's nose reaches from its body when it leans in (world units)
-const ENTER = [4.6, 0.9], REST = [-0.8, 0.6];
+const ENTER = [4.6, 0.9], REST = [0.1, 0.6];   // rest spot: the centre of the stage
 for (const s of SOURCES) {
   const th = s.deg * Math.PI / 180;
   s.pos = [Math.sin(th) * ARC.r, s.y, ARC.cz - Math.cos(th) * ARC.r];
@@ -499,11 +499,11 @@ function buildMascot(scene, host) {
     tl.to(S, { look: 0, duration: 0.6, ease: 'sine.inOut' }, at);
     walk(REST, 1.5);
     tl.call(() => { S.fx = REST[0] + 0.4; S.fz = 12; }, null, at - 0.7)   // turn to face the visitor
-      .to(S, { sit: 1, duration: 0.7, ease: 'sine.inOut' }, at + 0.1)          // and sit for a moment
+      .to(S, { sit: 1, lookUp: -0.3, duration: 0.7, ease: 'sine.inOut' }, at + 0.1)   // and sit for a moment, looking a little down at the brief
       .call(() => { finish(); hello = 0; S.happy = 2.6; }, null, at + 0.3)
       .to(S, { idle: 1, duration: 0.8, ease: 'sine.inOut' }, at + 0.4);
     at += 4.5;   // sit, follow the pointer, then get up and go again
-    tl.to(S, { sit: 0, idle: 0, duration: 0.6, ease: 'sine.inOut' }, at);
+    tl.to(S, { sit: 0, idle: 0, lookUp: 0, duration: 0.6, ease: 'sine.inOut' }, at);
     at += 0.5;
   };
   round(true);
@@ -539,7 +539,7 @@ function buildMascot(scene, host) {
     paused: () => tl.paused() || !tl.isActive(),
     done: () => false,   // it loops
     busy: () => tl.isActive(),
-    skip() { tl.progress(0.999, true); finish(); S.idle = 1; S.sit = Q.sit = 1; prevX = S.x; prevZ = S.z; S.fx = S.x + 0.4; S.fz = 12; heading = Math.atan2(S.fx - S.x, S.fz - S.z); },
+    skip() { tl.progress(0.999, true); finish(); S.idle = 1; S.sit = Q.sit = 1; S.lookUp = Q.lookUp = -0.3; prevX = S.x; prevZ = S.z; S.fx = S.x + 0.4; S.fz = 12; heading = Math.atan2(S.fx - S.x, S.fz - S.z); },
     wave() { hello = 0; S.happy = 1.8; },
     update(t, dt, p, scroll, energy) {
       dt = Math.max(dt, 1e-4);

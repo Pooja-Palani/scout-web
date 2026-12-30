@@ -84,7 +84,7 @@ class WS:
 
 def launch(port=9333):
     p = subprocess.Popen([CHROME, "--headless=new", f"--remote-debugging-port={port}", "--use-angle=swiftshader",
-                          "--enable-unsafe-swiftshader", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check",
+                          "--enable-unsafe-swiftshader", "--hide-scrollbars", "--disable-gpu-vsync", "--disable-frame-rate-limit", "--no-first-run", "--no-default-browser-check",
                           f"--user-data-dir=/tmp/scout-cdp-{port}", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
         try:
