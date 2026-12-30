@@ -531,6 +531,13 @@ function buildMascot(scene, host) {
     isReady: () => ready,
     fit(cam, size) {
       camera = cam;
+      if (size.w > size.h * 1.05) {
+        // phones: the brief sits below the stage, so frame the arc and Scout tightly and centred
+        const k = 0.7 / Math.min(size.w / size.h, 1.6) * 1.333;
+        cam.position.set(0.05, 1.2 + 2.9 * k, -0.4 + 11.2 * k);
+        cam.lookAt(0.05, 1.2, -0.4);
+        return;
+      }
       cam.position.set(0, 3.3, 10.8);
       cam.lookAt(0.1, 0.05, -0.7);   // the scene sits high in the stage, clear of the Daily Brief
     },

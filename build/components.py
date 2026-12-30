@@ -222,7 +222,7 @@ def table(caption, headers, rows, row_header=True, scout_col=None, note=None, ch
     return (f'<div class="table-glass"><span class="pool table-glass__pool table-glass__pool--a" aria-hidden="true"></span>'
             f'<span class="pool table-glass__pool table-glass__pool--b" aria-hidden="true"></span>'
             f'<div class="table-wrap lg {cls}" role="region" aria-label="{caption}" tabindex="0" data-reveal="fade" data-lenis-prevent-horizontal>'
-            f'<table><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div>{n}')
+            f'<table class="cols-{len(headers)}"><caption class="sr-only">{caption}</caption><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div>{n}')
 
 
 def flow(items, numbered=True, caption=None, label=None):
