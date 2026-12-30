@@ -14,6 +14,7 @@ a prompt
 ai can now do more than answer questions. it can gather context across systems, draft the next step and wait for a person to approve it
 ai for revenue enablement, inside the seller's day
 ai in sales: less searching, more selling
+an ai assistant for salesforce and your whole sales stack
 an ai sales assistant is software that helps sellers prepare, respond and follow through. scout goes further as a chief of staff: it reads your
 answers without hunting
 any question
@@ -21,10 +22,14 @@ any question, when asked
 better customer conversations
 built by sales executives who have lived the problem
 built for the people who answer for revenue
+can integrate with
 certifications
 cleaner pipeline data
 commitments kept
 crm, email, calls and content, with nothing to rip out
+databricks, snowflake, bigquery, microsoft fabric
+docusign, adobe acrobat sign, ironclad
+does scout work with salesforce?
 encryption
 every sales action starts with gathering information. scout does that work across the sales cycle: prepare, engage, close and after the sale
 faq
@@ -35,8 +40,10 @@ for ai and it leaders
 for revenue enablement
 for revenue leaders
 get started
+gong, clari copilot, chorus
 governed sales ai your chief ai officer can approve
 guide
+highspot, seismic, showpad
 how an ai sales chief of staff learns your business
 how it compares
 how it works
@@ -50,6 +57,12 @@ learns how you sell
 less back and forth
 less chasing
 less time gathering information. more time moving deals forward
+microsoft 365, google workspace
+microsoft teams, slack, zoom, google meet, webex
+open issues
+other service desks
+outreach, salesloft
+post-sales service quality
 powered by an enterprise knowledge graph of how your company sells, scout assembles what a seller needs before a meeting, an email reply or a call, and helps them take the next step
 practical writing on selling with ai
 product
@@ -57,14 +70,22 @@ prototype: this form does not send anything
 resources
 retention
 runs in your cloud
+salesforce revenue cloud, dealhub, conga, netsuite, zuora
+salesforce, microsoft 365, gong and highspot
+salesforce, microsoft dynamics 365, hubspot, oracle, sap, zoho crm, pipedrive
 scout can integrate with the providers below, with nothing to rip out or migrate
+scout is designed to work with salesforce and other major crms. ask us which connections are available for your setup
 scout was started by sales executives who understand how broken sales processes have become
 search finds documents. the graph connects what they mean for a deal, so scout can tell a seller what matters and why
 security
 see it in action
+see post-sales service quality from servicenow, such as open cases, incidents, sla performance and escalations, before a renewal or expansion conversation
 see scout on your sales motion
 see your sales process as a graph
 sellers are hired to build relationships and close business. too much of their day goes to hunting for context, updating systems and chasing approvals. more tools have not fixed this. we built scout to be the chief of staff we wished we had
+service quality from servicenow: open cases, sla performance, escalations
+servicenow
+sharepoint, onedrive, google drive, box, dropbox
 software that helps sellers prepare for meetings, respond to customers and follow through. scout does this using your crm, email, calendar, calls and playbook
 start on what matters
 testing before release
@@ -74,6 +95,7 @@ the knowledge graph that understands how your company sells
 the moment that started it
 this is what knowing how your company sells looks like
 try it with your own sales motion
+using something else? we connect through apis or mcp servers. product names belong to their owners; listing them does not imply a partnership
 watch the walkthrough
 what is an ai sales assistant?
 why now
@@ -81,3 +103,4 @@ why revenue teams choose scout
 works across your systems
 your enterprise always owns the knowledge in it
 your playbook, rules and approvals shape what each seller sees
+zendesk, jira service management

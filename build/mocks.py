@@ -4,7 +4,7 @@ Tuesday morning. Maya Chen (seller) owns the Meridian Logistics renewal (Proposa
 On last week's call Ana Ruiz (VP Operations) said the budget review moved to April; Maya promised renewal options by today (Tuesday).
 Yesterday afternoon Ana emailed asking for them, so the Daily Brief puts that reply first. Tom Becker (Procurement) attends
 today's 10:00 check-in. Ana asked for 12%; the playbook says over 10% needs the regional director, then finance.
-Meridian has 2 open P1 cases in ServiceNow. Other accounts: Northwind Freight (pilot, wants a second site), Altamira Foods
+Meridian has 2 open P1 cases in service management. Other accounts: Northwind Freight (pilot, wants a second site), Altamira Foods
 (quiet 14 days), Cobalt Health (new, Priya Shah via Lena Kraus). Maya's manager is Sam Patel."""
 from components import micon, logo
 
@@ -51,7 +51,7 @@ def daily_brief_main():
 <div class="m-sum__btns"><span class="m-btn m-btn--dark" data-a="btn" data-done="Started">Start with the top one</span><span class="m-btn m-btn--out">Mark caught up</span></div></div>
 <div class="m-tiles"><div class="m-tile m-tile--a" data-a="tile"><b data-n="2">2</b><span>Need action</span></div><div class="m-tile m-tile--b" data-a="tile"><b data-n="5">5</b><span>New since last time</span></div>
 <div class="m-tile m-tile--c" data-a="tile"><b data-n="1">1</b><span>Carried over</span></div><div class="m-tile m-tile--d" data-a="tile"><b>0</b><span>Parked</span></div></div></div>
-<div class="m-warn" data-mock-part>{micon("alert")}ServiceNow: <span>last synced 2 hours ago.</span><span class="m-retry">Retry</span></div>
+<div class="m-warn" data-mock-part>{micon("alert")}Service management: <span>last synced 2 hours ago.</span><span class="m-retry">Retry</span></div>
 <div class="m-cols" data-mock-part><div class="m-filters">
 <div class="m-filter is-on">Needs your action <i>2</i></div><div class="m-filter">Things worth knowing <i>4</i></div>
 <div class="m-filter m-filter--crit">Risk and movement <i>3</i></div><div class="m-filter">Resolved <i>6</i></div><div class="m-filter">Quiet themes <i>2</i></div>
@@ -64,18 +64,18 @@ def daily_brief_main():
 <div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check" data-a="check"></span><span class="m-pill m-pill--info">New</span><span class="m-pill m-pill--violet">Customer waiting</span><span class="m-pill m-pill--warn">{micon("clock")}Reply due today</span></div>
 <div class="h6">Reply to Meridian Logistics about renewal pricing</div>
 <p>Ana Ruiz asked yesterday at 4:18 PM · Renewal in 45 days</p><p><b>Why here:</b> a customer has waited a day for an answer</p>
-<div class="m-item__pills"><span class="m-pill">Salesforce</span><span class="m-pill">Outlook</span><span class="m-more">Tell me more</span></div>
+<div class="m-item__pills"><span class="m-pill">CRM</span><span class="m-pill">Email</span><span class="m-more">Tell me more</span></div>
 <div class="m-item__acts">{micon("thumb")}{micon("chat")}{micon("flag")}</div></div>
 <div class="m-card m-item" data-mock-row><div class="m-item__pills"><span class="m-check"></span><span class="m-pill m-pill--warn">No prep yet</span><span class="m-pill">{micon("clock")}Meeting at 10:00</span></div>
 <div class="h6">Get ready for your 10:00 with Meridian</div><p>Ana Ruiz and Tom Becker attending · 1 open renewal · 2 open P1 cases</p>
 <div class="m-item__acts">{micon("thumb")}{micon("chat")}{micon("flag")}</div></div>
 <div class="m-list__lab"><span>Things worth knowing</span><span>4</span></div>
-<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--info">New</span><span class="m-pill">Gong</span></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--info">New</span><span class="m-pill">Calls</span></div>
 <div class="h6">Northwind Freight asked for a second pilot site</div><p>Mentioned twice on yesterday’s call · Pilot review at 1:00</p></div>
-<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill">Salesforce</span></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill">CRM</span></div>
 <div class="h6">Cobalt Health added Priya Shah as a stakeholder</div><p>Operations lead · Intro from Lena Kraus</p></div>
 <div class="m-list__lab"><span>Risk and movement</span><span>3</span></div>
-<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--crit">{micon("alert")}At risk</span><span class="m-pill">Outlook</span></div>
+<div class="m-card m-item m-item--sm" data-mock-row><div class="m-item__pills"><span class="m-pill m-pill--crit">{micon("alert")}At risk</span><span class="m-pill">Email</span></div>
 <div class="h6">Altamira Foods has not replied in 14 days</div><p>Quarterly review Wednesday · Draft follow-up ready</p></div>
 </div></div></div>'''
 
@@ -101,7 +101,7 @@ def meeting_prep(sidebar_on=True):
 <div class="m-meet" data-mock-row><small>9:30 – 10:00 AM</small><b>Cobalt Health discovery</b><small>Phone</small></div>
 <div class="m-meet" data-mock-row><small>3:00 – 4:00 PM</small><b>Altamira Foods quarterly review</b><small>On site</small></div>
 <div class="m-day"><span>THURSDAY</span><span>1 meeting</span></div>
-<div class="m-meet"><small>11:00 – 11:30 AM</small><b>Internal deal review</b><small>Teams</small></div>
+<div class="m-meet"><small>11:00 – 11:30 AM</small><b>Internal deal review</b><small>Video call</small></div>
 <div class="m-meet"><small>2:00 – 2:30 PM</small><b>Meridian pricing follow-up</b><small>Video call · Draft agenda</small></div>
 <div class="m-day"><span>FRIDAY</span><span>2 meetings</span></div>
 <div class="m-meet"><small>9:00 – 9:45 AM</small><b>Northwind Freight site visit</b><small>On site</small></div>
@@ -112,19 +112,19 @@ def meeting_prep(sidebar_on=True):
 <div class="m-tldr"><small>TL;DR</small>The renewal is due in 45 days. Ana asked about pricing yesterday and is waiting for a reply.</div>
 <div class="m-seg" data-a="seg"><i class="m-seg__ind" aria-hidden="true"></i><span class="is-on">{micon("eye")}Overview 4</span><span>{micon("trend")}What’s happening 3</span><span>{micon("chat")}Ask these 4</span></div>
 <div class="m-sec"><small>WHAT THIS MEETING IS FOR</small><ul><li>Confirm renewal scope and timing</li><li>Answer the open pricing question</li></ul></div>
-<div class="m-sec m-watch"><small>WATCH OUTS</small><p>Two support cases are open in ServiceNow. Expect questions about response times.</p></div>
+<div class="m-sec m-watch"><small>WATCH OUTS</small><p>Two support cases are open in service management. Expect questions about response times.</p></div>
 <div class="m-sec"><small>WHO’S ATTENDING</small><div class="m-people"><span class="m-person"><span class="m-av">AR</span>Ana Ruiz · VP Operations</span><span class="m-person"><span class="m-av m-av--2">TB</span>Tom Becker · Procurement</span><span class="m-person"><span class="m-av m-av--3">MC</span>Maya Chen · You</span></div></div>
 </div>
 <div class="m-duo" data-mock-part><div class="m-card m-sec"><small>OPEN DEAL</small><div class="m-deal"><b>Meridian renewal</b><span class="m-pill m-pill--violet">Proposal</span></div>
 <div class="m-kv"><span>Close date</span><b>Apr 30</b></div><div class="m-kv"><span>Term</span><b>2 years</b></div><div class="m-kv"><span>Discount asked</span><b>12%</b></div></div>
 <div class="m-card m-sec"><small>RECENT ACTIVITY</small><ul class="m-tl">
-<li><b>Yesterday</b>Ana emailed about renewal pricing</li><li><b>Last week</b>Call: budget moves to April</li><li><b>2 weeks ago</b>2 P1 cases opened in ServiceNow</li></ul></div></div>
+<li><b>Yesterday</b>Ana emailed about renewal pricing</li><li><b>Last week</b>Call: budget moves to April</li><li><b>2 weeks ago</b>2 P1 cases opened</li></ul></div></div>
 <div class="m-card m-sec" data-mock-part><small>SUGGESTED CONTENT</small><div class="m-item__pills"><span class="m-pill">{micon("file")}Renewal deck</span><span class="m-pill">{micon("file")}Pricing one-pager</span><span class="m-pill">{micon("file")}SLA report, Q1</span></div></div>
 </div>'''
     side = sidebar("Meeting Prep") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
     return f'''<div class="m" data-anim="prep">{chrome("Scout · Meeting Prep")}<div class="m-app"{grid}>{side}<div class="m-main">
-{head("Meeting Prep", "Personal assistant · Salesforce · Outlook calendar", "calendar", tools)}
+{head("Meeting Prep", "Personal assistant · CRM · calendar", "calendar", tools)}
 <div class="m-mp">{weeks}{meets}{detail}</div></div></div></div>'''
 
 
@@ -145,7 +145,7 @@ def inbox(sidebar_on=True):
 {row("NF", "m-av--4", "Northwind Freight", "2:02 PM", "Pilot feedback and a second site", "Thanks for the session. The team would like to add our Leeds site.", unread=True)}
 {row("LK", "m-av--3", "Lena Kraus", "11:20 AM", "Intro: Cobalt Health ops team", "Connecting you with Priya Shah, who runs operations.")}
 <div class="m-day"><span>LAST WEEK</span></div>
-{row("SN", "m-av--4", "ServiceNow", "Fri", "Meridian: 2 P1 cases still open", "Response time on both cases is past target.")}</div>'''
+{row("SM", "m-av--4", "Service management", "Fri", "Meridian: 2 P1 cases still open", "Response time on both cases is past target.")}</div>'''
     asst = f'''<div class="m-asst"><div class="m-asst__head"><div><b>Inbox Assistant</b><small>About: Renewal pricing for next year</small></div>
 <div class="m-asst__tools"><span class="m-btn m-btn--out">New conversation</span><span class="m-iconbtn">{micon("bell")}<span class="m-badge">3</span></span></div></div>
 <div class="m-ubub" data-a="q">Open “Renewal pricing for next year” from Ana Ruiz</div><div class="m-typing" data-a="typing"><i></i><i></i><i></i></div>
@@ -159,7 +159,7 @@ def inbox(sidebar_on=True):
 <div class="m-draft"><small>DRAFT REPLY</small><span data-a="type">Hi Ana, sorry for the wait. Ahead of today’s call, here are two options: one year, or two years at 8% off…</span>
 <div class="m-draft__acts"><span class="m-btn m-btn--violet" data-a="btn" data-done="Sent">Review and send</span><span class="m-btn m-btn--out">Edit</span></div></div></div></div>
 <div class="m-sbub" data-a="ctx"><div class="m-card m-sec"><small>DEAL CONTEXT</small><div class="m-deal"><b>Meridian renewal</b><span class="m-pill m-pill--violet">Proposal</span></div>
-<div class="m-kv"><span>Close date</span><b>Apr 30</b></div><div class="m-kv"><span>Last call</span><b>Last week · budget moves to April</b></div><div class="m-kv"><span>Open cases</span><b>2 P1 in ServiceNow</b></div></div></div>
+<div class="m-kv"><span>Close date</span><b>Apr 30</b></div><div class="m-kv"><span>Last call</span><b>Last week · budget moves to April</b></div><div class="m-kv"><span>Open cases</span><b>2 P1 cases</b></div></div></div>
 <div class="m-composer">Ask about “Renewal pricing for next year”…<span class="m-send">{micon("up")}</span></div></div>'''
     side = sidebar("Inbox Assistant") if sidebar_on else ""
     grid = "" if sidebar_on else ' style="grid-template-columns:1fr"'
@@ -220,7 +220,7 @@ def approvals():
 def service():
     vals = [62, 70, 66, 78, 74, 30, 80, 84, 77, 36, 86, 90]
     bars = "".join(f'<span class="{"is-miss" if v < 40 else ""}" style="height:{v}%" data-grow></span>' for v in vals)
-    return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Service quality · Meridian<small>From ServiceNow · 90 days</small></div>
+    return _card(f'''<div class="m-card" style="display:grid;gap:.7em"><div class="m-mini-h">Service quality · Meridian<small>From service management · 90 days</small></div>
 <div class="m-bars">{bars}</div><div class="m-legend"><span>SLA met on 10 of 12 weeks</span><span>2 escalations</span></div>
 <div style="display:flex;gap:.4em;flex-wrap:wrap"><span class="m-pill m-pill--crit" data-a="pill">{micon("alert")}2 open P1 cases</span><span class="m-pill m-pill--ok" data-a="pill">{micon("check")}Response time on target</span></div></div>''', "service")
 
@@ -229,7 +229,7 @@ def service():
 def cloud():
     """AI and IT leaders, Security: everything runs inside your cloud. Sources flow in with the user's
     permissions, Scout talks to your model service, a person approves, and every step is logged."""
-    srcs = [("CRM", "Salesforce"), ("Email", "Outlook"), ("Calls", "Gong"), ("Content", "SharePoint")]
+    srcs = [("CRM", "Accounts, deals"), ("Email", "Inbox, calendar"), ("Calls", "Call notes"), ("Content", "Playbooks")]
     chips = "".join(f'<div class="cv-src" data-a="src"><b>{a}</b><small>{b}</small></div>' for a, b in srcs)
     # Four sources converge on the centre of the Scout node (about 24% across); viewBox matches the band's 4-column grid
     xs = [12.5, 37.5, 62.5, 87.5]

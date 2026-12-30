@@ -20,7 +20,7 @@ ALT_BRIEF = ("Illustration of the Scout Daily Brief. A summary shows 2 things th
              "to reply to Meridian Logistics about renewal pricing. Below it are things worth knowing, such as Northwind Freight asking "
              "for a second pilot site, a risk that Altamira Foods has not replied in 14 days, and today's three meetings.")
 ALT_PREP = ("Illustration of Scout Meeting Prep for a Meridian renewal check-in: a coach brief with a short summary, "
-            "the meeting goals, a watch-out about two open ServiceNow cases, the three attendees, the open deal (proposal stage, closing April 30, "
+            "the meeting goals, a watch-out about two open service cases, the three attendees, the open deal (proposal stage, closing April 30, "
             "12% discount asked), recent activity and suggested content. A meeting list for the week and a prep status of 3 of 5 ready sit alongside.")
 ALT_CLOUD = ("Illustration with example data: inside your cloud on AWS, Google Cloud or Azure, Scout agents read CRM, email, calls and content "
              "with the user's permissions and call Claude through your model service. Maya Chen approves a close date update, "
@@ -62,11 +62,11 @@ def home():
              "Scout reads your CRM, email, calendar and calls, then briefs you before each meeting, reply and call. Nothing is sent without your approval.",
              [BOOK, DAY], visual=mascot_stage("Daily Brief · 8:02 AM", "Reply to Meridian Logistics first. They asked about renewal pricing yesterday."), home=True)
 
-    frags = [("Outlook", "mail", "Ana Ruiz: Could you share the renewal options before tomorrow?"),
+    frags = [("Email", "mail", "Ana Ruiz: Could you share the renewal options before tomorrow?"),
              ("Calendar", "calendar", "Tue 10:00 · Meridian renewal check-in"),
-             ("Salesforce", "database", "Renewal · Stage: Proposal · Due in 45 days"),
-             ("Gong", "phone", "Call note: budget review moved to April"),
-             ("ServiceNow", "lifebuoy", "2 open P1 cases on the Meridian account"),
+             ("CRM", "database", "Renewal · Stage: Proposal · Due in 45 days"),
+             ("Call intelligence", "phone", "Call note: budget review moved to April"),
+             ("Service management", "lifebuoy", "2 open P1 cases on the Meridian account"),
              ("Playbook", "book", "Discounts over 10% need director approval")]
     show = assemble(mocks.daily_brief(), "Scout screenshot: Daily Brief. " + ALT_BRIEF, frags,
                     "Email, calendar, CRM, calls, service and playbook, gathered into one Daily Brief.")
@@ -88,7 +88,7 @@ def home():
                          ["Follow up after a meeting", "What was agreed, owners, dates", "Send actions and update the CRM"],
                          ["Progress a proposal or quote", "Requirements, pricing, approvals, terms", "Avoid rework"],
                          ["Review the pipeline", "Activity, risks, stalled steps", "Decide where to spend time"],
-                         ["Plan a renewal or expansion", "Service quality from ServiceNow: open cases, SLA performance, escalations", "Address service issues early"]],
+                         ["Plan a renewal or expansion", "Service quality from service management: open cases, SLA performance, escalations", "Address service issues early"]],
                          chips_col=1, cls="moments"))
 
     people = section(section_head("Who uses Scout and who approves it")
@@ -152,8 +152,8 @@ def product():
              "A 12% discount request shows its approval path: sent by the seller, waiting on the regional director, then finance.", "route")]),
         ("After the sale: protect the relationship", [
             ("Service Insight", "Shows open support cases",
-             "See post-sales service quality from ServiceNow, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.",
-             mocks.service(), "A chart of weekly SLA performance from ServiceNow shows 10 of 12 weeks met, 2 escalations and 2 open priority-one cases.", "lifebuoy")]),
+             "See post-sales service quality from your service management system, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.",
+             mocks.service(), "A chart of weekly SLA performance from service management shows 10 of 12 weeks met, 2 escalations and 2 open priority-one cases.", "lifebuoy")]),
     ]
     body = h
     for k, (title, feats) in enumerate(phases):
@@ -161,7 +161,7 @@ def product():
         body += section(inner, "section phase")
     body += cta("Watch these work together", [BOOK, DAY])
     return P("/product/", "AI for Sales Meetings, Emails and Follow-Ups | Scout",
-             "See how Scout helps sellers prepare for meetings, reply to client emails, get ready for calls, follow up and check post-sales service quality in ServiceNow.", body)
+             "See how Scout helps sellers prepare for meetings, reply to client emails, get ready for calls, follow up and check post-sales service quality.", body)
 
 
 # ====================================================================== Knowledge graph
@@ -264,27 +264,26 @@ def demo():
 
 # ====================================================================== Integrations
 def integrations():
-    h = hero("", "An AI assistant for Salesforce and your whole sales stack",
-             "Scout can integrate with the providers below. Keep the systems you have.", [BOOK])
+    h = hero("", "An AI assistant for your CRM and your whole sales stack",
+             "Scout connects to the kinds of systems below. Keep the systems you have.", [BOOK])
     rows = [
-        ["CRM", "Salesforce, Microsoft Dynamics 365, HubSpot, Oracle, SAP, Zoho CRM, Pipedrive", "Accounts, deals, tasks", "Updates you approve"],
-        ["Email and calendar", "Microsoft 365, Google Workspace", "Messages and events", "Drafts and meetings you approve"],
-        ["Messaging and meetings", "Microsoft Teams, Slack, Zoom, Google Meet, Webex", "Conversation context", "Nothing"],
-        ["Call intelligence", "Gong, Clari Copilot, Chorus", "Call insights", "Nothing"],
-        ["Sales engagement", "Outreach, Salesloft", "Outreach history", "Nothing"],
-        ["Sales content", "Highspot, Seismic, Showpad", "Content to recommend", "Nothing"],
-        ["Documents", "SharePoint, OneDrive, Google Drive, Box, Dropbox", "Account files", "Nothing"],
-        ["Contracts", "DocuSign, Adobe Acrobat Sign, Ironclad", "Contract status", "Nothing"],
-        ["Quoting and billing", "Salesforce Revenue Cloud, DealHub, Conga, NetSuite, Zuora", "Quotes and renewals", "Nothing"],
-        ["Post-sales service quality", "ServiceNow", "Cases, incidents, SLA performance, escalations", "Nothing"],
-        ["Other service desks", "Zendesk, Jira Service Management", "Open issues", "Nothing"],
-        ["Data", "Databricks, Snowflake, BigQuery, Microsoft Fabric", "Revenue context", "Nothing"]]
+        ["CRM", "Accounts, deals, tasks", "Updates you approve"],
+        ["Email and calendar", "Messages and events", "Drafts and meetings you approve"],
+        ["Messaging and meetings", "Conversation context", "Nothing"],
+        ["Call intelligence", "Call insights", "Nothing"],
+        ["Sales engagement", "Outreach history", "Nothing"],
+        ["Sales content", "Content to recommend", "Nothing"],
+        ["Documents", "Account files", "Nothing"],
+        ["Contracts", "Contract status", "Nothing"],
+        ["Quoting and billing", "Quotes and renewals", "Nothing"],
+        ["Service management", "Cases, incidents, SLA performance, escalations", "Nothing"],
+        ["Data", "Revenue context", "Nothing"]]
     t = section(section_head("What Scout reads and writes")
-                + table("What Scout reads and writes", ["System", "Can integrate with", "Reads", "Writes"], rows,
-                        note="Using something else? We connect through APIs or MCP servers. Product names belong to their owners; listing them does not imply a partnership."))
+                + table("What Scout reads and writes", ["System", "Reads", "Writes"], rows,
+                        note="Scout connects through APIs or MCP servers. Ask us which connections are available for your setup."))
     body = h + t + cta("Tell us what you run", [BOOK])
-    return P("/integrations/", "AI Sales Assistant for Salesforce and CRM | Scout",
-             "Scout is designed to work with Salesforce, other major CRMs, email, calls, content tools and ServiceNow, without replacing them.", body)
+    return P("/integrations/", "AI Sales Assistant for Your CRM and Sales Stack | Scout",
+             "Scout is designed to work with major CRMs, email, calls, content tools and service management, without replacing them.", body)
 
 
 # ====================================================================== Solutions
@@ -399,7 +398,7 @@ def case_study():
         ("Chat", "Answers about accounts, deals, email and meetings."),
         ("Opportunity Assist", "CRM updates with evidence, for approval.")], cols=3, icons=["sun", "calendar", "inbox", "chat", "trend"]))
     env = section(section_head("Their environment") + cards([
-        ("Connected systems", "Salesforce, Microsoft 365, Gong and Highspot."),
+        ("Connected systems", "Their CRM, email and calendar, call intelligence platform and sales content platform."),
         ("Their cloud", "The client's own AWS environment."),
         ("Seller in control", "Authorized access, reviewed drafts and approved changes.")], icons=["graph", "cloud", "user-check"]))
     quote = section(quotes("caio", "it", "sales"), "section section--tight") if config.QUOTES_APPROVED else ""
@@ -431,7 +430,7 @@ FAQS = [
     ("What is the Enterprise Knowledge Graph?", "A connected map of your people, accounts, deals, conversations and sales rules. Scout uses it to explain what matters on a deal and what to do next."),
     ("What is an AI sales chief of staff?", "An assistant that looks across the whole sales day, not one task. It tells a seller what needs attention, prepares the work and waits for approval."),
     ("How is Scout different from a CRM copilot?", "A CRM copilot usually works inside the CRM. Scout brings together CRM, email, calls and content around each deal."),
-    ("Does Scout work with Salesforce?", "Scout is designed to work with Salesforce and other major CRMs. Ask us which connections are available for your setup."),
+    ("Does Scout work with our CRM?", "Scout is designed to work with the major CRMs. Ask us which connections are available for your setup."),
     ("Does Scout replace our CRM?", "No. Your CRM stays the system of record, and Scout works with it."),
     ("How long until we see value?", "We estimate a working pilot in 2 months and wider rollout in under 3 months. Timing depends on system access and security approvals."),
     ("Who owns the knowledge?", "Your enterprise, always. That includes your playbook, rules and the knowledge built from your data."),

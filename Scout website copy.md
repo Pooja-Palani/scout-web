@@ -63,7 +63,7 @@ Your enterprise owns it, deployed in your AWS, Google Cloud or Azure environment
 | Follow up after a meeting | What was agreed, owners, dates | Send actions and update the CRM |
 | Progress a proposal or quote | Requirements, pricing, approvals, terms | Avoid rework |
 | Review the pipeline | Activity, risks, stalled steps | Decide where to spend time |
-| Plan a renewal or expansion | Service quality from ServiceNow: open cases, SLA performance, escalations | Address service issues early |
+| Plan a renewal or expansion | Service quality from service management: open cases, SLA performance, escalations | Address service issues early |
 
 ### Who uses Scout and who approves it
 
@@ -132,7 +132,7 @@ The seller decides what is sent or changed.
 # Page: /product
 
 Title tag: AI for Sales Meetings, Emails and Follow-Ups | Scout
-Meta description: See how Scout helps sellers prepare for meetings, reply to client emails, get ready for calls, follow up and check post-sales service quality in ServiceNow.
+Meta description: See how Scout helps sellers prepare for meetings, reply to client emails, get ready for calls, follow up and check post-sales service quality.
 
 ## AI for sales meetings, email replies, calls and follow-ups
 
@@ -214,7 +214,7 @@ Screenshot: Deal Approvals
 
 Shows open support cases
 
-See post-sales service quality from ServiceNow, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.
+See post-sales service quality from your service management system, such as open cases, incidents, SLA performance and escalations, before a renewal or expansion conversation.
 
 Screenshot: Service Insight
 
@@ -419,31 +419,30 @@ Follow Maya Chen, a fictional seller, and her account Meridian Logistics, also f
 
 # Page: /integrations
 
-Title tag: AI Sales Assistant for Salesforce and CRM | Scout
-Meta description: Scout is designed to work with Salesforce, other major CRMs, email, calls, content tools and ServiceNow, without replacing them.
+Title tag: AI Sales Assistant for Your CRM and Sales Stack | Scout
+Meta description: Scout is designed to work with major CRMs, email, calls, content tools and service management, without replacing them.
 
-## An AI assistant for Salesforce and your whole sales stack
+## An AI assistant for your CRM and your whole sales stack
 
-Scout can integrate with the providers below. Keep the systems you have.
+Scout connects to the kinds of systems below. Keep the systems you have.
 
 ### What Scout reads and writes
 
-| System | Can integrate with | Reads | Writes |
-| --- | --- | --- | --- |
-| CRM | Salesforce, Microsoft Dynamics 365, HubSpot, Oracle, SAP, Zoho CRM, Pipedrive | Accounts, deals, tasks | Updates you approve |
-| Email and calendar | Microsoft 365, Google Workspace | Messages and events | Drafts and meetings you approve |
-| Messaging and meetings | Microsoft Teams, Slack, Zoom, Google Meet, Webex | Conversation context | Nothing |
-| Call intelligence | Gong, Clari Copilot, Chorus | Call insights | Nothing |
-| Sales engagement | Outreach, Salesloft | Outreach history | Nothing |
-| Sales content | Highspot, Seismic, Showpad | Content to recommend | Nothing |
-| Documents | SharePoint, OneDrive, Google Drive, Box, Dropbox | Account files | Nothing |
-| Contracts | DocuSign, Adobe Acrobat Sign, Ironclad | Contract status | Nothing |
-| Quoting and billing | Salesforce Revenue Cloud, DealHub, Conga, NetSuite, Zuora | Quotes and renewals | Nothing |
-| Post-sales service quality | ServiceNow | Cases, incidents, SLA performance, escalations | Nothing |
-| Other service desks | Zendesk, Jira Service Management | Open issues | Nothing |
-| Data | Databricks, Snowflake, BigQuery, Microsoft Fabric | Revenue context | Nothing |
+| System | Reads | Writes |
+| --- | --- | --- |
+| CRM | Accounts, deals, tasks | Updates you approve |
+| Email and calendar | Messages and events | Drafts and meetings you approve |
+| Messaging and meetings | Conversation context | Nothing |
+| Call intelligence | Call insights | Nothing |
+| Sales engagement | Outreach history | Nothing |
+| Sales content | Content to recommend | Nothing |
+| Documents | Account files | Nothing |
+| Contracts | Contract status | Nothing |
+| Quoting and billing | Quotes and renewals | Nothing |
+| Service management | Cases, incidents, SLA performance, escalations | Nothing |
+| Data | Revenue context | Nothing |
 
-Using something else? We connect through APIs or MCP servers. Product names belong to their owners; listing them does not imply a partnership.
+Scout connects through APIs or MCP servers. Ask us which connections are available for your setup.
 
 ### Tell us what you run
 
@@ -740,7 +739,7 @@ CRM updates with evidence, for approval.
 
 #### Connected systems
 
-Salesforce, Microsoft 365, Gong and Highspot.
+Their CRM, email and calendar, call intelligence platform and sales content platform.
 
 #### Their cloud
 
@@ -832,9 +831,9 @@ An assistant that looks across the whole sales day, not one task. It tells a sel
 
 A CRM copilot usually works inside the CRM. Scout brings together CRM, email, calls and content around each deal.
 
-#### Does Scout work with Salesforce?
+#### Does Scout work with our CRM?
 
-Scout is designed to work with Salesforce and other major CRMs. Ask us which connections are available for your setup.
+Scout is designed to work with the major CRMs. Ask us which connections are available for your setup.
 
 #### Does Scout replace our CRM?
 
